@@ -7,6 +7,7 @@ import { COMBAT_MODES, VERSUS_MODES, getCombatMode, getVersusMode } from '../../
 import { menuSpriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { playMenuMusic } from '../../infrastructure/audio/GameMusic.js';
 import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, UI_SPACING } from '../views/uiLayout.js';
+import { configureGameViewport } from '../views/viewport.js';
 
 const RANGER_ORDER = [RANGER_IDS.WHITE, RANGER_IDS.RED];
 const readableFontSize = (value = '10px') => {
@@ -78,6 +79,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     playMenuMusic(this);
+    this.viewportLayout = configureGameViewport(this);
     this.#createBackdrop();
     this.ui = this.add.container(0, 0);
     this.keys = this.input.keyboard.addKeys({
@@ -102,10 +104,6 @@ export class MenuScene extends Phaser.Scene {
   }
 
   #createBackdrop() {
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 1)
-      .setOrigin(0, 0)
-      .setDepth(-100);
-
     const titleTexture = this.textures.get('title-art').getSourceImage();
     const titleScale = Math.min(1, 436 / titleTexture.width, 78 / titleTexture.height);
     this.titleArt = this.add.image(GAME_WIDTH / 2, 42, 'title-art')

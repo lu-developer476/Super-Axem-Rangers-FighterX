@@ -16,6 +16,7 @@ import { PickupView } from '../views/PickupView.js';
 import { StageView } from '../views/StageView.js';
 import { PauseMenuView } from '../views/PauseMenuView.js';
 import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
+import { configureGameViewport } from '../views/viewport.js';
 
 const CAMERA_FOLLOW_SPEED = 8;
 
@@ -137,7 +138,10 @@ export class FightScene extends Phaser.Scene {
       }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(10003)
       : null;
 
-    this.cameras.main.setBounds(0, 0, ARENA.width, this.scale.height);
+    this.viewportLayout = configureGameViewport(this, {
+      worldWidth: ARENA.width,
+      followCamera: true,
+    });
     this.hitStopMs = 0;
     this.#snapCamera();
     this.cameras.main.flash(160, 255, 255, 255);
@@ -228,7 +232,10 @@ export class FightScene extends Phaser.Scene {
   #targetScrollX() {
     const [a, b] = this.match.fighters;
     const middle = (a.position.x + b.position.x) / 2;
-    return Phaser.Math.Clamp(middle - GAME_WIDTH / 2, 0, ARENA.width - GAME_WIDTH);
+    const camera = this.cameras.main;
+    const visibleWorldWidth = camera.width / camera.zoom;
+    const maxScroll = Math.max(0, ARENA.width - visibleWorldWidth);
+    return Phaser.Math.Clamp(middle - visibleWorldWidth / 2, 0, maxScroll);
   }
 
   #followFighters(delta) {

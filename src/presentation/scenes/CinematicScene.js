@@ -11,6 +11,7 @@ import { isAvailableRangerVariant } from '../../domain/rangers/rangerVariants.js
 import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
 import { shouldFlip } from '../views/orientation.js';
 import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
+import { configureGameViewport } from '../views/viewport.js';
 
 const SPEAKERS = {
   orange: { name: 'AXEM NARANJA', color: '#ffc17e', tint: 0xffdfbd },
@@ -59,7 +60,6 @@ export class CinematicScene extends Phaser.Scene {
     this.stageView = new StageView(this, this.stage.id, {
       cinematic: true,
     });
-    this.cameras.main.setBounds(0, 0, 640, 270);
 
     const [leftSelection, rightSelection] = this.matchSetup.characters;
     const normalizeCharacter = (selection) => {
@@ -169,6 +169,7 @@ export class CinematicScene extends Phaser.Scene {
     });
     this.input.on('pointerdown', () => this.#advance());
     this.#showLine();
+    this.viewportLayout = configureGameViewport(this, { worldWidth: 640 });
     this.cameras.main.fadeIn(180, 0, 0, 0);
   }
 

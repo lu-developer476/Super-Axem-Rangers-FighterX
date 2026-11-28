@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import titleArtUrl from '../../../art/source/title.png?url';
 import { GAME_WIDTH } from '../../config/gameConfig.js';
+import { configureGameViewport } from '../views/viewport.js';
 import {
   spriteKeyFor,
   spriteUrlFor,
@@ -38,6 +39,7 @@ export class PreloadScene extends Phaser.Scene {
       applyPointFilter(texture.key, texture);
     });
     this.cameras.main.setBackgroundColor('#000000');
+    this.viewportLayout = configureGameViewport(this);
     const status = this.add.text(GAME_WIDTH / 2, 8, 'Cargando recursos...', {
       fontFamily: 'monospace',
       fontSize: '10px',

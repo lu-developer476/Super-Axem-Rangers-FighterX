@@ -18,8 +18,10 @@ export const createGameConfig = (scenes) => ({
   roundPixels: true,
   dom: { createContainer: true },
   scale: {
-    mode: Phaser.Scale.EXPAND,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    // El canvas se redimensiona al contenedor completo; las escenas conservan
+    // la escala visual de 480×270 mediante el zoom de su cámara.
+    mode: Phaser.Scale.RESIZE,
+    autoCenter: Phaser.Scale.NO_CENTER,
   },
   scene: scenes,
 });
