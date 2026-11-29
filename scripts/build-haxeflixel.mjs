@@ -65,7 +65,7 @@ const BOOTSTRAP = [
   '    lime.embed("index", "openfl-content", 480, 270, { parameters: {} });',
   '    focusGameCanvas();',
   '  };',
-  '  startMinigame();'
+  '  startMinigame();',
   '}());',
   '',
 ].join('\n');
