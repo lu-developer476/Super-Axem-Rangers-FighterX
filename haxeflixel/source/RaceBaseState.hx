@@ -4,7 +4,6 @@ import flixel.FlxG;
 import flixel.FlxState;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
-import flixel.text.FlxTextBorderStyle;
 import flixel.util.FlxColor;
 import openfl.utils.Assets;
 #if html5
