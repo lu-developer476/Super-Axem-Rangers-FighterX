@@ -281,11 +281,11 @@ const focusGameFrame = async (mode) => {
   if (minigameCanvasLayout.imageRendering !== 'auto') {
     throw new Error('El CSS sigue pixelando el texto del minijuego: ' + minigameCanvasLayout.imageRendering);
   }
-  const readableFontReady = await frame.evaluate(() =>
-    document.fonts.check('12px "Monsterrat"')
+  const minigameFontFamilies = await frame.evaluate(() =>
+    Array.from(document.fonts).map((font) => font.family.replaceAll('"', ''))
   );
-  if (!readableFontReady) {
-    throw new Error('La fuente Monsterrat no terminó de cargarse en el minijuego.');
+  if (minigameFontFamilies.some((family) => /Monsterrat|Nokia/i.test(family))) {
+    throw new Error('El minijuego todavía registra una fuente pixelada personalizada.');
   }
   return frame;
 };
