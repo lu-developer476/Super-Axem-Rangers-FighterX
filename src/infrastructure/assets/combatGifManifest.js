@@ -11,10 +11,11 @@ import orangeTeleport from '../../../art/source/sprites/results/male/orange/axem
 import orangeHit from '../../../art/source/sprites/results/male/orange/axem-orange-hit.gif?url';
 import orangeHurt from '../../../art/source/sprites/results/male/orange/axem-orange-hurt.gif?url';
 import orangePose from '../../../art/source/sprites/results/male/orange/axem-orange-pose.gif?url';
-import orangeKo from '../../../art/source/sprites/results/male/orange/axem-orange-ko.png?url';
+import orangeKo from '../../../art/source/sprites/results/male/orange/axem-orange-ko.gif?url';
 
 import whiteIdle from '../../../art/source/sprites/results/male/white/axem-white-idle.gif?url';
 import whiteRun from '../../../art/source/sprites/results/male/white/axem-white-run.gif?url';
+import whiteJump from '../../../art/source/sprites/results/male/white/axem-white-jump.gif?url';
 import whiteDash from '../../../art/source/sprites/results/male/white/axem-white-canon-dash.gif?url';
 import whiteAttack01 from '../../../art/source/sprites/results/male/white/axem-white-punch-01.gif?url';
 import whiteAttack02 from '../../../art/source/sprites/results/male/white/axem-white-punch-02.gif?url';
@@ -46,8 +47,8 @@ import redLevitate from '../../../art/source/sprites/references/axem-red/axem-re
 import redHit from '../../../art/source/sprites/references/axem-red/axem-red-hit.gif?url';
 import redHurt from '../../../art/source/sprites/references/axem-red/axem-red-hurt.gif?url';
 import redPose from '../../../art/source/sprites/references/axem-red/axem-red-battle-channelling-pose.gif?url';
-import redDefeated from '../../../art/source/sprites/references/axem-red/axem-red-defeated.png?url';
-import redKo from '../../../art/source/sprites/references/axem-red/axem-red-channelling-ko.png?url';
+import redDefeated from '../../../art/source/sprites/references/axem-red/axem-red-defeated.gif?url';
+import redKo from '../../../art/source/sprites/references/axem-red/axem-red-channelling-ko.gif?url';
 import superRedIdle from '../../../art/source/sprites/references/axem-red/super-red/super-red-idle.gif?url';
 import superRedRun from '../../../art/source/sprites/references/axem-red/super-red/super-red-run.gif?url';
 import superRedDash from '../../../art/source/sprites/references/axem-red/super-red/super-red-dash.gif?url';
@@ -71,7 +72,8 @@ const BASE_ANIMATIONS = Object.freeze({
     charge: orangeCharge, teleport: orangeTeleport, hit: orangeHit, hurt: orangeHurt,
   }),
   white: Object.freeze({
-    idle: whiteIdle, run: whiteRun, dash: whiteDash,
+    idle: whiteIdle, run: whiteRun, dash: whiteDash, dodge: whiteDash, block: whitePose,
+    jump: whiteJump, levitate: whiteIdle, teleport: whiteDash,
     'attack-01': whiteAttack01, 'attack-02': whiteAttack02, 'attack-03': whiteAttack03,
     charge: whiteCharge, 'special-attack': whiteSpecial, hit: whiteHit, hurt: whiteHurt,
   }),
@@ -97,15 +99,36 @@ const SUPER_ANIMATIONS = Object.freeze({
 
 const CINEMATIC_POSES = Object.freeze({ orange: orangePose, white: whitePose, red: redPose });
 const RESULT_POSES = Object.freeze({
-  orange: Object.freeze({ ko: orangeKo }),
-  white: Object.freeze({}),
-  red: Object.freeze({ defeated: redDefeated, ko: redKo }),
+  orange: Object.freeze({ victory: orangePose, defeated: orangeKo, ko: orangeKo }),
+  white: Object.freeze({ victory: whitePose, defeated: whiteHurt, ko: whiteHurt }),
+  red: Object.freeze({ victory: redPose, defeated: redDefeated, ko: redKo }),
 });
 
-export const fighterGifFor = (rangerId, action, transformed = false) =>
-  (transformed ? SUPER_ANIMATIONS[rangerId]?.[action] : null)
-  ?? BASE_ANIMATIONS[rangerId]?.[action]
-  ?? null;
+const ACTION_FALLBACKS = Object.freeze({
+  walk: 'run',
+  block: 'idle',
+  dodge: 'dash',
+  'block-hit': 'hit',
+  'special-attack': 'charge',
+  levitate: 'idle',
+  teleport: 'dash',
+  land: 'idle',
+  victory: 'idle',
+  defeated: 'hurt',
+  ko: 'hurt',
+});
+
+export const fighterGifFor = (rangerId, action, transformed = false) => {
+  const superAnimations = transformed ? SUPER_ANIMATIONS[rangerId] : null;
+  const baseAnimations = BASE_ANIMATIONS[rangerId];
+  const candidates = [action, ACTION_FALLBACKS[action]];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    if (superAnimations?.[candidate]) return superAnimations[candidate];
+    if (baseAnimations?.[candidate]) return baseAnimations[candidate];
+  }
+  return superAnimations?.idle ?? baseAnimations?.idle ?? null;
+};
 
 export const cinematicPoseGifFor = (rangerId) => CINEMATIC_POSES[rangerId] ?? null;
 export const resultGifFor = (rangerId, result) => RESULT_POSES[rangerId]?.[result] ?? null;

@@ -13,7 +13,7 @@
     }
   }
 
-  var container = document.getElementById("content");
+  var container = document.getElementById("openfl-content");
   var focusGameCanvas = function () {
     var canvas = container && container.querySelector("canvas");
     if (!canvas) return false;

@@ -13,6 +13,21 @@ const PUBLIC_OUTPUT = path.join(ROOT, 'public', 'minigames');
 const STABLE_LIME_BUILD_VERSION = '554';
 const STABLE_ASSET_CACHE_VERSION = 386018;
 
+const RACE_GIF_ASSETS = [
+  { source: 'art/source/sprites/results/male/orange/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-bike.gif', destination: 'axem-red-bike.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-bike-up.gif', destination: 'axem-red-bike-up.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-bike-down.gif', destination: 'axem-red-bike-down.gif' },
+  { source: 'art/source/sprites/results/male/orange/axem-orange-idle.gif', destination: 'axem-orange-idle.gif' },
+  { source: 'art/source/sprites/results/male/orange/axem-orange-run.gif', destination: 'axem-orange-run.gif' },
+  { source: 'art/source/sprites/results/male/orange/axem-orange-dash.gif', destination: 'axem-orange-dash.gif' },
+  { source: 'art/source/sprites/results/male/orange/axem-orange-jump.gif', destination: 'axem-orange-jump.gif' },
+  { source: 'art/source/sprites/results/male/orange/axem-orange-roll.gif', destination: 'axem-orange-roll.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-channelling-idle.gif', destination: 'axem-red-idle.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-channelling-run.gif', destination: 'axem-red-run.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-channelling-dash.gif', destination: 'axem-red-dash.gif' },
+];
+
 const BOOTSTRAP = [
   '(function () {',
   '  window.addEventListener("touchmove", function (event) {',
@@ -92,9 +107,14 @@ async function prepareCspCompatibleHtml() {
   ].join(String.fromCharCode(10)));
   const responsiveCanvasStyles = [
     '    #openfl-content canvas {',
+    '      position: absolute !important;',
+    '      inset: 0 !important;',
     '      display: block;',
     '      width: 100% !important;',
     '      height: 100% !important;',
+    '      margin: 0 !important;',
+    '      max-width: none;',
+    '      max-height: none;',
     '      image-rendering: pixelated;',
     '    }',
   ].join(String.fromCharCode(10));
@@ -160,7 +180,15 @@ async function main() {
   await fs.mkdir(PUBLIC_OUTPUT, { recursive: true });
   await fs.cp(OUTPUT, PUBLIC_OUTPUT, { recursive: true });
   await fs.copyFile(path.join(ROOT, 'art', 'source', 'favicon.gif'), path.join(PUBLIC_OUTPUT, 'favicon.gif'));
-  console.log('HaxeFlixel compilado, mapas verificados por manifiesto y favicon GIF copiado a public/minigames/.');
+  const raceAssetsOutput = path.join(PUBLIC_OUTPUT, 'assets', 'races');
+  await fs.mkdir(raceAssetsOutput, { recursive: true });
+  for (const asset of RACE_GIF_ASSETS) {
+    await fs.copyFile(
+      path.join(ROOT, asset.source),
+      path.join(raceAssetsOutput, asset.destination),
+    );
+  }
+  console.log('HaxeFlixel compilado; mapas, animaciones GIF y favicon copiados a public/minigames/.');
 }
 
 main().catch((error) => {

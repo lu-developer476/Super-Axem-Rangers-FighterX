@@ -21,6 +21,7 @@ class RaceBaseState extends FlxState
     override public function create():Void
     {
         super.create();
+        RaceGifSprite.resetLayer();
         FlxG.mouse.visible = false;
     }
 
@@ -102,22 +103,6 @@ class RaceBaseState extends FlxState
     {
         status = addLabel(8, 7, 464, title, 10, FlxColor.WHITE);
         detail = addLabel(8, 20, 464, controls, 7, FlxColor.fromRGB(210, 220, 232));
-    }
-
-    public function loadAnimatedSprite(assetPath:String, x:Float, y:Float, frameWidth:Int, frameHeight:Int, animationName:String, frameRate:Int):FlxSprite
-    {
-        var sprite = new FlxSprite(x, y);
-        sprite.loadGraphic(Assets.getBitmapData(assetPath), true, frameWidth, frameHeight);
-        sprite.antialiasing = false;
-        var frames:Array<Int> = [];
-        for (index in 0...sprite.numFrames) frames.push(index);
-        if (frames.length > 0)
-        {
-            sprite.animation.add(animationName, frames, frameRate, true);
-            sprite.animation.play(animationName);
-        }
-        add(sprite);
-        return sprite;
     }
 
     public function commonInput():Bool

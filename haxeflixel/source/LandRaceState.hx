@@ -12,8 +12,8 @@ class LandRaceState extends RaceBaseState
     static inline var MAX_STAMINA:Float = 100;
     static inline var PLAYER_START_X:Float = 72;
 
-    var playerModes:Map<String, FlxSprite>;
-    var rivalModes:Map<String, FlxSprite>;
+    var playerModes:Map<String, RaceGifSprite>;
+    var rivalModes:Map<String, RaceGifSprite>;
     var mapAssets:Array<String> = [];
     var mapIndex:Int = 0;
     var finishDistance:Float = 750000;
@@ -73,27 +73,23 @@ class LandRaceState extends RaceBaseState
     {
         var prefix = isPlayer ? "axem-orange-" : "axem-red-";
         var actions = isPlayer
-            ? ["idle", "walk", "run", "dash", "jump", "roll"]
-            : ["idle", "walk", "run", "dash"];
-        var result = new Map<String, FlxSprite>();
+            ? ["idle", "run", "dash", "jump", "roll"]
+            : ["idle", "run", "dash"];
+        var result = new Map<String, RaceGifSprite>();
+        var scale = isPlayer ? 0.56 : 0.54;
         for (action in actions)
         {
-            var assetPath = "assets/races/" + prefix + action + ".png";
-            // Las acciones se cargan solo cuando el GIF fuente existe y el
-            // generador lo incluyó en el proyecto HaxeFlixel.
-            if (!Assets.exists(assetPath)) continue;
-            var sprite = loadAnimatedSprite(
+            var assetPath = "assets/races/" + prefix + action + ".gif";
+            var sprite = new RaceGifSprite(
                 assetPath,
                 x,
                 166,
                 150,
                 100,
-                action,
-                10
+                scale,
+                scale,
+                action == "idle"
             );
-            sprite.scale.set(isPlayer ? 0.56 : 0.54, isPlayer ? 0.56 : 0.54);
-            sprite.updateHitbox();
-            sprite.visible = action == "idle";
             result.set(action, sprite);
         }
         return result;
@@ -102,8 +98,7 @@ class LandRaceState extends RaceBaseState
     function resolvePlayerMode(requestedMode:String):String
     {
         if (playerModes.exists(requestedMode)) return requestedMode;
-        // Orange todavía no tiene tiras PNG dedicadas para caminar, saltar o rodar.
-        // Se reutilizan las animaciones de carrera y dash como respaldo visual.
+        // Orange no tiene un GIF de caminata separado: se reutiliza su GIF de carrera.
         if ((requestedMode == "walk" || requestedMode == "jump") && playerModes.exists("run"))
             return "run";
         if (requestedMode == "roll" && playerModes.exists("dash"))
@@ -119,7 +114,7 @@ class LandRaceState extends RaceBaseState
 
         var sprite = playerModes.get(assetMode);
         if (sprite == null) return;
-        sprite.animation.play(assetMode, true);
+        sprite.restart();
         playerActionMode = mode;
         // El salto y la rodada usan una ventana visual breve; no requieren
         // hojas de sprites adicionales ni agregan dependencias al build.
@@ -141,7 +136,7 @@ class LandRaceState extends RaceBaseState
             var sprite = modes.get(mode);
             if (sprite == null) continue;
             var isActive = mode == activeMode;
-            sprite.visible = isActive;
+            sprite.setVisible(isActive);
             sprite.x = x;
             sprite.y = y;
             sprite.angle = 0;
@@ -154,10 +149,9 @@ class LandRaceState extends RaceBaseState
             }
             else if (isActive && visualAction == "roll")
             {
-                // La tira de dash se reutiliza girada mientras no haya una
-                // animación PNG dedicada de rodada.
                 sprite.angle = 90;
             }
+            sprite.sync();
         }
     }
 

@@ -18,9 +18,38 @@
   <script type="text/javascript" src="./minigame-bootstrap.js"></script>
 
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-    #content { ::if (WIN_BACKGROUND)::background: #000000; ::end::width: 100%; height: 100%; overflow: hidden; }
-    #content canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #openfl-content {
+      ::if (WIN_BACKGROUND)::background: #000000; ::end::
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    #openfl-content canvas {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none;
+      max-height: none;
+      margin: 0 !important;
+      image-rendering: pixelated;
+    }
     ::foreach assets::::if (type == "font")::::if (cssFontFace)::::cssFontFace::::end::::end::::end::
   </style>
 </head>
@@ -29,6 +58,6 @@
   <span style="font-family: ::id::"> </span>
   ::end::::end::
 
-  <div id="content"></div>
+  <div id="openfl-content"></div>
 </body>
 </html>

@@ -27,10 +27,10 @@ class AxemRaceState extends RaceBaseState
     static inline var JUMP_DURATION_MS:Float = 620;
     static inline var JUMP_HEIGHT:Float = 36;
 
-    var player:FlxSprite;
-    var opponent:FlxSprite;
-    var opponentUp:FlxSprite;
-    var opponentDown:FlxSprite;
+    var player:RaceGifSprite;
+    var opponent:RaceGifSprite;
+    var opponentUp:RaceGifSprite;
+    var opponentDown:RaceGifSprite;
     var bikeShootEffect:FlxSprite;
     var bikeSpecialShootEffect:FlxSprite;
     var bikeShootEffectMs:Float = 0;
@@ -76,14 +76,14 @@ class AxemRaceState extends RaceBaseState
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
-        player = loadAnimatedSprite("assets/races/axem-orange-bike.png", PLAYER_X, LANE_Y[0],
-            150, 100, "bike", 10);
-        opponent = loadAnimatedSprite("assets/races/axem-red-bike.png", PLAYER_X, LANE_Y[1],
-            150, 100, "ride", 10);
-        opponentUp = loadStaticSprite("assets/races/axem-red-bike-up.png", PLAYER_X, LANE_Y[1]);
-        opponentDown = loadStaticSprite("assets/races/axem-red-bike-down.png", PLAYER_X, LANE_Y[1]);
-        opponentUp.visible = false;
-        opponentDown.visible = false;
+        player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
+            150, 100, 0.56, 0.56);
+        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
+            150, 100, 0.56, 0.56);
+        opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
+            150, 100, 0.56, 0.56, false);
+        opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
+            150, 100, 0.56, 0.56, false);
 
         bikeShootEffect = loadStaticSprite("assets/races/bike-shoot.png", 0, 0);
         bikeSpecialShootEffect = loadStaticSprite("assets/races/bike-special-shoot.png", 0, 0);
@@ -91,15 +91,6 @@ class AxemRaceState extends RaceBaseState
         bikeSpecialShootEffect.scale.set(0.34, 0.34);
         bikeShootEffect.visible = false;
         bikeSpecialShootEffect.visible = false;
-
-        player.scale.set(0.56, 0.56);
-        opponent.scale.set(0.56, 0.56);
-        opponentUp.scale.set(0.56, 0.56);
-        opponentDown.scale.set(0.56, 0.56);
-        player.updateHitbox();
-        opponent.updateHitbox();
-        opponentUp.updateHitbox();
-        opponentDown.updateHitbox();
 
         // Obstáculos espaciados para cubrir carreras largas sin saturar la escena.
         var cycles:Int = Std.int(Math.ceil(2500000 / 34000)) + 1;
@@ -247,6 +238,7 @@ class AxemRaceState extends RaceBaseState
             jumpMs = Math.max(0, jumpMs - elapsed * 1000);
         }
         player.y = laneY + jumpOffset;
+        player.sync();
 
         updateShooting(elapsed, playerX);
 
@@ -323,11 +315,12 @@ class AxemRaceState extends RaceBaseState
             if (opponentLaneSwitchMs == 0) opponentLane = opponentTargetLane;
         }
 
-        opponent.visible = activeOpponent == opponent;
-        opponentUp.visible = activeOpponent == opponentUp;
-        opponentDown.visible = activeOpponent == opponentDown;
+        opponent.setVisible(activeOpponent == opponent);
+        opponentUp.setVisible(activeOpponent == opponentUp);
+        opponentDown.setVisible(activeOpponent == opponentDown);
         activeOpponent.x = opponentX;
         activeOpponent.y = opponentY;
+        activeOpponent.sync();
     }
 
     function changeLane(direction:Int):Void

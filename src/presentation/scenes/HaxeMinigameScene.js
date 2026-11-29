@@ -21,8 +21,10 @@ export class HaxeMinigameScene extends Phaser.Scene {
 
     this.host = document.createElement('div');
     Object.assign(this.host.style, {
-      position: 'absolute',
+      position: 'fixed',
       inset: '0',
+      width: '100vw',
+      height: '100vh',
       zIndex: '1000',
       overflow: 'hidden',
       background: '#000',
@@ -34,9 +36,15 @@ export class HaxeMinigameScene extends Phaser.Scene {
     this.frame.allow = 'autoplay; fullscreen';
     this.frame.setAttribute('allowfullscreen', '');
     Object.assign(this.frame.style, {
+      position: 'absolute',
+      inset: '0',
       display: 'block',
       width: '100%',
       height: '100%',
+      minWidth: '100%',
+      minHeight: '100%',
+      margin: '0',
+      padding: '0',
       border: '0',
       background: '#000',
     });

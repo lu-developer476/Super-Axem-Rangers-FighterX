@@ -115,11 +115,16 @@ export class FighterAnimator {
     this.sprite.setOrigin(0.5, 1);
 
     let source = null;
-    if (state === 'victory') source = resultGifFor(this.rangerId, 'ko');
-    else if (state === 'defeated') source = resultGifFor(this.rangerId, 'defeated');
-    else source = fighterGifFor(this.rangerId, action, fighter.transformed);
-    if (state === 'victory' && !source) source = fighterGifFor(this.rangerId, 'idle', fighter.transformed);
-    if (state === 'defeated' && !source) source = fighterGifFor(this.rangerId, 'hurt', fighter.transformed);
+    if (state === 'victory') {
+      source = resultGifFor(this.rangerId, 'victory')
+        ?? fighterGifFor(this.rangerId, 'idle', fighter.transformed);
+    } else if (state === 'defeated') {
+      source = resultGifFor(this.rangerId, 'defeated')
+        ?? fighterGifFor(this.rangerId, 'hurt', fighter.transformed);
+    } else {
+      source = fighterGifFor(this.rangerId, action, fighter.transformed);
+    }
+    source ??= fighterGifFor(this.rangerId, 'idle', fighter.transformed);
 
     this.currentGif = source;
     if (this.overlay) {
