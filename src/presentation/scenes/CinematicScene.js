@@ -111,7 +111,7 @@ export class CinematicScene extends Phaser.Scene {
       .setDepth(1002);
 
     this.stageTitle = this.add.text(GAME_WIDTH / 2, 108, this.stage.name.toUpperCase(), {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '15px',
       color: '#fff0c9',
       stroke: '#171126',
@@ -120,27 +120,27 @@ export class CinematicScene extends Phaser.Scene {
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
     this.location = this.add.text(GAME_WIDTH / 2, 124, this.stage.location.toUpperCase(), {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '9px',
       color: '#e1d8ea',
       letterSpacing: 1,
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
     this.tagline = this.add.text(GAME_WIDTH / 2, 138, this.stage.tagline, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '9px',
       color: '#e1d8ea',
       align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
     this.speaker = this.add.text(dialogueTextLeft, 191, '', {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '11px',
       color: '#d9a9ff',
     }).setScrollFactor(0).setDepth(1002);
 
     this.dialogue = this.add.text(dialogueTextLeft, 207, '', {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '12px',
       color: '#f1ecdf',
       lineSpacing: 3,
@@ -149,13 +149,13 @@ export class CinematicScene extends Phaser.Scene {
     }).setScrollFactor(0).setDepth(1002);
 
     this.progress = this.add.text(GAME_WIDTH - dialogueTextLeft, 191, '', {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '9px',
       color: '#c1b4d4',
     }).setOrigin(1, 0).setScrollFactor(0).setDepth(1002);
 
     this.prompt = this.add.text(GAME_WIDTH / 2, 255, 'ENTER / ESPACIO: CONTINUAR    ·    ESC: OMITIR', {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '9px',
       color: '#fff0c9',
       stroke: '#0d0b16',
