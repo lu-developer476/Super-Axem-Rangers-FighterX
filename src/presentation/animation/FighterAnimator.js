@@ -17,9 +17,9 @@ const LEGACY_ACTION_BY_STATE = Object.freeze({
   hurt: 'hurt-combo',
   land: 'jump',
   teleport: 'teleport',
-  victory: 'victory',
-  defeated: 'ko',
-  ko: 'ko',
+  victory: 'ko',
+  defeated: 'defeated',
+  ko: 'hurt',
 });
 
 function actionFor(state, fighter) {
@@ -134,7 +134,11 @@ export class FighterAnimator {
     }
     if (!this.overlay && source) {
       // Legacy tests/adapters without a Phaser scene still exercise animation keys.
-      const legacyAction = LEGACY_ACTION_BY_STATE[state] ?? action;
+      const hasDedicatedResult = (state === 'victory' || state === 'defeated')
+        && Boolean(resultGifFor(this.rangerId, state));
+      const legacyAction = state === 'defeated' && !hasDedicatedResult
+        ? 'hurt'
+        : LEGACY_ACTION_BY_STATE[state] ?? action;
       const key = maleAnimationKey(this.rangerId, legacyAction);
       if (this.animations?.exists?.(key)) this.sprite.play(key, true);
       return;

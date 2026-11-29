@@ -27,6 +27,12 @@ describe('FighterAnimator con secuencias de Axem Red recoloreadas', () => {
     expect(sprite.setTexture).toHaveBeenCalledWith('ranger-male-orange');
     expect(sprite.setOrigin).toHaveBeenLastCalledWith(0.5, expect.any(Number));
   });
+  it('usa hurt.gif como fallback si el personaje aún no tiene defeated.gif', () => {
+    const { animator, sprite } = createAnimator();
+    animator.update(fighter('idle'));
+    animator.showDefeated();
+    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-hurt', true);
+  });
   it('no reproduce animaciones no cargadas', () => {
     const { animator, sprite, animations } = createAnimator();
     animations.exists.mockReturnValue(false);
@@ -38,7 +44,7 @@ describe('FighterAnimator con secuencias de Axem Red recoloreadas', () => {
     animator.update(fighter('idle'));
     animator.showVictory();
     animator.update(fighter('idle', { elapsedMs: 120 }));
-    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-victory', true);
+    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-ko', true);
     animator.clearForcedState();
     animator.update(fighter('idle'));
     expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-idle', true);

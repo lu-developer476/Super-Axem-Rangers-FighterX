@@ -10,7 +10,6 @@ import orangeCharge from '../../../art/source/sprites/results/male/orange/axem-o
 import orangeTeleport from '../../../art/source/sprites/results/male/orange/axem-orange-teleport.gif?url';
 import orangeHit from '../../../art/source/sprites/results/male/orange/axem-orange-hit.gif?url';
 import orangeHurt from '../../../art/source/sprites/results/male/orange/axem-orange-hurt.gif?url';
-import orangePose from '../../../art/source/sprites/results/male/orange/axem-orange-pose.gif?url';
 import orangeKo from '../../../art/source/sprites/results/male/orange/axem-orange-ko.gif?url';
 
 import whiteIdle from '../../../art/source/sprites/results/male/white/axem-white-idle.gif?url';
@@ -46,7 +45,6 @@ import redTeleport from '../../../art/source/sprites/references/axem-red/axem-re
 import redLevitate from '../../../art/source/sprites/references/axem-red/axem-red-levitate.gif?url';
 import redHit from '../../../art/source/sprites/references/axem-red/axem-red-hit.gif?url';
 import redHurt from '../../../art/source/sprites/references/axem-red/axem-red-hurt.gif?url';
-import redPose from '../../../art/source/sprites/references/axem-red/axem-red-battle-channelling-pose.gif?url';
 import redDefeated from '../../../art/source/sprites/references/axem-red/axem-red-defeated.gif?url';
 import redKo from '../../../art/source/sprites/references/axem-red/axem-red-channelling-ko.gif?url';
 import superRedIdle from '../../../art/source/sprites/references/axem-red/super-red/super-red-idle.gif?url';
@@ -97,11 +95,12 @@ const SUPER_ANIMATIONS = Object.freeze({
   }),
 });
 
-const CINEMATIC_POSES = Object.freeze({ orange: orangePose, white: whitePose, red: redPose });
+// Las cinemáticas mantienen siempre el GIF de reposo; no usan poses alternativas.
+const CINEMATIC_POSES = Object.freeze({ orange: orangeIdle, white: whiteIdle, red: redIdle });
+// La partida ganada utiliza ko.gif; la derrota utiliza defeated.gif.
 const RESULT_POSES = Object.freeze({
-  orange: Object.freeze({ victory: orangePose, defeated: orangeKo, ko: orangeKo }),
-  white: Object.freeze({ victory: whitePose, defeated: whiteHurt, ko: whiteHurt }),
-  red: Object.freeze({ victory: redPose, defeated: redDefeated, ko: redKo }),
+  orange: Object.freeze({ victory: orangeKo }),
+  red: Object.freeze({ victory: redKo, defeated: redDefeated }),
 });
 
 const ACTION_FALLBACKS = Object.freeze({
