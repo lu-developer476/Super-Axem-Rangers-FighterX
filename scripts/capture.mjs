@@ -40,6 +40,12 @@ const tap = async (key) => {
 await page.goto(url);
 await page.waitForSelector('#game canvas', { timeout: 15_000 });
 await wait(1500);
+const mainFontFamilies = await page.evaluate(() =>
+  Array.from(document.fonts).map((font) => font.family.replaceAll('"', ''))
+);
+if (mainFontFamilies.some((family) => /Monsterrat|Nokia/i.test(family))) {
+  throw new Error('El juego principal todavía registra una fuente pixelada personalizada.');
+}
 const mainCanvasLayout = await page.locator('#game canvas').first().evaluate((canvas) => {
   const rect = canvas.getBoundingClientRect();
   return {

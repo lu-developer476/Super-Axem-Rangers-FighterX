@@ -51,13 +51,9 @@
       margin: 0 !important;
       image-rendering: auto;
     }
-    ::foreach assets::::if (type == "font")::::if (cssFontFace)::::cssFontFace::::end::::end::::end::
   </style>
 </head>
 <body>
-  ::foreach assets::::if (type == "font")::
-  <span style="font-family: ::id::"> </span>
-  ::end::::end::
 
   <div id="openfl-content"></div>
 </body>

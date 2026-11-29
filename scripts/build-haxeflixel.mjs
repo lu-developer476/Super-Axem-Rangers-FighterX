@@ -65,11 +65,7 @@ const BOOTSTRAP = [
   '    lime.embed("index", "openfl-content", 480, 270, { parameters: {} });',
   '    focusGameCanvas();',
   '  };',
-  '  if (document.fonts && document.fonts.load) {',
-  '    document.fonts.load(\'12px "Monsterrat"\').then(startMinigame, startMinigame);',
-  '  } else {',
-  '    startMinigame();',
-  '  }',
+  '  startMinigame();'
   '}());',
   '',
 ].join('\n');
@@ -130,7 +126,6 @@ async function prepareCspCompatibleHtml() {
     '      margin: 0 !important;',
     '      max-width: none;',
     '      max-height: none;',
-    '      image-rendering: auto;',
     '    }',
   ].join(String.fromCharCode(10));
   const closingStyleTag = '</style>';

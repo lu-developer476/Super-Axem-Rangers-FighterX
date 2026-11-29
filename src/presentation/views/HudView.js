@@ -15,7 +15,7 @@ const COLORS = {
   gold: 0xffc83d,
   goldGlow: 0xffedaa,
 };
-const FONT = { fontFamily: 'Monsterrat, Arial, sans-serif', color: '#f4efd8' };
+const FONT = { fontFamily: 'Arial, sans-serif', color: '#f4efd8' };
 const STATUS_LABELS = {
   [PICKUP_TYPES.FURY]: 'FURIA',
   [PICKUP_TYPES.HASTE]: 'RAPIDEZ',

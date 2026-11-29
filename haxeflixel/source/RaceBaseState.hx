@@ -107,7 +107,7 @@ class RaceBaseState extends FlxState
 
         var label = new FlxText(x, y, width, value, fittedSize, false);
         label.setFormat(
-            "Monsterrat",
+            "Arial",
             fittedSize,
             color,
             "center",

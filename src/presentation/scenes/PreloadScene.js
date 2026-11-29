@@ -24,9 +24,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    // El filtrado point (nearest-neighbor) evita interpolar y suavizar los píxeles.
-    // Se aplica a texturas actuales y a todas las que se incorporen durante la ejecución,
-    // independientemente de si provienen del recoloreo o de archivos agregados al proyecto.
+    // Las texturas de imagen mantienen filtrado nearest; el viewport aplica LINEAR
+    // únicamente a las texturas de texto, para que los glifos no queden pixelados.
     const pointFilter = Phaser.Textures.FilterMode.NEAREST;
     const applyPointFilter = (_key, texture) => {
       if (texture && typeof texture.setFilter === 'function') {
@@ -34,14 +33,13 @@ export class PreloadScene extends Phaser.Scene {
       }
     };
 
-    this.textures.on(Phaser.Textures.Events.ADD, applyPointFilter);
     Object.values(this.textures.list).forEach((texture) => {
       applyPointFilter(texture.key, texture);
     });
     this.cameras.main.setBackgroundColor('#000000');
     this.viewportLayout = configureGameViewport(this);
     const status = this.add.text(GAME_WIDTH / 2, 8, 'Cargando recursos...', {
-      fontFamily: 'Monsterrat, Arial, sans-serif',
+      fontFamily: 'Arial, sans-serif',
       fontSize: '10px',
       color: '#d6c9e8',
       letterSpacing: 1,
