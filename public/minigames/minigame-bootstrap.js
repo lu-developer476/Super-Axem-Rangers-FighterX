@@ -11,5 +11,10 @@
     }
   }
 
-  lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+  var fontReady = document.fonts && document.fonts.load
+    ? document.fonts.load('8px "Press Start 2P"').then(function () { return document.fonts.ready; })
+    : Promise.resolve();
+  fontReady.catch(function () {}).then(function () {
+    lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+  });
 }());

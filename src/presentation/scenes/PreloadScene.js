@@ -24,8 +24,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    // Las texturas de imagen mantienen filtrado nearest; el viewport aplica LINEAR
-    // únicamente a las texturas de texto, para que los glifos no queden pixelados.
+    // Las texturas de imagen y los glifos pixelados conservan filtrado NEAREST.
+    // El viewport rasteriza el texto con Press Start 2P a resolución de pantalla.
     const pointFilter = Phaser.Textures.FilterMode.NEAREST;
     const applyPointFilter = (_key, texture) => {
       if (texture && typeof texture.setFilter === 'function') {

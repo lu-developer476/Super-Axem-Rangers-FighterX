@@ -102,14 +102,14 @@ class RaceBaseState extends FlxState
         }
 
         var fittedSize = size;
-        while (fittedSize > 6 && longestLine * fittedSize * 0.58 > width - 12)
+        while (fittedSize > 5 && longestLine * fittedSize * 0.78 > width - 12)
         {
             fittedSize -= 1;
         }
 
         var label = new FlxText(x, y, width, value, fittedSize, false);
         label.setFormat(
-            "Arial",
+            "Press Start 2P",
             fittedSize,
             color,
             "center",
@@ -117,7 +117,7 @@ class RaceBaseState extends FlxState
             FlxColor.fromRGB(7, 9, 18),
             false
         );
-        label.antialiasing = true;
+        label.antialiasing = false;
         label.scrollFactor.set(0, 0);
         add(label);
         return label;
