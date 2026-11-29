@@ -10,7 +10,10 @@ class LandRaceState extends RaceBaseState
 {
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static inline var MAX_STAMINA:Float = 100;
-    static inline var PLAYER_START_X:Float = 72;
+    static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
+    static inline var PLAYER_LANE_Y:Float = 166;
+    static inline var RIVAL_LANE_Y:Float = 100;
+    static inline var TRACK_SCALE:Float = 0.14;
 
     var playerModes:Map<String, RaceGifSprite>;
     var rivalModes:Map<String, RaceGifSprite>;
@@ -41,8 +44,8 @@ class LandRaceState extends RaceBaseState
         FlxG.sound.playMusic(Assets.getMusic("assets/audio/land-race.wav"));
         addHeader("CARRERA TERRESTRE", "→ CORRER · ← CAMINAR / FRENAR · ↑ SALTAR · ↓ RODAR · D DASH (ANIMACIÓN SIN ARMAS) · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
-        playerModes = createRunnerModes(true, PLAYER_START_X);
-        rivalModes = createRunnerModes(false, 320);
+        playerModes = createRunnerModes(true, PLAYER_START_X, PLAYER_LANE_Y);
+        rivalModes = createRunnerModes(false, PLAYER_START_X, RIVAL_LANE_Y);
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
         addLabel(12, 244, 88, "RESISTENCIA", 6, FlxColor.CYAN);
         var staminaBack = new FlxSprite(16, 258);
@@ -69,7 +72,7 @@ class LandRaceState extends RaceBaseState
             + " KM · ENTER COMENZAR";
     }
 
-    function createRunnerModes(isPlayer:Bool, x:Float):Map<String, RaceGifSprite>
+    function createRunnerModes(isPlayer:Bool, x:Float, y:Float):Map<String, RaceGifSprite>
     {
         var prefix = isPlayer ? "axem-orange-" : "axem-red-";
         var actions = isPlayer
@@ -83,7 +86,7 @@ class LandRaceState extends RaceBaseState
             var sprite = new RaceGifSprite(
                 assetPath,
                 x,
-                166,
+                y,
                 150,
                 100,
                 scale,
@@ -266,10 +269,16 @@ class LandRaceState extends RaceBaseState
         }
         playerMode = resolvePlayerMode(playerMode);
 
-        var playerX = PLAYER_START_X + Math.sin(playerDistance / 20) * 2;
-        var rivalX = 310 + Math.sin(rivalDistance / 20 + 1) * 2;
-        syncRunnerModes(playerModes, playerMode, playerX, 166, playerActionMode, playerFacing);
-        syncRunnerModes(rivalModes, "run", rivalX, 166, "", 1);
+        var playerX = clamp(PLAYER_START_X + Math.sin(playerDistance / 20) * 2, 48, 432);
+        var rivalX = clamp(
+            PLAYER_START_X
+                + (rivalDistance - playerDistance) * TRACK_SCALE
+                + Math.sin(rivalDistance / 20) * 2,
+            48,
+            432
+        );
+        syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing);
+        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1);
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);
         staminaFill.updateHitbox();
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";

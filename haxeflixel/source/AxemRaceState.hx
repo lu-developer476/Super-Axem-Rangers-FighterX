@@ -17,7 +17,7 @@ typedef RacePickup = {
 class AxemRaceState extends RaceBaseState
 {
     // La salida del jugador queda en el tercio izquierdo de la pista.
-    static inline var PLAYER_X:Float = 72;
+    static inline var PLAYER_X:Float = RaceBaseState.START_LINE_X;
     static inline var TRACK_SCALE:Float = 0.14;
     static inline var PLAYER_BASE_SPEED:Float = 172;
     static inline var LATERAL_SPEED:Float = 280;
@@ -257,8 +257,11 @@ class AxemRaceState extends RaceBaseState
 
         updateShooting(elapsed, playerX);
 
-        var opponentX = clamp(PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE
-            + Math.sin(raceTimeMs / 520) * 28, 48, 432);
+        var opponentX = clamp(
+            PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE,
+            48,
+            432
+        );
         updateOpponentLane(frame, opponentX);
 
         updatePickups(playerX, isJumping);

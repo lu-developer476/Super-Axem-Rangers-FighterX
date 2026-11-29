@@ -130,15 +130,9 @@ No hay comando de regeneración de sprites. Los tests, la validación y el build
 2. En Vercel: **Add New → Project** e importar `Axem-FighterX`.
 3. Vercel detecta Vite; `vercel.json` ya fija `npm run build` y `dist`.
 
-## CI y vista previa (GitHub Actions)
+## Automatización
 
-Cada push a `main` ejecuta `.github/workflows/ci.yml`:
-
-1. Compilación HaxeFlixel, tests de solo lectura, validación de archivos fuente y build Vite.
-2. Captura automática con Playwright: menú, cinemática, combate, movimiento, golpes, teletransporte y reinicio; guarda video y screenshots en el artefacto `capturas-y-video`.
-3. Publicación jugable en GitHub Pages.
-
-Requiere **Settings → Pages → Source: GitHub Actions**. Para correr la captura en local: `npm run build && npm run preview` y, en otra terminal, `npm run capture`.
+Los workflows de GitHub Actions fueron retirados. Este repositorio ya no ejecuta CI, tests ni publicaciones automáticas mediante Actions.
 
 ## Movimiento y efectos visuales ampliados
 

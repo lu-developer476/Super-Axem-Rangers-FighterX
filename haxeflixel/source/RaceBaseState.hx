@@ -12,6 +12,8 @@ import js.Browser;
 
 class RaceBaseState extends FlxState
 {
+    public static inline var START_LINE_X:Float = 72;
+
     public var paused:Bool = false;
     public var status:FlxText;
     public var detail:FlxText;
