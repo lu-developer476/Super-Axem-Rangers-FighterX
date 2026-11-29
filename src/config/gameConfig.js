@@ -10,7 +10,7 @@ export const createGameConfig = (scenes) => ({
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: '#000000',
-  // Phaser conserva el lienzo lógico; index.html controla su tamaño visible.
+  // El canvas usa el tamaño real del contenedor; la cámara conserva el mundo lógico.
   resolution: 1,
   pixelArt: true,
   antialias: false,
@@ -19,7 +19,7 @@ export const createGameConfig = (scenes) => ({
   dom: { createContainer: true },
   scale: {
     // Evita que RESIZE altere el viewport de cámara mientras CSS estira el canvas.
-    mode: Phaser.Scale.NONE,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   scene: scenes,
