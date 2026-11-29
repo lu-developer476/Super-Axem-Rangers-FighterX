@@ -314,7 +314,7 @@ export class FxDirector {
   #floatText(x, y, value, color) {
     const label = this.scene.add
       .text(Math.round(x), Math.round(y), value, {
-        fontFamily: 'monospace',
+        fontFamily: 'Monsterrat, Arial, sans-serif',
         fontSize: '12px',
         color,
         stroke: '#0d0b16',
