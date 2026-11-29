@@ -2,32 +2,21 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 
 const ORIGINAL_TEXT_FACTORY = Symbol('axemOriginalTextFactory');
-
-const MAX_TEXT_TEXTURE_RESOLUTION = 4;
+const MAX_TEXT_TEXTURE_RESOLUTION = 6;
 
 /**
- * Phaser Text uses a separate canvas texture per object. Its resolution must
- * follow the CSS display scale (not ScaleManager.baseSize, which stays 480×270
- * in Scale.NONE) so small UI glyphs are not enlarged from a 1x bitmap.
+ * Text objects own a separate canvas texture. Match its raster density to the
+ * camera zoom so text remains sharp when the logical 480x270 world is rendered
+ * into a full-resolution screen canvas.
  */
-const getRendererResolution = (scene) => {
-  const canvas = scene.scale.canvas;
-  const logicalWidth = Math.max(1, scene.scale.gameSize.width);
-  const cssWidth = canvas?.getBoundingClientRect?.().width || canvas?.clientWidth || logicalWidth;
-  const displayScale = cssWidth / logicalWidth;
-  const deviceScale = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-
-  return Math.min(
-    MAX_TEXT_TEXTURE_RESOLUTION,
-    Math.max(1, displayScale, deviceScale),
-  );
-};
+const getRendererResolution = (scene) => Math.min(
+  MAX_TEXT_TEXTURE_RESOLUTION,
+  Math.max(1, scene.cameras.main.zoom),
+);
 
 const setReadableTextResolution = (text, resolution) => {
   text.setResolution(resolution);
-
-  // The text texture is sampled down into the logical canvas. Linear filtering
-  // preserves the extra antialiased edge detail; sprites keep nearest-neighbor.
+  // Only text textures use linear filtering. Sprite textures stay pixel-perfect.
   text.texture?.setFilter?.(Phaser.Textures.FilterMode.LINEAR);
 };
 
@@ -37,7 +26,6 @@ const applyTextResolution = (object, resolution) => {
     return;
   }
 
-  // Text objects can be nested inside Containers (menus, HUD and pause panels).
   if (Array.isArray(object.list)) {
     object.list.forEach((child) => applyTextResolution(child, resolution));
   }
@@ -48,7 +36,6 @@ const installHighResolutionTextFactory = (scene) => {
 
   const originalFactory = scene.add.text;
   scene.add[ORIGINAL_TEXT_FACTORY] = originalFactory;
-
   scene.add.text = function (...args) {
     const text = originalFactory.apply(this, args);
     setReadableTextResolution(text, getRendererResolution(scene));
@@ -56,11 +43,25 @@ const installHighResolutionTextFactory = (scene) => {
   };
 };
 
+const getPhysicalCanvasSize = (scene) => {
+  const canvas = scene.scale.canvas;
+  const parent = canvas?.parentElement ?? scene.scale.parent;
+  const bounds = parent?.getBoundingClientRect?.();
+  const cssWidth = bounds?.width || window.innerWidth || GAME_WIDTH;
+  const cssHeight = bounds?.height || window.innerHeight || GAME_HEIGHT;
+  // Bound DPR to 2 to keep the full-screen framebuffer within a sensible budget.
+  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+
+  return {
+    width: Math.max(1, Math.round(cssWidth * dpr)),
+    height: Math.max(1, Math.round(cssHeight * dpr)),
+  };
+};
+
 /**
- * Adapta la composición 480×270 al canvas completo sin deformar el pixel art.
- * El zoom se calcula por el ancho: las 480 unidades del juego siempre ocupan
- * todo el canvas. La altura sobrante o recortada se distribuye simétricamente.
- * Los objetos fijados a cámara se compensan porque ignoran el desplazamiento.
+ * Resizes the actual canvas backing store to screen pixels. The camera zoom
+ * then maps the original 480x270 game world onto that larger framebuffer.
+ * This avoids enlarging a low-resolution canvas with CSS.
  */
 export const configureGameViewport = (scene, {
   worldWidth = null,
@@ -74,13 +75,9 @@ export const configureGameViewport = (scene, {
   let visibleWorldHeight = GAME_HEIGHT;
 
   const updateViewport = () => {
-    // RESIZE hace que camera.width / height correspondan al tamaño real del canvas.
-    // Escalar por altura recortaba los laterales en ventanas más angostas que 16:9.
     const zoom = Math.max(0.01, camera.width / GAME_WIDTH);
     camera.setZoom(zoom);
 
-    // Los objetos creados antes del viewport (HUD y cinemática) también
-    // deben regenerar sus texturas al nivel real de píxeles del renderer.
     const textResolution = getRendererResolution(scene);
     scene.children.list.forEach((child) => applyTextResolution(child, textResolution));
 
@@ -108,9 +105,7 @@ export const configureGameViewport = (scene, {
 
     if (worldWidth !== null) {
       const boundsLeft = followCamera ? 0 : -horizontalOffset;
-      const boundsWidth = followCamera
-        ? worldWidth
-        : worldWidth + horizontalOffset;
+      const boundsWidth = followCamera ? worldWidth : worldWidth + horizontalOffset;
       camera.setBounds(
         boundsLeft,
         -verticalOffset,
@@ -125,14 +120,27 @@ export const configureGameViewport = (scene, {
     );
   };
 
+  const resizeCanvasToScreen = () => {
+    const { width, height } = getPhysicalCanvasSize(scene);
+    const { gameSize } = scene.scale;
+
+    if (gameSize.width !== width || gameSize.height !== height) {
+      // ScaleManager updates the camera viewport before updateViewport runs.
+      scene.scale.resize(width, height);
+    } else {
+      updateViewport();
+    }
+  };
+
   installHighResolutionTextFactory(scene);
   scene.scale.on(Phaser.Scale.Events.RESIZE, updateViewport);
-  if (typeof window !== 'undefined') window.addEventListener('resize', updateViewport);
+  window.addEventListener('resize', resizeCanvasToScreen);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.scale.off(Phaser.Scale.Events.RESIZE, updateViewport);
-    if (typeof window !== 'undefined') window.removeEventListener('resize', updateViewport);
+    window.removeEventListener('resize', resizeCanvasToScreen);
   });
-  updateViewport();
+
+  resizeCanvasToScreen();
 
   return {
     get horizontalOffset() { return horizontalOffset; },
