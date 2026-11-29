@@ -108,7 +108,19 @@ async function prepareCspCompatibleHtml() {
     '  <link rel="icon" type="image/gif" href="./favicon.gif">',
     '</head>',
   ].join(String.fromCharCode(10)));
+  // Sustituye completamente el CSS generado por Lime. Su plantilla global
+  // inyecta @font-face de Nokia/Monsterrat aunque la plantilla local no lo declare.
+  // Dejamos únicamente reglas geométricas: sin fuentes ni filtros de renderizado.
   const responsiveCanvasStyles = [
+    '  <style>',
+    '    html, body {',
+    '      margin: 0;',
+    '      padding: 0;',
+    '      width: 100%;',
+    '      height: 100%;',
+    '      overflow: hidden;',
+    '      background: #000;',
+    '    }',
     '    #openfl-content {',
     '      position: fixed;',
     '      left: 50%;',
@@ -116,6 +128,10 @@ async function prepareCspCompatibleHtml() {
     '      transform: translate(-50%, -50%);',
     '      width: min(100vw, 177.7778dvh);',
     '      height: min(100dvh, 56.25vw);',
+    '      margin: 0;',
+    '      padding: 0;',
+    '      overflow: hidden;',
+    '      background: #000;',
     '    }',
     '    #openfl-content canvas {',
     '      position: absolute !important;',
@@ -127,12 +143,16 @@ async function prepareCspCompatibleHtml() {
     '      max-width: none;',
     '      max-height: none;',
     '    }',
+    '  </style>',
   ].join(String.fromCharCode(10));
-  const closingStyleTag = '</style>';
-  if (!html.includes(closingStyleTag)) {
-    throw new Error('La plantilla HTML5 de Lime no contiene un bloque <style> para adaptar el canvas.');
+  const styleBlockPattern = /<style\\b[^>]*>[\\s\\S]*?<\\/style>/i;
+  if (!styleBlockPattern.test(html)) {
+    throw new Error('La plantilla HTML5 de Lime no contiene un bloque <style> para reemplazar.');
   }
-  html = html.replace(closingStyleTag, responsiveCanvasStyles + String.fromCharCode(10) + '  </style>');
+  html = html.replace(styleBlockPattern, responsiveCanvasStyles);
+  if (/@font-face|image-rendering|font-family/i.test(html)) {
+    throw new Error('La página HTML5 conserva CSS de fuentes o renderizado que debe eliminarse.');
+  }
 
   if (/<script\b(?![^>]*\bsrc\s*=)[^>]*>/i.test(html)) {
     throw new Error('La página HTML5 conserva scripts inline no permitidos por la CSP.');
