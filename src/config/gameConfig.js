@@ -11,15 +11,23 @@ export const createGameConfig = (scenes) => ({
   height: GAME_HEIGHT,
   backgroundColor: '#000000',
   // El canvas usa el tamaño real del contenedor; la cámara conserva el mundo lógico.
-  resolution: 1,
+  // Alta densidad de píxeles sin alterar el mundo lógico ni el tamaño de cámara.
+  resolution: typeof window !== 'undefined'
+    ? Math.max(
+      1,
+      window.devicePixelRatio || 1,
+      window.innerWidth / GAME_WIDTH,
+      window.innerHeight / GAME_HEIGHT,
+    )
+    : 1,
   pixelArt: true,
   antialias: false,
   antialiasGL: false,
   roundPixels: true,
   dom: { createContainer: true },
   scale: {
-    // RESIZE expone el tamaño real del canvas; la cámara conserva el mundo lógico 480×270.
-    mode: Phaser.Scale.RESIZE,
+    // NONE evita duplicar el escalado: el CSS adapta el canvas y la cámara conserva 480×270.
+    mode: Phaser.Scale.NONE,
     autoCenter: Phaser.Scale.NO_CENTER,
   },
   scene: scenes,
