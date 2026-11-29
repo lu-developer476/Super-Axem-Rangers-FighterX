@@ -33,6 +33,9 @@ export class PreloadScene extends Phaser.Scene {
       }
     };
 
+    // Mantiene nearest-neighbor en cada imagen que se incorpore en ejecución.
+    // El viewport cambia a LINEAR únicamente las texturas de Phaser.Text.
+    this.textures.on(Phaser.Textures.Events.ADD, applyPointFilter);
     Object.values(this.textures.list).forEach((texture) => {
       applyPointFilter(texture.key, texture);
     });

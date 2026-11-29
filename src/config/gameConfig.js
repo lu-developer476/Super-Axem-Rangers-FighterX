@@ -10,9 +10,9 @@ export const createGameConfig = (scenes) => ({
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: '#000000',
-  pixelArt: true,
-  antialias: false,
-  antialiasGL: false,
+  pixelArt: false,
+  antialias: true,
+  antialiasGL: true,
   roundPixels: true,
   dom: { createContainer: true },
   scale: {
