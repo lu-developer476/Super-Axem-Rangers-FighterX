@@ -20,6 +20,12 @@ describe('Descubrimiento automático de música', () => {
     expect(getStageMusicTrack(STAGES[0].id)).not.toBe(null);
   });
 
+  it('no mezcla las pistas de auras con la música ambiental', () => {
+    const stems = MUSIC_TRACKS.map(({ stem }) => stem);
+    expect(stems).not.toContain('aura');
+    expect(stems).not.toContain('super-saiyan-aura');
+  });
+
   it('asigna una pista estable a menú, combates y cada carrera', () => {
     expect(MUSIC_ROLES).toEqual({
       menu: 'menu--cathedral',

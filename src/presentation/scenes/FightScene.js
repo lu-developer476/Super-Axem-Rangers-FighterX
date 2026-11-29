@@ -295,7 +295,12 @@ export class FightScene extends Phaser.Scene {
   #showResult(winnerId) {
     const winnerIndex = this.match.fighters.findIndex((fighter) => fighter.combatantId === winnerId);
     const winner = winnerIndex >= 0 ? this.match.fighters[winnerIndex] : null;
-    if (winner) this.views[winnerIndex]?.showVictory();
+    if (winner) {
+      this.views[winnerIndex]?.showVictory();
+      this.views[1 - winnerIndex]?.showDefeated();
+    } else {
+      this.views.forEach((view) => view.showDefeated());
+    }
     const outcome = winner ? winner.id + 'Wins' : 'draw';
     const dialogue = this.stageDefinition.resultDialogue[outcome] ?? this.stageDefinition.resultDialogue.draw;
     this.hud.showResult(winner ? winner.name : null, dialogue);

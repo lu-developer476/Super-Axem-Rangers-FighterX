@@ -6,6 +6,7 @@ const AUDIO_MODULES = import.meta.glob(
 );
 
 const FORMAT_PRIORITY = Object.freeze(['ogg', 'mp3', 'wav', 'm4a', 'aac', 'webm']);
+const NON_MUSIC_EFFECT_STEMS = new Set(['aura', 'super-saiyan-aura']);
 const AUDIO_MIME = Object.freeze({
   ogg: 'audio/ogg',
   mp3: 'audio/mpeg',
@@ -54,6 +55,7 @@ function buildMusicCatalog(modules) {
   for (const [path, url] of Object.entries(modules)) {
     const source = parseAudioPath(path, url);
     if (!source.stem || !source.extension || typeof source.url !== 'string') continue;
+    if (NON_MUSIC_EFFECT_STEMS.has(source.stem)) continue;
     const group = groups.get(source.stem) ?? [];
     group.push(source);
     groups.set(source.stem, group);

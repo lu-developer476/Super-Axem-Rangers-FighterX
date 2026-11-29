@@ -19,7 +19,7 @@ const LEGACY_ACTION_BY_STATE = Object.freeze({
   teleport: 'teleport',
   victory: 'ko',
   defeated: 'defeated',
-  ko: 'hurt',
+  ko: 'ko',
 });
 
 function actionFor(state, fighter) {
@@ -40,7 +40,7 @@ function actionFor(state, fighter) {
     'special-attack': fighter.id === 'orange' ? 'charge' : 'special-attack',
     land: 'idle',
     teleport: 'teleport',
-    ko: 'hurt',
+    ko: 'ko',
   })[state] ?? 'idle';
 }
 
@@ -115,7 +115,7 @@ export class FighterAnimator {
     this.sprite.setOrigin(0.5, 1);
 
     let source = null;
-    if (state === 'victory') {
+    if (state === 'victory' || state === 'ko') {
       source = resultGifFor(this.rangerId, 'victory')
         ?? fighterGifFor(this.rangerId, 'idle', fighter.transformed);
     } else if (state === 'defeated') {
