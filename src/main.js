@@ -13,4 +13,18 @@ favicon.type = 'image/gif';
 favicon.href = faviconUrl;
 document.head.appendChild(favicon);
 
-new Phaser.Game(createGameConfig([PreloadScene, MenuScene, CinematicScene, FightScene, HaxeMinigameScene]));
+const startGame = async () => {
+  // Phaser rasteriza sus textos en canvas: esperar a la fuente evita capturar el fallback.
+  try {
+    if (document.fonts?.load) {
+      await document.fonts.load('8px "Press Start 2P"');
+      await document.fonts.ready;
+    }
+  } catch {
+    // El juego sigue siendo utilizable con monospace si la fuente remota no está disponible.
+  }
+
+  new Phaser.Game(createGameConfig([PreloadScene, MenuScene, CinematicScene, FightScene, HaxeMinigameScene]));
+};
+
+void startGame();

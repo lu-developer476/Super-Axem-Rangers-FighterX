@@ -62,8 +62,13 @@ const BOOTSTRAP = [
   '  if (container) observer.observe(container, { childList: true, subtree: true });',
   '',
   '  var startMinigame = function () {',
-  '    lime.embed("index", "openfl-content", 480, 270, { parameters: {} });',
-  '    focusGameCanvas();',
+  '    var fontReady = document.fonts && document.fonts.load',
+  '      ? document.fonts.load(\'8px "Press Start 2P"\').then(function () { return document.fonts.ready; })',
+  '      : Promise.resolve();',
+  '    fontReady.catch(function () {}).then(function () {',
+  '      lime.embed("index", "openfl-content", 480, 270, { parameters: {} });',
+  '      focusGameCanvas();',
+  '    });',
   '  };',
   '  startMinigame();',
   '}());',
@@ -105,6 +110,9 @@ async function prepareCspCompatibleHtml() {
   // Una sola fuente de favicon: GIF animado versionado en art/source.
   html = html.replace(/<link\b[^>]*\brel=["'](?:shortcut )?icon["'][^>]*>/gi, '');
   html = html.replace('</head>', [
+    '  <link rel="preconnect" href="https://fonts.googleapis.com">',
+    '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    '  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">',
     '  <link rel="icon" type="image/gif" href="./favicon.gif">',
     '</head>',
   ].join(String.fromCharCode(10)));

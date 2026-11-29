@@ -3,6 +3,24 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 
 const ORIGINAL_TEXT_FACTORY = Symbol('axemOriginalTextFactory');
 const MAX_TEXT_TEXTURE_RESOLUTION = 4;
+const PIXEL_FONT_FAMILY = '"Press Start 2P", monospace';
+const PIXEL_FONT_SCALE = 0.8;
+const ORIGINAL_TEXT_FONT_SIZES = new WeakMap();
+
+const compactPixelFontSize = (value) => {
+  const size = Number.parseFloat(value);
+  if (!Number.isFinite(size)) return value;
+  return Math.max(6, Math.round(size * PIXEL_FONT_SCALE)) + 'px';
+};
+
+const applyPixelTypography = (text) => {
+  if (!ORIGINAL_TEXT_FONT_SIZES.has(text)) {
+    ORIGINAL_TEXT_FONT_SIZES.set(text, text.style.fontSize);
+  }
+
+  text.setFontFamily(PIXEL_FONT_FAMILY);
+  text.setFontSize(compactPixelFontSize(ORIGINAL_TEXT_FONT_SIZES.get(text)));
+};
 
 /**
  * Text objects are rasterized into their own canvas textures. In Scale.NONE
@@ -25,12 +43,13 @@ const getTextResolution = (scene) => {
 
 const setReadableTextResolution = (text, resolution) => {
   text.setResolution(resolution);
-  // Use smooth downsampling for glyph edges only; sprite textures remain NEAREST.
-  text.texture?.setFilter?.(Phaser.Textures.FilterMode.LINEAR);
+  // Press Start 2P usa bordes deliberadamente pixelados: no suavizar sus glifos.
+  text.texture?.setFilter?.(Phaser.Textures.FilterMode.NEAREST);
 };
 
 const applyTextResolution = (object, resolution) => {
   if (object instanceof Phaser.GameObjects.Text) {
+    applyPixelTypography(object);
     setReadableTextResolution(object, resolution);
     return;
   }
@@ -47,6 +66,7 @@ const installHighResolutionTextFactory = (scene) => {
   scene.add[ORIGINAL_TEXT_FACTORY] = originalFactory;
   scene.add.text = function (...args) {
     const text = originalFactory.apply(this, args);
+    applyPixelTypography(text);
     setReadableTextResolution(text, getTextResolution(scene));
     return text;
   };
