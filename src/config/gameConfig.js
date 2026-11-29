@@ -18,7 +18,7 @@ export const createGameConfig = (scenes) => ({
   roundPixels: true,
   dom: { createContainer: true },
   scale: {
-    // Evita que RESIZE altere el viewport de cámara mientras CSS estira el canvas.
+    // RESIZE expone el tamaño real del canvas; la cámara conserva el mundo lógico 480×270.
     mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.NO_CENTER,
   },
