@@ -287,7 +287,7 @@ export class MenuScene extends Phaser.Scene {
 
   #addText(value, x, y, style = {}) {
     const text = this.add.text(x, this.#mapPanelY(y), value, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: readableFontSize(style.fontSize ?? '10px'),
       color: '#e7def5',
       align: 'center',
@@ -319,7 +319,7 @@ export class MenuScene extends Phaser.Scene {
       .setStrokeStyle(1, 0x76618f, 1);
     const highlight = this.add.rectangle(x, y - 8, buttonWidth - 6, 1, 0xb69acb, 0.3);
     const label = this.add.text(x, y, title, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: labelFontSize,
       color: '#d9cde9',
       align: 'center',
@@ -353,7 +353,7 @@ export class MenuScene extends Phaser.Scene {
     const swatch = this.add.rectangle(x, y - 5, width - 10, 8, 0x111111, 1)
       .setStrokeStyle(1, 0x80758f, 0.8);
     const label = this.add.text(x, y + 8, title, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: readableFontSize('6px'),
       color: '#d9cde9',
       align: 'center',
@@ -759,7 +759,7 @@ export class MenuScene extends Phaser.Scene {
     this.trainingPickerHexFrame = this.add.rectangle(366, hexFieldY, 116, 25, 0x171222, 1)
       .setStrokeStyle(1, 0x76618f, 1);
     this.trainingPickerHexText = this.add.text(366, hexFieldY, '#' + this.trainingColorPicker.hex, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: readableFontSize('8px'),
       color: '#fff0c9',
       align: 'center',
