@@ -16,7 +16,7 @@ export const createGameConfig = (scenes) => ({
   roundPixels: true,
   dom: { createContainer: true },
   scale: {
-    // NONE evita duplicar el escalado: el CSS adapta el canvas y la cámara conserva 480×270.
+    // Mantiene el lienzo lógico fijo; el CSS escala la salida sin mover la cámara.
     mode: Phaser.Scale.NONE,
     autoCenter: Phaser.Scale.NO_CENTER,
   },
