@@ -48,10 +48,11 @@
       }
       #game {
         position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(100vw, 177.7778dvh);
+        height: min(100dvh, 56.25vw);
         overflow: hidden;
         background: #000000;
       }
@@ -62,7 +63,7 @@
         max-width: none;
         max-height: none;
         margin: 0;
-        image-rendering: pixelated !important;
+        image-rendering: auto !important;
       }
       #game img {
         image-rendering: pixelated !important;

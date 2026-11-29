@@ -38,8 +38,22 @@ const tap = async (key) => {
 };
 
 await page.goto(url);
-await page.waitForSelector('canvas', { timeout: 15_000 });
+await page.waitForSelector('#game canvas', { timeout: 15_000 });
 await wait(1500);
+const mainCanvasLayout = await page.locator('#game canvas').first().evaluate((canvas) => {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    width: rect.width,
+    height: rect.height,
+    imageRendering: getComputedStyle(canvas).imageRendering,
+  };
+});
+if (Math.abs(mainCanvasLayout.width / mainCanvasLayout.height - 16 / 9) > 0.01) {
+  throw new Error('El canvas principal no conserva su proporción 16:9.');
+}
+if (mainCanvasLayout.imageRendering !== 'auto') {
+  throw new Error('El CSS sigue pixelando el canvas principal: ' + mainCanvasLayout.imageRendering);
+}
 await shot('01-inicio');
 
 // Comprueba los submenús JUGAR y CARRERA antes de iniciar el combate.
@@ -244,6 +258,22 @@ const focusGameFrame = async (mode) => {
   const focus = await frame.evaluate(() => document.activeElement?.tagName ?? null);
   if (focus !== 'CANVAS') {
     throw new Error('El canvas HaxeFlixel no recibió el foco de teclado (' + focus + ').');
+  }
+  const minigameCanvasLayout = await frame.evaluate(() => {
+    const canvas = document.querySelector('#openfl-content canvas');
+    const rect = canvas?.getBoundingClientRect();
+    return {
+      width: rect?.width ?? 0,
+      height: rect?.height ?? 0,
+      imageRendering: canvas ? getComputedStyle(canvas).imageRendering : null,
+    };
+  });
+  if (!minigameCanvasLayout.width || !minigameCanvasLayout.height ||
+      Math.abs(minigameCanvasLayout.width / minigameCanvasLayout.height - 16 / 9) > 0.01) {
+    throw new Error('El canvas del minijuego no conserva su proporción 16:9.');
+  }
+  if (minigameCanvasLayout.imageRendering !== 'auto') {
+    throw new Error('El CSS sigue pixelando el texto del minijuego: ' + minigameCanvasLayout.imageRendering);
   }
   const readableFontReady = await frame.evaluate(() =>
     document.fonts.check('12px "Monsterrat"')

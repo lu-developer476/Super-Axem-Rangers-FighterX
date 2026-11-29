@@ -31,10 +31,11 @@
     #openfl-content {
       ::if (WIN_BACKGROUND)::background: #000000; ::end::
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(100vw, 177.7778dvh);
+      height: min(100dvh, 56.25vw);
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -48,7 +49,7 @@
       max-width: none;
       max-height: none;
       margin: 0 !important;
-      image-rendering: pixelated;
+      image-rendering: auto;
     }
     ::foreach assets::::if (type == "font")::::if (cssFontFace)::::cssFontFace::::end::::end::::end::
   </style>

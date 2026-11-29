@@ -113,6 +113,14 @@ async function prepareCspCompatibleHtml() {
     '</head>',
   ].join(String.fromCharCode(10)));
   const responsiveCanvasStyles = [
+    '    #openfl-content {',
+    '      position: fixed;',
+    '      left: 50%;',
+    '      top: 50%;',
+    '      transform: translate(-50%, -50%);',
+    '      width: min(100vw, 177.7778dvh);',
+    '      height: min(100dvh, 56.25vw);',
+    '    }',
     '    #openfl-content canvas {',
     '      position: absolute !important;',
     '      inset: 0 !important;',
@@ -122,7 +130,7 @@ async function prepareCspCompatibleHtml() {
     '      margin: 0 !important;',
     '      max-width: none;',
     '      max-height: none;',
-    '      image-rendering: pixelated;',
+    '      image-rendering: auto;',
     '    }',
   ].join(String.fromCharCode(10));
   const closingStyleTag = '</style>';
