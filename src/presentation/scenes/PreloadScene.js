@@ -41,7 +41,7 @@ export class PreloadScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#000000');
     this.viewportLayout = configureGameViewport(this);
     const status = this.add.text(GAME_WIDTH / 2, 8, 'Cargando recursos...', {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '10px',
       color: '#d6c9e8',
       letterSpacing: 1,
