@@ -4,6 +4,7 @@ import flixel.FlxG;
 import flixel.FlxState;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
+import flixel.text.FlxTextBorderStyle;
 import flixel.util.FlxColor;
 import openfl.utils.Assets;
 #if html5
@@ -92,8 +93,30 @@ class RaceBaseState extends FlxState
 
     public function addLabel(x:Float, y:Float, width:Float, value:String, size:Int = 8, color:FlxColor = FlxColor.WHITE):FlxText
     {
-        var label = new FlxText(x, y, width, value, size);
-        label.setFormat(null, size, color, "center");
+        // Evita que una indicación larga se salga del ancho reservado.
+        var longestLine = 0;
+        for (line in value.split("\n"))
+        {
+            if (line.length > longestLine) longestLine = line.length;
+        }
+
+        var fittedSize = size;
+        while (fittedSize > 6 && longestLine * fittedSize * 0.58 > width - 12)
+        {
+            fittedSize -= 1;
+        }
+
+        var label = new FlxText(x, y, width, value, fittedSize, false);
+        label.setFormat(
+            "Monsterrat",
+            fittedSize,
+            color,
+            "center",
+            FlxTextBorderStyle.OUTLINE,
+            FlxColor.fromRGB(7, 9, 18),
+            false
+        );
+        label.antialiasing = true;
         label.scrollFactor.set(0, 0);
         add(label);
         return label;

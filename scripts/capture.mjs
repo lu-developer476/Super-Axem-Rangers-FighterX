@@ -245,6 +245,12 @@ const focusGameFrame = async (mode) => {
   if (focus !== 'CANVAS') {
     throw new Error('El canvas HaxeFlixel no recibió el foco de teclado (' + focus + ').');
   }
+  const readableFontReady = await frame.evaluate(() =>
+    document.fonts.check('12px "Monsterrat"')
+  );
+  if (!readableFontReady) {
+    throw new Error('La fuente Monsterrat no terminó de cargarse en el minijuego.');
+  }
   return frame;
 };
 
