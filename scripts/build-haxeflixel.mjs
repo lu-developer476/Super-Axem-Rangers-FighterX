@@ -145,7 +145,7 @@ async function prepareCspCompatibleHtml() {
     '    }',
     '  </style>',
   ].join(String.fromCharCode(10));
-  const styleBlockPattern = /<style\\b[^>]*>[\\s\\S]*?<\\/style>/i;
+  const styleBlockPattern = /<style\b[^>]*>[\s\S]*?<\/style>/i;
   if (!styleBlockPattern.test(html)) {
     throw new Error('La plantilla HTML5 de Lime no contiene un bloque <style> para reemplazar.');
   }
