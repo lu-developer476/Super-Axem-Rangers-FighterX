@@ -3,20 +3,37 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 
 const ORIGINAL_TEXT_FACTORY = Symbol('axemOriginalTextFactory');
 
+const MAX_TEXT_TEXTURE_RESOLUTION = 4;
+
 /**
- * Phaser rasterizes each Text object into its own canvas texture.
- * Use the renderer's real pixel density for that texture; camera zoom is
- * a world-space transform and is not the renderer resolution.
+ * Phaser Text uses a separate canvas texture per object. Its resolution must
+ * follow the CSS display scale (not ScaleManager.baseSize, which stays 480×270
+ * in Scale.NONE) so small UI glyphs are not enlarged from a 1x bitmap.
  */
 const getRendererResolution = (scene) => {
-  const { baseSize, gameSize } = scene.scale;
-  const logicalWidth = Math.max(1, gameSize.width);
-  return Math.max(1, baseSize.width / logicalWidth);
+  const canvas = scene.scale.canvas;
+  const logicalWidth = Math.max(1, scene.scale.gameSize.width);
+  const cssWidth = canvas?.getBoundingClientRect?.().width || canvas?.clientWidth || logicalWidth;
+  const displayScale = cssWidth / logicalWidth;
+  const deviceScale = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+
+  return Math.min(
+    MAX_TEXT_TEXTURE_RESOLUTION,
+    Math.max(1, displayScale, deviceScale),
+  );
+};
+
+const setReadableTextResolution = (text, resolution) => {
+  text.setResolution(resolution);
+
+  // The text texture is sampled down into the logical canvas. Linear filtering
+  // preserves the extra antialiased edge detail; sprites keep nearest-neighbor.
+  text.texture?.setFilter?.(Phaser.Textures.FilterMode.LINEAR);
 };
 
 const applyTextResolution = (object, resolution) => {
   if (object instanceof Phaser.GameObjects.Text) {
-    object.setResolution(resolution);
+    setReadableTextResolution(object, resolution);
     return;
   }
 
@@ -34,7 +51,7 @@ const installHighResolutionTextFactory = (scene) => {
 
   scene.add.text = function (...args) {
     const text = originalFactory.apply(this, args);
-    text.setResolution(getRendererResolution(scene));
+    setReadableTextResolution(text, getRendererResolution(scene));
     return text;
   };
 };
@@ -110,8 +127,10 @@ export const configureGameViewport = (scene, {
 
   installHighResolutionTextFactory(scene);
   scene.scale.on(Phaser.Scale.Events.RESIZE, updateViewport);
+  if (typeof window !== 'undefined') window.addEventListener('resize', updateViewport);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.scale.off(Phaser.Scale.Events.RESIZE, updateViewport);
+    if (typeof window !== 'undefined') window.removeEventListener('resize', updateViewport);
   });
   updateViewport();
 
