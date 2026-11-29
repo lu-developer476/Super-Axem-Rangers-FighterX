@@ -260,6 +260,17 @@ const gameHold = async (frame, key, ms) => {
   await wait(ms);
   await page.keyboard.up(key);
 };
+const expectPlayerLaneAnimation = async (frame, viewId, filename) => {
+  const image = frame.locator('#axem-gif-overlay img[data-race-view="' + viewId + '"]');
+  const state = await image.evaluate((element) => ({
+    source: element.getAttribute('src'),
+    display: element.style.display,
+  }));
+  if (state.display !== 'block' || !state.source?.endsWith(filename)) {
+    throw new Error('La flecha no activó el GIF esperado: '
+      + viewId + ' / ' + filename + ' (src=' + state.source + ', display=' + state.display + ').');
+  }
+};
 
 const startRaceFromMenu = async (land) => {
   const mode = land ? 'land' : 'axem';
@@ -332,7 +343,16 @@ await shot('31-carrera-axem-selector');
 await gameTap(axemFrame, 'ArrowRight'); // Cambiar distancia antes de iniciar
 await startRace(axemFrame, 'axem');
 await gameHold(axemFrame, 'a', 650); // Acelerar
-await gameTap(axemFrame, 'ArrowDown'); // Cambiar carril
+await gameTap(axemFrame, 'ArrowDown'); // Bajar: reproducir GIF de moto bajando
+await wait(60);
+await expectPlayerLaneAnimation(axemFrame, 'player-down', 'axem-red-bike-down.gif');
+await shot('33-carrera-axem-bajar-moto');
+await wait(400);
+await gameTap(axemFrame, 'ArrowUp'); // Subir: reproducir GIF de moto subiendo
+await wait(60);
+await expectPlayerLaneAnimation(axemFrame, 'player-up', 'axem-red-bike-up.gif');
+await shot('34-carrera-axem-subir-moto');
+await wait(400);
 await gameTap(axemFrame, 'Space'); // Saltar
 await gameHold(axemFrame, 's', 260); // Cargar disparo especial
 await gameTap(axemFrame, 'ArrowLeft'); // Desplazamiento lateral

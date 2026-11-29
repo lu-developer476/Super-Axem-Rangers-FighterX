@@ -69,7 +69,7 @@ class LandRaceState extends RaceBaseState
             + " KM · ENTER COMENZAR";
     }
 
-    function createRunnerModes(isPlayer:Bool, x:Float):Map<String, RaceGifSprite>
+    function createRunnerModes(isPlayer:Bool, x:Float):Map<String, FlxSprite>
     {
         var prefix = isPlayer ? "axem-orange-" : "axem-red-";
         var actions = isPlayer
@@ -123,7 +123,7 @@ class LandRaceState extends RaceBaseState
     }
 
     function syncRunnerModes(
-        modes:Map<String, RaceGifSprite>,
+        modes:Map<String, FlxSprite>,
         activeMode:String,
         x:Float,
         y:Float,

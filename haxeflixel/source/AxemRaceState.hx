@@ -21,13 +21,15 @@ class AxemRaceState extends RaceBaseState
     static inline var TRACK_SCALE:Float = 0.14;
     static inline var PLAYER_BASE_SPEED:Float = 172;
     static inline var LATERAL_SPEED:Float = 280;
-    static inline var LANE_SWITCH_MS:Float = 145;
+    static inline var LANE_SWITCH_MS:Float = 380;
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static final LANE_Y:Array<Float> = [173, 233];
     static inline var JUMP_DURATION_MS:Float = 620;
     static inline var JUMP_HEIGHT:Float = 36;
 
     var player:RaceGifSprite;
+    var playerUp:RaceGifSprite;
+    var playerDown:RaceGifSprite;
     var opponent:RaceGifSprite;
     var opponentUp:RaceGifSprite;
     var opponentDown:RaceGifSprite;
@@ -77,13 +79,17 @@ class AxemRaceState extends RaceBaseState
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
-            150, 100, 0.56, 0.56);
+            150, 100, 0.56, 0.56, true, "player-base");
+        playerUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[0],
+            150, 100, 0.56, 0.56, false, "player-up");
+        playerDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[0],
+            150, 100, 0.56, 0.56, false, "player-down");
         opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56);
+            150, 100, 0.56, 0.56, true, "opponent-base");
         opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56, false);
+            150, 100, 0.56, 0.56, false, "opponent-up");
         opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56, false);
+            150, 100, 0.56, 0.56, false, "opponent-down");
 
         bikeShootEffect = loadStaticSprite("assets/races/bike-shoot.png", 0, 0);
         bikeSpecialShootEffect = loadStaticSprite("assets/races/bike-special-shoot.png", 0, 0);
@@ -237,8 +243,17 @@ class AxemRaceState extends RaceBaseState
             jumpOffset = -Math.sin(jumpProgress * Math.PI) * JUMP_HEIGHT;
             jumpMs = Math.max(0, jumpMs - elapsed * 1000);
         }
-        player.y = laneY + jumpOffset;
-        player.sync();
+        var activePlayer = player;
+        if (playerLaneSwitchMs > 0)
+            activePlayer = playerTargetLane < playerLane ? playerUp : playerDown;
+
+        player.setVisible(activePlayer == player);
+        playerUp.setVisible(activePlayer == playerUp);
+        playerDown.setVisible(activePlayer == playerDown);
+        activePlayer.x = playerX;
+        activePlayer.y = laneY + jumpOffset;
+        activePlayer.angle = player.angle;
+        activePlayer.sync();
 
         updateShooting(elapsed, playerX);
 

@@ -34,7 +34,8 @@ class RaceGifSprite
         frameHeight:Float = 100,
         scaleX:Float = 1,
         scaleY:Float = 1,
-        visible:Bool = true
+        visible:Bool = true,
+        viewId:String = ""
     )
     {
         this.source = assetPath;
@@ -53,6 +54,7 @@ class RaceGifSprite
             element = Browser.document.createElement("img");
             element.setAttribute("alt", "");
             element.setAttribute("draggable", "false");
+            if (viewId != "") element.setAttribute("data-race-view", viewId);
             element.src = source;
             element.style.position = "absolute";
             element.style.left = "0";
