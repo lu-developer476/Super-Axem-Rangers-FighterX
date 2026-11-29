@@ -115,14 +115,14 @@ export class FightScene extends Phaser.Scene {
       ? 'ENTRENAMIENTO'
       : this.stageDefinition.name.toUpperCase();
     this.stageLabel = this.add.text(GAME_WIDTH / 2, 43, stageTitle, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '10px',
       color: '#fff0c9',
       stroke: '#0d0b16',
       strokeThickness: 2,
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(10003);
     this.modeLabel = this.add.text(GAME_WIDTH / 2, 52, versus.label + ' · ' + combat.label, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontSize: '8px',
       color: '#d0c4dc',
       stroke: '#0d0b16',
@@ -130,7 +130,7 @@ export class FightScene extends Phaser.Scene {
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(10003);
     this.aiLevelLabel = this.aiInputs.length
       ? this.add.text(GAME_WIDTH / 2, 62, 'IA · NIVEL 1', {
-        fontFamily: 'monospace',
+        fontFamily: 'Monsterrat, Arial, sans-serif',
         fontSize: '7px',
         color: '#c9b7dc',
         stroke: '#0d0b16',
