@@ -131,7 +131,7 @@ export class PauseMenuView {
     const inset = this.scene.add.rectangle(GAME_WIDTH / 2, panelY, insetSize(this.panelWidth), insetSize(height), 0x000000, 0)
       .setStrokeStyle(1, 0x4b385c, 0.92);
     const heading = this.scene.add.text(GAME_WIDTH / 2, panelTop + UI_SPACING.modalTopInset, title, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontStyle: 'normal',
       fontSize: '12px',
       color: '#f7cf83',
@@ -165,7 +165,7 @@ export class PauseMenuView {
 
   #addText(value, y, style = {}) {
     const label = this.scene.add.text(GAME_WIDTH / 2, this.#mapPanelY(y), value, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontStyle: 'normal',
       fontSize: '9px',
       color: '#e7def5',
@@ -183,7 +183,7 @@ export class PauseMenuView {
     const box = this.scene.add.rectangle(GAME_WIDTH / 2, buttonY, buttonWidth, 23, 0x241b3c, 0.98)
       .setStrokeStyle(1, 0x62527e, 1);
     const label = this.scene.add.text(GAME_WIDTH / 2, buttonY, title, {
-      fontFamily: 'monospace',
+      fontFamily: 'Monsterrat, Arial, sans-serif',
       fontStyle: 'normal',
       fontSize: '10px',
       color: '#d9cde9',
