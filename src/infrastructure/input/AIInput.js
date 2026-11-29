@@ -6,7 +6,7 @@ import { rectsOverlap } from '../../domain/geometry/rect.js';
 
 const PROFILES = Object.freeze([
   Object.freeze({
-    attackCooldownMs: 650,
+    attackCooldownMs: 1350,
     targetAltitude: 28,
     altitudeWave: 7,
     predictionLeadMs: 25,
@@ -16,10 +16,10 @@ const PROFILES = Object.freeze([
     laneDeadZone: 10,
     dodgeCooldownMs: 1200,
     teleportDodgeRange: 88,
-    punishWindowMs: 200,
+    punishWindowMs: 140,
   }),
   Object.freeze({
-    attackCooldownMs: 590,
+    attackCooldownMs: 1250,
     targetAltitude: 32,
     altitudeWave: 8,
     predictionLeadMs: 50,
@@ -29,10 +29,10 @@ const PROFILES = Object.freeze([
     laneDeadZone: 8,
     dodgeCooldownMs: 950,
     teleportDodgeRange: 100,
-    punishWindowMs: 250,
+    punishWindowMs: 155,
   }),
   Object.freeze({
-    attackCooldownMs: 530,
+    attackCooldownMs: 1150,
     targetAltitude: 36,
     altitudeWave: 9,
     predictionLeadMs: 80,
@@ -42,10 +42,10 @@ const PROFILES = Object.freeze([
     laneDeadZone: 7,
     dodgeCooldownMs: 780,
     teleportDodgeRange: 120,
-    punishWindowMs: 290,
+    punishWindowMs: 170,
   }),
   Object.freeze({
-    attackCooldownMs: 470,
+    attackCooldownMs: 1050,
     targetAltitude: 40,
     altitudeWave: 10,
     predictionLeadMs: 110,
@@ -55,10 +55,10 @@ const PROFILES = Object.freeze([
     laneDeadZone: 6,
     dodgeCooldownMs: 650,
     teleportDodgeRange: 140,
-    punishWindowMs: 330,
+    punishWindowMs: 185,
   }),
   Object.freeze({
-    attackCooldownMs: 420,
+    attackCooldownMs: 1000,
     targetAltitude: 44,
     altitudeWave: 11,
     predictionLeadMs: 140,
@@ -68,7 +68,7 @@ const PROFILES = Object.freeze([
     laneDeadZone: 5,
     dodgeCooldownMs: 500,
     teleportDodgeRange: 165,
-    punishWindowMs: 380,
+    punishWindowMs: 200,
   }),
 ]);
 
@@ -78,7 +78,7 @@ const sign = (value) => Math.sign(value) || 0;
 
 /**
  * IA táctica: mide al rival, anticipa su desplazamiento, respeta las hitboxes,
- * esquiva ataques, recoge objetos útiles y aumenta su nivel entre rondas.
+ * esquiva ataques, recoge objetos útiles y aumenta su nivel entre rondas sin encadenar golpes.
  */
 export class AIInput {
   constructor(fighter, opponent, {
@@ -153,10 +153,10 @@ export class AIInput {
     const punishWindow = now - this.lastOpponentAttackEndedAt <= this.profile.punishWindowMs;
     const learnedAggression = this.opponentAttackIntervalMs === null
       ? 0
-      : clamp((1000 - this.opponentAttackIntervalMs) / 1000, 0, 0.15);
+      : clamp((1000 - this.opponentAttackIntervalMs) / 1000, 0, 0.05);
     const adaptiveBaseCooldown = this.profile.attackCooldownMs * (1 - learnedAggression);
     const attackCooldown = punishWindow
-      ? Math.max(280, adaptiveBaseCooldown * 0.62)
+      ? Math.max(850, adaptiveBaseCooldown * 0.85)
       : adaptiveBaseCooldown;
     const attack = canConnect && fighter.canAct && now >= this.nextAttackAt;
 

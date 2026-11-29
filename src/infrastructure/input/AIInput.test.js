@@ -54,7 +54,9 @@ describe('AIInput: táctica y progresión', () => {
 
     expect(input.readIntent().attack).toBe(true);
     expect(input.readIntent().attack).toBe(false);
-    now += 700;
+    now += 1349;
+    expect(input.readIntent().attack).toBe(false);
+    now += 1;
     expect(input.readIntent().attack).toBe(true);
   });
 
@@ -124,19 +126,33 @@ describe('AIInput: táctica y progresión', () => {
     expect(input.readIntent().teleport).toBe(true);
   });
 
-  it('mejora la frecuencia de castigo al subir de nivel', () => {
+  it('mantiene una progresión moderada de frecuencia entre niveles', () => {
     const makeInput = (difficulty) => {
       let now = 0;
       const fighter = makeFighter(200, 220, 32, 1);
       const opponent = makeFighter(245, 220, 32);
       const input = new AIInput(fighter, opponent, { now: () => now, difficulty });
       expect(input.readIntent().attack).toBe(true);
-      now = 500;
+      now = 1000;
       return input.readIntent();
     };
 
     expect(makeInput(1).attack).toBe(false);
     expect(makeInput(5).attack).toBe(true);
+  });
+
+  it('no encadena ataques incluso cuando detecta una ventana de castigo', () => {
+    let now = 1000;
+    const fighter = makeFighter(200, 220, 32, 1);
+    const opponent = makeFighter(245, 220, 32);
+    const input = new AIInput(fighter, opponent, { now: () => now, difficulty: 5 });
+    input.lastOpponentAttackEndedAt = now;
+
+    expect(input.readIntent().attack).toBe(true);
+    now = 1849;
+    expect(input.readIntent().attack).toBe(false);
+    now = 1850;
+    expect(input.readIntent().attack).toBe(true);
   });
 
   it('registra la cadencia de los ataques rivales para ajustar su respuesta', () => {
