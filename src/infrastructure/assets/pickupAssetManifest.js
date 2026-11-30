@@ -1,5 +1,5 @@
 /**
- * Manifiesto automático: todo PNG de art/source/pickups/ se incorpora al juego.
+ * Manifiesto automático: todo PNG de art/source/combat/pickups/ se incorpora al juego.
  * Los archivos deben pasar por standardize-pickups.mjs antes de compilar.
  */
 export { PICKUP_ASSET_STANDARD } from './pickupAssetStandard.js';
