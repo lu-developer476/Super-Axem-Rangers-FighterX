@@ -44,15 +44,15 @@ El selector de personajes ofrece únicamente **Axem Naranja masculino** mientras
 
 En los formatos normales, el menú presenta directamente los escenarios descubiertos en las carpetas de recursos. Se retiró el catálogo fijo de arenas que se había definido al comienzo del juego: cada mapa y cada tileset existente pasa a ser una opción independiente.
 
-Los mapas se descubren en `art/source/environments/maps/`. El inventario actual incluye `castle.png`, `cave-1.png`, `cave-2.png`, `practice-zone.png` y `sidescroll-1.png` a `sidescroll-4.png`. Los tilesets se descubren en `art/source/environments/maps/tilesets/` y se dibujan en memoria como fondos procedurales reproducibles; hoy se incluyen `cave1-tileset.png`, `cave2-tileset.png`, `darknes-tileset.png`, `sidescroll-tileset.png` y `space-merc-tileset.png`.
+Los escenarios de combate se descubren en `art/source/combat/environments/maps/combat/` y los de entrenamiento en `art/source/combat/environments/maps/training/`; ambos aparecen en el selector de combate. Los tilesets de entrenamiento se buscan en `art/source/combat/environments/maps/training/tilesets/` y se dibujan en memoria como fondos procedurales reproducibles. Carrera Axem y Carrera Terrestre mantienen sus mapas exclusivos en `art/source/minigames/environments/maps/racing/` y `art/source/minigames/environments/maps/terrestrial/`, respectivamente.
 
 La selección se pagina automáticamente cuando el inventario supera ocho opciones. Los mapas usan su imagen como fondo y los tilesets se representan en memoria a partir de sus celdas. Ninguno modifica hitboxes, el plano del suelo ni las reglas de combate. Cada escenario conserva una cinemática contextual genérica y los diálogos de resultado.
 
 ### Recursos automáticos de mapas, tilesets y música
 
-El descubrimiento usa `import.meta.glob` de Vite: al incorporar un mapa compatible en `art/source/environments/maps/` o un tileset en `maps/tilesets/` y ejecutar el siguiente build, aparece como escenario seleccionable sin modificar manifiestos ni código. Los mapas admiten PNG, WebP, JPG y JPEG. Cada tileset genera una variante ambiental mediante composición determinista de sus celdas; el tamaño predeterminado es 32×32 y se puede sobrescribir con un JSON del mismo nombre base. Las piezas dibujadas son decoración en ejecución, no plataformas ni colisiones; no se escriben PNG ni se alteran fuentes.
+Vite descubre automáticamente los mapas de combate y entrenamiento desde `art/source/combat/environments/maps/`; los mapas de minijuegos permanecen separados bajo `art/source/minigames/environments/maps/` y HaxeFlixel los incorpora desde sus carpetas específicas. Los mapas admiten PNG, WebP, JPG y JPEG. Los tilesets de entrenamiento generan variantes ambientales reproducibles mediante composición determinista de sus celdas; el tamaño predeterminado es 32×32 y se puede sobrescribir con un JSON del mismo nombre base. Las piezas dibujadas son decoración en ejecución, no plataformas ni colisiones; no se escriben PNG ni se alteran fuentes.
 
-La música también se descubre automáticamente en `art/source/effects/music/`. Se admiten OGG, MP3, WAV, M4A, AAC y WebM. Si hay varias codificaciones con el mismo nombre base, se prioriza OGG y se utiliza otra compatible cuando el navegador no puede reproducirlo. `menu.ogg` se reserva para el menú; `<stage-id>--<nombre>.ogg` identifica música de un escenario; las pistas sin etiqueta alimentan una rotación global determinista. La reproducción es en bucle, bajo demanda y sujeta a la política de interacción del navegador. El modo entrenamiento conserva su fondo sólido.
+La música se organiza por destino: combate en `art/source/combat/audio/music/`, carreras en `art/source/minigames/audio/music/` y menú en `art/source/shared/audio/music/`. Vite descubre automáticamente las pistas OGG, MP3, WAV, M4A, AAC y WebM en esas tres ubicaciones. Si hay varias codificaciones con el mismo nombre base, se prioriza OGG y se utiliza otra compatible cuando el navegador no puede reproducirlo. Las pistas de menú, combate y cada carrera se asignan por rol en `GameMusic.js`; la reproducción es en bucle, bajo demanda y sujeta a la política de interacción del navegador. Los efectos de aura se conservan separados de la música en `art/source/combat/audio/effects/`.
 
 ## Nitidez y renderizado
 
@@ -88,7 +88,7 @@ src/
 
 Para agregar un personaje: sumarlo a `rangerCatalog.js`, registrar su PNG en
 `assetManifest.js` y sus animaciones en `characterAnimationData.js`.
-Para agregar un escenario, colocar un PNG, WebP, JPG o JPEG en `art/source/environments/maps/`, o un tileset compatible en `art/source/environments/maps/tilesets/`. El siguiente build lo agrega automáticamente al selector. Se admiten subcarpetas; las imágenes de `tilesets/` se procesan como recursos procedurales y no como mapas directos.
+Para agregar un escenario de combate, colocar un PNG, WebP, JPG o JPEG en `art/source/combat/environments/maps/combat/` o `art/source/combat/environments/maps/training/`; para los minijuegos, usar la subcarpeta correspondiente dentro de `art/source/minigames/environments/maps/`. El siguiente build lo incorpora automáticamente al catálogo de la modalidad. Los tilesets de combate van en `art/source/combat/environments/maps/training/tilesets/` y se procesan como recursos procedurales.
 Para cambiar el control (gamepad, táctil), basta con otro adaptador que implemente `InputPort`.
 
 ## Minijuegos (HaxeFlixel)
@@ -111,7 +111,7 @@ Se necesita Haxe, Haxelib, Lime, OpenFL y HaxeFlixel. El proyecto está en `haxe
 - **IA táctica:** estima la trayectoria del rival, comprueba alcance y carril antes de atacar, esquiva golpes anunciados y busca objetos que realmente le sirvan. Registra la cadencia del oponente y ajusta sus ventanas de respuesta.
 - **Progresión:** en series de varias rondas la IA pasa del nivel 1 hasta el nivel 5, con mayor anticipación y mejores respuestas defensivas, pero conserva una cadencia de ataque deliberadamente espaciada. Reiniciar la serie restablece el nivel.
 - **Plano de suelo:** una única coordenada en `ARENA.groundY` gobierna el spawn, los pies de los luchadores, las barreras, los apoyos del escenario y los objetos; el carril jugable se compactó para acercar la acción al piso.
-- **Objetos de combate:** aparecen cada tanto y duran 9 segundos. El corazón recupera 25 puntos de vida; Furia aumenta el daño un 50%; Rapidez aumenta el movimiento un 40%; Escudo reduce el daño recibido un 50%. Los tres potenciadores duran 6,5 segundos y su estado se muestra debajo de cada barra de vida. Los iconos usan PNG de `art/source/pickups/`: `heart.png`, `sword.png`, `thunder.png` y `shield.png`; se descubren automáticamente y conservan sus colores y proporciones. `bomb.png` y `bike-key.png` también se cargan y quedan disponibles para futuras reglas.
+- **Objetos de combate:** aparecen cada tanto y duran 9 segundos. El corazón recupera 25 puntos de vida; Furia aumenta el daño un 50%; Rapidez aumenta el movimiento un 40%; Escudo reduce el daño recibido un 50%. Los tres potenciadores duran 6,5 segundos y su estado se muestra debajo de cada barra de vida. Los iconos usan PNG de `art/source/combat/pickups/`: `heart.png`, `sword.png`, `thunder.png` y `shield.png`; se descubren automáticamente y conservan sus colores y proporciones. `bomb.png` y `bike-key.png` también se cargan y quedan disponibles para futuras reglas.
 - **Recolección:** ambos jugadores pueden recoger objetos al tocarlos. El corazón no se consume si el luchador ya tiene toda la vida; los potenciadores se pueden renovar al recoger otro del mismo tipo.
 
 ## Sprites y animaciones
@@ -161,7 +161,7 @@ La carrera de motos usa HaxeFlixel y mantiene cuatro participantes: J1 y tres ri
 - Carrera de motos: `race--mecha-collection`.
 - Carrera terrestre: `race--slow-dark-music`.
 
-Los roles se asignan de forma explícita en `src/infrastructure/audio/GameMusic.js`; los archivos originales permanecen en la carpeta común de música para no duplicar audio.
+Los roles se asignan de forma explícita en `src/infrastructure/audio/GameMusic.js`: menú en `shared/audio/music/`, combate en `combat/audio/music/` y carreras en `minigames/audio/music/`. Los efectos de aura usan `combat/audio/effects/`.
 
 ## Backend, SEO y seguridad
 

@@ -54,14 +54,14 @@ import superRedBlock from '../../../art/source/sprites/references/axem-red/super
 import superRedSpecial from '../../../art/source/sprites/references/axem-red/super-red/super-red-special-attack.gif?url';
 import superRedTeleport from '../../../art/source/sprites/references/axem-red/super-red/super-red-teleport.gif?url';
 
-export const KI_AURA_GIF = new URL('../../../art/source/effects/dragon-ball/super-saiyan-aura.gif', import.meta.url).href;
-export const TRANSFORMATION_AURA_GIF = new URL('../../../art/source/effects/dragon-ball/super-saiyan-2-aura.gif', import.meta.url).href;
-export const BROWN_DUST_GIF = new URL('../../../art/source/effects/axem/brown-dust.gif', import.meta.url).href;
-export const BIG_WHITE_EXPLOSION_GIF = new URL('../../../art/source/effects/axem/big-white-explotion.gif', import.meta.url).href;
-export const WHITE_EXPLOSION_GIF = new URL('../../../art/source/effects/axem/white-explotion.gif', import.meta.url).href;
-export const FINAL_WHITE_EXPLOSION_GIF = new URL('../../../art/source/effects/axem/final-explotion.gif', import.meta.url).href;
-export const RED_HEALTH_AURA_GIF = new URL('../../../art/source/effects/sparks/yellow-effect.gif', import.meta.url).href;
-export const WHITE_HEALTH_AURA_GIF = new URL('../../../art/source/effects/sparks/turquoise-effect.gif', import.meta.url).href;
+export const KI_AURA_GIF = new URL('../../../art/source/combat/effects/dragon-ball/super-saiyan-aura.gif', import.meta.url).href;
+export const TRANSFORMATION_AURA_GIF = new URL('../../../art/source/combat/effects/dragon-ball/super-saiyan-2-aura.gif', import.meta.url).href;
+export const BROWN_DUST_GIF = new URL('../../../art/source/combat/effects/axem/brown-dust.gif', import.meta.url).href;
+export const BIG_WHITE_EXPLOSION_GIF = new URL('../../../art/source/combat/effects/axem/big-white-explotion.gif', import.meta.url).href;
+export const WHITE_EXPLOSION_GIF = new URL('../../../art/source/combat/effects/axem/white-explotion.gif', import.meta.url).href;
+export const FINAL_WHITE_EXPLOSION_GIF = new URL('../../../art/source/combat/effects/axem/final-explotion.gif', import.meta.url).href;
+export const RED_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/sparks/yellow-effect.gif', import.meta.url).href;
+export const WHITE_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/sparks/turquoise-effect.gif', import.meta.url).href;
 
 const BASE_ANIMATIONS = Object.freeze({
   orange: Object.freeze({

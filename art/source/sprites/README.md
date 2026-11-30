@@ -15,10 +15,10 @@ Los PNG y GIF que están en este árbol son archivos versionados y constituyen l
 - Recursos de Super White: archivos de `results/male/white/super-white/` con el prefijo `super-white-`.
 - GIF maestro de bicicleta Red: `references/axem-red/axem-red-nitro-bike.gif`.
 
-Los recursos de efectos manuales están en `art/source/effects/`. Los PNG y GIF originales se conservan tal como están versionados, incluyendo los directorios `axem`, `canon` y `sparks`.
+Los efectos manuales de combate están en `art/source/combat/effects/`; los PNG y GIF de motos exclusivos de los minijuegos están en `art/source/minigames/effects/bike/`.
 
 ## Validación
 
 `npm test`, `npm run build` y `npm run validate:assets` no generan ni modifican imágenes. El validador abre los archivos existentes para comprobar formato, dimensiones, transparencia, decodificación y nomenclatura; no escribe archivos.
 
-Los minijuegos HaxeFlixel también consumen PNG ya versionados en `public/minigames/assets/races/` y fuentes PNG de `art/source/effects/bike/`. La compilación reconstruye únicamente el bundle ejecutable del minijuego; no convierte GIF ni modifica los assets fuente.
+Los minijuegos HaxeFlixel también consumen PNG ya versionados en `public/minigames/assets/races/` y fuentes PNG de `art/source/minigames/effects/bike/`. La compilación reconstruye únicamente el bundle ejecutable del minijuego; no convierte GIF ni modifica los assets fuente.

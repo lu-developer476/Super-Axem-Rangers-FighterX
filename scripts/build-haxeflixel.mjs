@@ -203,7 +203,6 @@ async function main() {
     'assets/maps/minigames/terrestrial/ship-access.png',
     'assets/maps/minigames/terrestrial/subway.png',
     'assets/maps/minigames/racing/castle.png',
-    'assets/maps/minigames/racing/subway.png',
     'assets/maps/minigames/racing/train.png',
   ];
   const missingMaps = requiredMaps.filter((assetPath) => !manifest.assets.includes(encodeURIComponent(assetPath)));

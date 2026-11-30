@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PICKUP_ASSETS, pickupTextureKeyFor } from './pickupAssetManifest.js';
 import { PICKUP_ASSET_STANDARD } from './pickupAssetStandard.js';
 
-const PICKUP_DIRECTORY = fileURLToPath(new URL('../../../art/source/pickups/', import.meta.url));
+const PICKUP_DIRECTORY = fileURLToPath(new URL('../../../art/source/combat/pickups/', import.meta.url));
 
 async function pickupPngFiles() {
   return (await fs.readdir(PICKUP_DIRECTORY))

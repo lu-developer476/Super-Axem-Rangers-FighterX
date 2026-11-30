@@ -1,7 +1,11 @@
 import { STAGES } from '../assets/stageAssetManifest.js';
 
 const AUDIO_MODULES = import.meta.glob(
-  '../../../art/source/effects/music/*.{wav,ogg,mp3,m4a,aac,webm}',
+  [
+    '../../../art/source/combat/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
+    '../../../art/source/minigames/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
+    '../../../art/source/shared/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
+  ],
   { eager: true, query: '?url', import: 'default' },
 );
 

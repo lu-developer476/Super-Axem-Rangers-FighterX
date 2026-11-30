@@ -34,10 +34,10 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
 
   it('mantiene IDs únicos entre combat y training aunque haya mapas homónimos', () => {
     const training = collectImageFiles({
-      '../../../art/source/environments/maps/training/lost-town.png': '/training/lost-town.png',
+      '../../../art/source/combat/environments/maps/training/lost-town.png': '/training/lost-town.png',
     }, 'stage-map-', '/maps/training/');
     const combat = collectImageFiles({
-      '../../../art/source/environments/maps/combat/lost-town.png': '/combat/lost-town.png',
+      '../../../art/source/combat/environments/maps/combat/lost-town.png': '/combat/lost-town.png',
     }, 'combat-map-', '/maps/combat/').map((asset) => ({
       ...asset,
       id: 'combat-' + asset.stem,
@@ -50,9 +50,9 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
 
   it('mantiene separados archivos homónimos en subcarpetas y prioriza PNG por variante', () => {
     const assets = collectImageFiles({
-      '../../../art/source/environments/maps/training/forest/arena.webp': '/forest/arena.webp',
-      '../../../art/source/environments/maps/training/forest/arena.png': '/forest/arena.png',
-      '../../../art/source/environments/maps/training/space/arena.png': '/space/arena.png',
+      '../../../art/source/combat/environments/maps/training/forest/arena.webp': '/forest/arena.webp',
+      '../../../art/source/combat/environments/maps/training/forest/arena.png': '/forest/arena.png',
+      '../../../art/source/combat/environments/maps/training/space/arena.png': '/space/arena.png',
     }, 'stage-map-', '/maps/training/');
 
     expect(assets).toHaveLength(2);

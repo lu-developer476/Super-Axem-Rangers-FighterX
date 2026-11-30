@@ -1,25 +1,25 @@
 const COMBAT_MAP_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/combat/**/*.{png,webp,jpg,jpeg}',
+  '../../../art/source/combat/environments/maps/combat/**/*.{png,webp,jpg,jpeg}',
   { eager: true, query: '?url', import: 'default' },
 );
 const TRAINING_MAP_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/training/**/*.{png,webp,jpg,jpeg}',
+  '../../../art/source/combat/environments/maps/training/**/*.{png,webp,jpg,jpeg}',
   { eager: true, query: '?url', import: 'default' },
 );
 const TERRESTRIAL_MAP_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/minigames/terrestrial/**/*.{png,webp,jpg,jpeg}',
+  '../../../art/source/minigames/environments/maps/terrestrial/**/*.{png,webp,jpg,jpeg}',
   { eager: true, query: '?url', import: 'default' },
 );
 const RACING_MAP_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/minigames/racing/**/*.{png,webp,jpg,jpeg}',
+  '../../../art/source/minigames/environments/maps/racing/**/*.{png,webp,jpg,jpeg}',
   { eager: true, query: '?url', import: 'default' },
 );
 const TILESET_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/training/tilesets/**/*.{png,webp,jpg,jpeg}',
+  '../../../art/source/combat/environments/maps/training/tilesets/**/*.{png,webp,jpg,jpeg}',
   { eager: true, query: '?url', import: 'default' },
 );
 const TILESET_METADATA_MODULES = import.meta.glob(
-  '../../../art/source/environments/maps/training/tilesets/**/*.json',
+  '../../../art/source/combat/environments/maps/training/tilesets/**/*.json',
   { eager: true, import: 'default' },
 );
 

@@ -4,7 +4,7 @@
  */
 export { PICKUP_ASSET_STANDARD } from './pickupAssetStandard.js';
 
-const PICKUP_MODULES = import.meta.glob('../../../art/source/pickups/*.png', {
+const PICKUP_MODULES = import.meta.glob('../../../art/source/combat/pickups/*.png', {
   eager: true,
   query: '?url',
   import: 'default',

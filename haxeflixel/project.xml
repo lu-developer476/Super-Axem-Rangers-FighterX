@@ -3,16 +3,15 @@
   <source path="source" />
   <haxelib name="flixel" />
   <!-- Mapas explícitos: Lime no estaba incorporando los directorios con include/rename. -->
-  <assets path="../art/source/environments/maps/minigames/terrestrial/ship-access.png" rename="assets/maps/minigames/terrestrial/ship-access.png" type="image" />
-  <assets path="../art/source/environments/maps/minigames/terrestrial/subway.png" rename="assets/maps/minigames/terrestrial/subway.png" type="image" />
-  <assets path="../art/source/environments/maps/minigames/racing/castle.png" rename="assets/maps/minigames/racing/castle.png" type="image" />
-  <assets path="../art/source/environments/maps/minigames/racing/subway.png" rename="assets/maps/minigames/racing/subway.png" type="image" />
-  <assets path="../art/source/environments/maps/minigames/racing/train.png" rename="assets/maps/minigames/racing/train.png" type="image" />
-  <assets path="../art/source/effects/music/race--mecha-collection.wav" rename="assets/audio/axem-race.wav" />
-  <assets path="../art/source/effects/music/race--slow-dark-music.wav" rename="assets/audio/land-race.wav" />
-  <assets path="../art/source/effects/bike/unpiloted-bike.png" rename="assets/races/unpiloted-bike.png" />
-  <assets path="../art/source/effects/bike/bike-shoot.png" rename="assets/races/bike-shoot.png" />
-  <assets path="../art/source/effects/bike/bike-special-shoot.png" rename="assets/races/bike-special-shoot.png" />
+  <assets path="../art/source/minigames/environments/maps/terrestrial/ship-access.png" rename="assets/maps/minigames/terrestrial/ship-access.png" type="image" />
+  <assets path="../art/source/minigames/environments/maps/terrestrial/subway.png" rename="assets/maps/minigames/terrestrial/subway.png" type="image" />
+  <assets path="../art/source/minigames/environments/maps/racing/castle.png" rename="assets/maps/minigames/racing/castle.png" type="image" />
+  <assets path="../art/source/minigames/environments/maps/racing/train.png" rename="assets/maps/minigames/racing/train.png" type="image" />
+  <assets path="../art/source/minigames/audio/music/race--mecha-collection.wav" rename="assets/audio/axem-race.wav" />
+  <assets path="../art/source/minigames/audio/music/race--slow-dark-music.wav" rename="assets/audio/land-race.wav" />
+  <assets path="../art/source/minigames/effects/bike/unpiloted-bike.png" rename="assets/races/unpiloted-bike.png" />
+  <assets path="../art/source/minigames/effects/bike/bike-shoot.png" rename="assets/races/bike-shoot.png" />
+  <assets path="../art/source/minigames/effects/bike/bike-special-shoot.png" rename="assets/races/bike-special-shoot.png" />
   <window width="480" height="270" fps="60" background="#080b18" />
   <define name="FLX_NO_DEBUG" />
 </project>

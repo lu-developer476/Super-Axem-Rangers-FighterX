@@ -113,9 +113,9 @@
     "effectAnimation": {
       "assetPolicy": "manual-immutable",
       "directories": [
-        "art/source/effects/axem",
-        "art/source/effects/canon",
-        "art/source/effects/sparks"
+        "art/source/combat/effects/axem",
+        "art/source/combat/effects/canon",
+        "art/source/combat/effects/sparks"
       ],
       "alphaRequired": true,
       "minimumFrames": 2,

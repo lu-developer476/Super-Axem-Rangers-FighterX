@@ -15,6 +15,7 @@ describe('Mapas de carreras', () => {
   it('descubre castle.png dentro de minigames/racing', () => {
     expect(MINIGAME_MAP_ASSETS.racing.map(({ filename }) => filename))
       .toContain('castle.png');
+    expect(MINIGAME_MAP_ASSETS.racing.map(({ filename }) => filename)).not.toContain('subway.png');
     expect(RACE_COURSE_ASSETS.racing.mapIds).toContain('castle');
   });
 });

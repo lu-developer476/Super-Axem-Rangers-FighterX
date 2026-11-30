@@ -1,6 +1,6 @@
 # Estándar de pickups
 
-Todos los iconos de `art/source/pickups/` deben cumplir esta regla:
+Todos los iconos de `art/source/combat/pickups/` deben cumplir esta regla:
 
 ## Archivo fuente
 

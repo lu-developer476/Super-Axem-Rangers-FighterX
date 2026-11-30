@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const AURA_FILES = [
-  'art/source/effects/music/aura.mp3',
-  'art/source/effects/music/super-saiyan-aura.mp3',
+  'art/source/combat/audio/effects/aura.mp3',
+  'art/source/combat/audio/effects/super-saiyan-aura.mp3',
 ];
 
 const MPEG_BITRATES = Object.freeze({
