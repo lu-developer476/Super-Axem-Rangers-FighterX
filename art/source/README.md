@@ -11,7 +11,7 @@ art/source/
 ├── combat/
 │   ├── audio/
 │   │   ├── effects/                 # Audio de auras y transformaciones
-│   │   └── music/                   # Música de combate y pistas generales del combate
+│   │   └── music/                   # Música del menú y del combate
 │   ├── effects/
 │   │   ├── axem/
 │   │   ├── canon/
@@ -28,7 +28,7 @@ art/source/
 │   └── environments/maps/
 │       ├── racing/
 │       └── terrestrial/
-└── shared/audio/music/              # Música del menú
+
 ```
 
 ## Criterio de clasificación
@@ -46,6 +46,6 @@ El archivo `subway.png` se conserva una sola vez en `minigames/environments/maps
 
 ## Música y efectos
 
-El catálogo de Phaser reúne las pistas desde `combat/audio/music/`, `minigames/audio/music/` y `shared/audio/music/`. Los MP3 de aura se almacenan en `combat/audio/effects/` y no se mezclan con el catálogo musical.
+El catálogo de Phaser reúne las pistas desde `combat/audio/music/` (menú y combate) y `minigames/audio/music/` (carreras). Los MP3 de aura se almacenan en `combat/audio/effects/` y no se mezclan con el catálogo musical.
 
 Las rutas de carga de los manifiestos, las pruebas y el proyecto HaxeFlixel deben apuntar a esta clasificación; no se deben volver a copiar archivos compartidos entre modalidades.

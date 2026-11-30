@@ -4,7 +4,6 @@ const AUDIO_MODULES = import.meta.glob(
   [
     '../../../art/source/combat/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
     '../../../art/source/minigames/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
-    '../../../art/source/shared/audio/music/*.{wav,ogg,mp3,m4a,aac,webm}',
   ],
   { eager: true, query: '?url', import: 'default' },
 );
@@ -96,16 +95,16 @@ function stageSpecificTracks(stageId, tracks = MUSIC_TRACKS) {
   });
 }
 
-function isMenuTrack(track) {
-  return track.stem === 'menu' || track.stem.startsWith('menu--');
-}
-
 export const MUSIC_ROLES = Object.freeze({
-  menu: 'menu--cathedral',
-  combat: 'combat--dark-music-final',
-  motorcycleRace: 'race--mecha-collection',
-  landRace: 'race--slow-dark-music',
+  menu: 'cathedral',
+  combat: 'dark-music-final',
+  motorcycleRace: 'mecha-collection',
+  landRace: 'slow-dark-music',
 });
+
+function isMenuTrack(track) {
+  return track.stem === MUSIC_ROLES.menu || track.stem === 'menu' || track.stem.startsWith('menu--');
+}
 
 export function selectMusicForMode(mode, tracks = MUSIC_TRACKS) {
   const stem = MUSIC_ROLES[mode];

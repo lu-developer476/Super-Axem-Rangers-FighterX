@@ -7,8 +7,8 @@
   <assets path="../art/source/minigames/environments/maps/terrestrial/subway.png" rename="assets/maps/minigames/terrestrial/subway.png" type="image" />
   <assets path="../art/source/minigames/environments/maps/racing/castle.png" rename="assets/maps/minigames/racing/castle.png" type="image" />
   <assets path="../art/source/minigames/environments/maps/racing/train.png" rename="assets/maps/minigames/racing/train.png" type="image" />
-  <assets path="../art/source/minigames/audio/music/race--mecha-collection.wav" rename="assets/audio/axem-race.wav" />
-  <assets path="../art/source/minigames/audio/music/race--slow-dark-music.wav" rename="assets/audio/land-race.wav" />
+  <assets path="../art/source/minigames/audio/music/mecha-collection.wav" rename="assets/audio/axem-race.wav" />
+  <assets path="../art/source/minigames/audio/music/slow-dark-music.wav" rename="assets/audio/land-race.wav" />
   <assets path="../art/source/minigames/effects/bike/unpiloted-bike.png" rename="assets/races/unpiloted-bike.png" />
   <assets path="../art/source/minigames/effects/bike/bike-shoot.png" rename="assets/races/bike-shoot.png" />
   <assets path="../art/source/minigames/effects/bike/bike-special-shoot.png" rename="assets/races/bike-special-shoot.png" />

@@ -52,7 +52,7 @@ La selección se pagina automáticamente cuando el inventario supera ocho opcion
 
 Vite descubre automáticamente los mapas de combate y entrenamiento desde `art/source/combat/environments/maps/`; los mapas de minijuegos permanecen separados bajo `art/source/minigames/environments/maps/` y HaxeFlixel los incorpora desde sus carpetas específicas. Los mapas admiten PNG, WebP, JPG y JPEG. Los tilesets de entrenamiento generan variantes ambientales reproducibles mediante composición determinista de sus celdas; el tamaño predeterminado es 32×32 y se puede sobrescribir con un JSON del mismo nombre base. Las piezas dibujadas son decoración en ejecución, no plataformas ni colisiones; no se escriben PNG ni se alteran fuentes.
 
-La música se organiza por destino: combate en `art/source/combat/audio/music/`, carreras en `art/source/minigames/audio/music/` y menú en `art/source/shared/audio/music/`. Vite descubre automáticamente las pistas OGG, MP3, WAV, M4A, AAC y WebM en esas tres ubicaciones. Si hay varias codificaciones con el mismo nombre base, se prioriza OGG y se utiliza otra compatible cuando el navegador no puede reproducirlo. Las pistas de menú, combate y cada carrera se asignan por rol en `GameMusic.js`; la reproducción es en bucle, bajo demanda y sujeta a la política de interacción del navegador. Los efectos de aura se conservan separados de la música en `art/source/combat/audio/effects/`.
+La música de la aplicación principal (menú y combate) se organiza en `art/source/combat/audio/music/`; las pistas exclusivas de las carreras van en `art/source/minigames/audio/music/`. Vite descubre automáticamente las pistas OGG, MP3, WAV, M4A, AAC y WebM en ambas ubicaciones. Si hay varias codificaciones con el mismo nombre base, se prioriza OGG y se utiliza otra compatible cuando el navegador no puede reproducirlo. Las pistas de menú, combate y cada carrera se asignan por rol en `GameMusic.js`; la reproducción es en bucle, bajo demanda y sujeta a la política de interacción del navegador. Los efectos de aura se conservan separados de la música en `art/source/combat/audio/effects/`.
 
 ## Nitidez y renderizado
 
@@ -156,12 +156,12 @@ La carrera de motos usa HaxeFlixel y mantiene cuatro participantes: J1 y tres ri
 
 ## Música
 
-- Menú: `menu--cathedral`.
-- Combates: `combat--dark-music-final`.
-- Carrera de motos: `race--mecha-collection`.
-- Carrera terrestre: `race--slow-dark-music`.
+- Menú: `cathedral`.
+- Combates: `dark-music-final`.
+- Carrera de motos: `mecha-collection`.
+- Carrera terrestre: `slow-dark-music`.
 
-Los roles se asignan de forma explícita en `src/infrastructure/audio/GameMusic.js`: menú en `shared/audio/music/`, combate en `combat/audio/music/` y carreras en `minigames/audio/music/`. Los efectos de aura usan `combat/audio/effects/`.
+Los roles se asignan de forma explícita en `src/infrastructure/audio/GameMusic.js`: menú y combate en `combat/audio/music/`, y carreras en `minigames/audio/music/`. Los efectos de aura usan `combat/audio/effects/`.
 
 ## Backend, SEO y seguridad
 
