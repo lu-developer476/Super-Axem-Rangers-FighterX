@@ -62,14 +62,20 @@ export class PreloadScene extends Phaser.Scene {
       this.load.image(menuSpriteKeyFor(id, gender), menuSpriteUrlFor(id, gender));
       const runKey = maleAnimationKey(id, 'run');
       const bikeKey = maleAnimationKey(id, 'bike');
-      this.load.spritesheet(runKey, maleAnimationUrl(id, 'run'), {
-        frameWidth: id === 'orange' ? 90 : 150,
-        frameHeight: 100,
-      });
-      this.load.spritesheet(bikeKey, maleAnimationUrl(id, 'bike'), {
-        frameWidth: 150,
-        frameHeight: 100,
-      });
+      const runUrl = maleAnimationUrl(id, 'run');
+      const bikeUrl = maleAnimationUrl(id, 'bike');
+      if (runUrl) {
+        this.load.spritesheet(runKey, runUrl, {
+          frameWidth: id === 'orange' ? 90 : 150,
+          frameHeight: 100,
+        });
+      }
+      if (bikeUrl) {
+        this.load.spritesheet(bikeKey, bikeUrl, {
+          frameWidth: 150,
+          frameHeight: 100,
+        });
+      }
     }
     // Todos los PNG de pickups/ se cargan automáticamente.
     Object.entries(PICKUP_ASSETS).forEach(([name, url]) => {

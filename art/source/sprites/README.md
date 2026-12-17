@@ -1,24 +1,24 @@
-# Recursos gráficos versionados
+# Recursos gráficos de Axem Rangers
 
-Los PNG y GIF que están en este árbol son archivos versionados y constituyen la fuente de verdad del juego. Se usan directamente desde sus rutas actuales; no hay pasos que los regeneren, normalicen, reescriban o eliminen.
+Este árbol conserva los recursos originales versionados. Los GIF son la fuente de las animaciones: el juego los carga directamente y no los sustituye por capturas PNG ni reescribe sus cuadros.
 
-## Fuentes de Axem
+## Carpetas de personajes
 
-- Artwork estático Orange: `results/male/orange/super-orange/super-orange.png`.
-- Artwork Pink: `references/axem-pink/super-pink.png`.
-- Artwork Violet: `results/female/violet/super-violet.png` (todavía no habilita la variante jugable).
-- Artwork Brown y Gray: `results/male/super-brown.png` y `results/male/super-gray.png`.
-- Spritesheet de referencia Axem Rangers X: `references/axem-rangers-x-spritesheet-2.png`.
-- Recursos de la variante Orange: archivos de la carpeta `results/male/orange/` con el prefijo `axem-orange-`.
-- Tiras PNG de carrera y combate Orange: `axem-orange-run.png` y `axem-orange-bike.png`.
-- Referencia y recursos de White: archivos de `results/male/white/` con el prefijo `axem-white-`.
-- Recursos de Super White: archivos de `results/male/white/super-white/` con el prefijo `super-white-`.
-- GIF maestro de bicicleta Red: `references/axem-red/axem-red-nitro-bike.gif`.
+- Axem Orange: `results/male/axem-orange/` (idle, run, dash, jump, ataques, carga, teleport, hit, hurt, derrota y battle pose).
+- Axem White: `results/male/axem-white/`; su transformación Super White está en `results/male/axem-white/super-white/`.
+- Axem Red: `references/axem-red/`; su transformación Super Red está en `references/axem-red/super-red/`. Los GIF de movimiento base con aura usan el prefijo `axem-red-aura-channelling-`.
+- Axem Violet: `results/female/violet/`. Los recursos se conservan y validan aunque Violet todavía no forme parte de las variantes jugables.
+- Axem Pink: `references/axem-pink/`.
+- Los artwork adicionales Brown y Gray están en `results/male/super-brown.png` y `results/male/super-gray.png`.
 
-Los efectos manuales de combate están en `art/source/combat/effects/`; los PNG y GIF de motos exclusivos de los minijuegos están en `art/source/minigames/effects/bike/`.
+Los spritesheets de referencia se registran en `asset-standards.json`. Los GIF de efectos de combate permanecen en `art/source/combat/effects/`; los efectos específicos de motos están en `art/source/minigames/effects/bike/`.
+
+## Minijuegos
+
+Las animaciones de las carreras se copian desde estas fuentes versionadas hacia `public/minigames/assets/races/` durante `npm run build:haxe`. El GIF de la moto Orange se conserva en `art/source/minigames/races/axem-orange-bike.gif`; las motos y los movimientos de Red se toman de `references/axem-red/`.
 
 ## Validación
 
-`npm test`, `npm run build` y `npm run validate:assets` no generan ni modifican imágenes. El validador abre los archivos existentes para comprobar formato, dimensiones, transparencia, decodificación y nomenclatura; no escribe archivos.
+`npm run validate:assets` inspecciona recursivamente los PNG y GIF de Orange, White, Red, Violet y Pink, así como los spritesheets y efectos manuales. Verifica formato, dimensiones, decodificación y cuadros animados sin modificar archivos.
 
-Los minijuegos HaxeFlixel también consumen PNG ya versionados en `public/minigames/assets/races/` y fuentes PNG de `art/source/minigames/effects/bike/`. La compilación reconstruye únicamente el bundle ejecutable del minijuego; no convierte GIF ni modifica los assets fuente.
+`npm test` y `npm run build` tampoco regeneran ni normalizan los recursos fuente. La compilación de HaxeFlixel reconstruye el bundle de los minijuegos y copia las animaciones originales; nunca convierte GIF en PNG.

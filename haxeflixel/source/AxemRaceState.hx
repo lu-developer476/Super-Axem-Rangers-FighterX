@@ -91,6 +91,15 @@ class AxemRaceState extends RaceBaseState
         opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
             150, 100, 0.56, 0.56, false, "opponent-down");
 
+        // Los GIF originales de ambas motos están orientados hacia la izquierda.
+        // Se espejan para que el morro apunte en el sentido de avance de la carrera.
+        player.flipX = true;
+        playerUp.flipX = true;
+        playerDown.flipX = true;
+        opponent.flipX = true;
+        opponentUp.flipX = true;
+        opponentDown.flipX = true;
+
         bikeShootEffect = loadStaticSprite("assets/races/bike-shoot.png", 0, 0);
         bikeSpecialShootEffect = loadStaticSprite("assets/races/bike-special-shoot.png", 0, 0);
         bikeShootEffect.scale.set(0.30, 0.30);

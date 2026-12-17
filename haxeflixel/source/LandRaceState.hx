@@ -76,7 +76,7 @@ class LandRaceState extends RaceBaseState
     {
         var prefix = isPlayer ? "axem-orange-" : "axem-red-";
         var actions = isPlayer
-            ? ["idle", "run", "dash", "jump", "roll"]
+            ? ["idle", "run", "dash", "jump"]
             : ["idle", "run", "dash"];
         var result = new Map<String, RaceGifSprite>();
         var scale = isPlayer ? 0.56 : 0.54;
@@ -131,7 +131,8 @@ class LandRaceState extends RaceBaseState
         x:Float,
         y:Float,
         visualAction:String = "",
-        facing:Int = 1
+        facing:Int = 1,
+        nativeFacing:Int = 1
     ):Void
     {
         for (mode in modes.keys())
@@ -143,7 +144,7 @@ class LandRaceState extends RaceBaseState
             sprite.x = x;
             sprite.y = y;
             sprite.angle = 0;
-            sprite.flipX = facing < 0;
+            sprite.flipX = facing != nativeFacing;
 
             if (isActive && visualAction == "jump" && playerActionDurationMs > 0)
             {
@@ -277,8 +278,9 @@ class LandRaceState extends RaceBaseState
             48,
             432
         );
-        syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing);
-        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1);
+        syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing, 1);
+        // El arte GIF de Red mira a la izquierda: se espeja para avanzar hacia la derecha.
+        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, -1);
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);
         staminaFill.updateHitbox();
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";

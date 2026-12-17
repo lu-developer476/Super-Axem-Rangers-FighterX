@@ -4,24 +4,32 @@ import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationD
 import { FighterAnimator } from '../animation/FighterAnimator.js';
 import { shouldFlip } from './orientation.js';
 
-describe('orientación de los Axem Rangers disponibles', () => {
-  it('declara la orientación nativa hacia la derecha de Axem Naranja masculino', () => {
-    expect(spriteFacingFor(RANGER_IDS.ORANGE, 'male')).toBe(1);
+describe('orientación nativa de los Axem Rangers', () => {
+  it.each([
+    [RANGER_IDS.ORANGE, 1],
+    [RANGER_IDS.WHITE, 1],
+    [RANGER_IDS.RED, -1],
+  ])('declara la orientación correcta de %s', (rangerId, nativeFacing) => {
+    expect(spriteFacingFor(rangerId, 'male')).toBe(nativeFacing);
   });
 
-  it('hace que Axem Naranja mire hacia el rival en cualquiera de las esquinas', () => {
-    const originalDirection = spriteFacingFor(RANGER_IDS.ORANGE, 'male');
-    expect(shouldFlip(1, originalDirection)).toBe(false);
-    expect(shouldFlip(-1, originalDirection)).toBe(true);
+  it.each([
+    [RANGER_IDS.ORANGE, 1],
+    [RANGER_IDS.WHITE, 1],
+    [RANGER_IDS.RED, -1],
+  ])('%s mira a izquierda y derecha según su facing de juego', (rangerId, nativeFacing) => {
+    expect(shouldFlip(nativeFacing, nativeFacing)).toBe(false);
+    expect(shouldFlip(-nativeFacing, nativeFacing)).toBe(true);
   });
 
-  it('mantiene la orientación nativa del arte en el animador disponible', () => {
-    const orange = new FighterAnimator({}, RANGER_IDS.ORANGE, 'male', 'orange-super', {});
-    expect(orange.spriteFacing).toBe(1);
-  });
-
-  it('invierte la regla cuando el arte original mira hacia la derecha', () => {
-    expect(shouldFlip(1, 1)).toBe(false);
-    expect(shouldFlip(-1, 1)).toBe(true);
+  it('el animador conserva el eje nativo de cada Ranger', () => {
+    for (const [rangerId, facing] of [
+      [RANGER_IDS.ORANGE, 1],
+      [RANGER_IDS.WHITE, 1],
+      [RANGER_IDS.RED, -1],
+    ]) {
+      const animator = new FighterAnimator({}, rangerId, 'male', 'fallback', {});
+      expect(animator.spriteFacing).toBe(facing);
+    }
   });
 });
