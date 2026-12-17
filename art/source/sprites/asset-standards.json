@@ -60,13 +60,14 @@
     },
     "minigameRaceAssets": {
       "files": [
-        "art/source/sprites/results/male/axem-orange/axem-orange-bike.gif"
+        "art/source/minigames/effects/bike/axem-orange-bike.gif"
       ],
       "format": "gif",
-      "width": 404,
-      "height": 196,
+      "width": 1620,
+      "height": 784,
       "minimumFrames": 2,
-      "alphaRequired": true
+      "alphaRequired": true,
+      "description": "GIF original de la moto Orange (lienzo nativo 1620×784, escala 4×); se valida sin remuestreo ni modificación."
     },
     "effectAnimation": {
       "assetPolicy": "manual-immutable",

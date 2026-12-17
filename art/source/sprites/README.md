@@ -15,7 +15,7 @@ Los spritesheets de referencia se registran en `asset-standards.json`. Los GIF d
 
 ## Minijuegos
 
-Las animaciones de las carreras se copian desde estas fuentes versionadas hacia `public/minigames/assets/races/` durante `npm run build:haxe`. El GIF de la moto Orange se conserva en `art/source/minigames/races/axem-orange-bike.gif`; las motos y los movimientos de Red se toman de `references/axem-red/`.
+Las animaciones de las carreras se copian desde sus fuentes versionadas hacia `public/minigames/assets/races/` durante `npm run build:haxe`. El GIF de la moto Orange se conserva en `art/source/minigames/effects/bike/axem-orange-bike.gif`; las motos y los movimientos de Red se toman de `references/axem-red/`.
 
 ## Validación
 

@@ -30,8 +30,8 @@ class AxemRaceState extends RaceBaseState
     static inline var LANE_SWITCH_MS:Float = 380;
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
-    // El GIF nuevo de Orange conserva su lienzo nativo 404×196.
-    static inline var ORANGE_BIKE_FRAME_WIDTH:Float = 404;
+    // El GIF fuente de Orange es 1620×784 (4×); se representa con proporción 405×196.
+    static inline var ORANGE_BIKE_FRAME_WIDTH:Float = 405;
     static inline var ORANGE_BIKE_FRAME_HEIGHT:Float = 196;
     static inline var BIKE_SCALE:Float = 0.56;
     static inline var FAR_LANE_SCALE:Float = 0.46;

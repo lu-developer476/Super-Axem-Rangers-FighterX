@@ -24,7 +24,7 @@ art/source/
 │   └── pickups/
 ├── minigames/
 │   ├── audio/music/                 # Música de Carrera Axem y Carrera Terrestre
-│   ├── effects/bike/                # Recursos gráficos de la carrera de motos
+│   ├── effects/bike/                # Moto Orange, efectos y recursos de la carrera de motos
 │   └── environments/maps/
 │       ├── racing/
 │       └── terrestrial/
