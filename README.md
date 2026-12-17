@@ -1,6 +1,6 @@
 # Axem FighterX
 
-Juego de pelea retro hecho con **Phaser 3** y **Vite**, listo para desplegar en **Vercel**.
+Juego de pelea retro hecho con **Phaser 3** y **Vite**, publicado en **GitHub Pages**.
 
 
 ## Languages & stack
@@ -124,15 +124,21 @@ El juego reproduce la tira de carrera versionada y usa el artwork estático como
 
 No hay comando de regeneración de sprites. Los tests, la validación y el build no escriben ni normalizan archivos PNG/GIF fuente.
 
-## Despliegue en Vercel
+## Publicación en GitHub Pages
 
-1. Subir el repo a GitHub.
-2. En Vercel: **Add New → Project** e importar `Axem-FighterX`.
-3. Vercel detecta Vite; `vercel.json` ya fija `npm run build` y `dist`.
+El sitio se publica desde la rama `main` mediante GitHub Actions. La URL pública del proyecto es:
 
-## Automatización
+`https://lu-developer476.github.io/Super-Axem-Rangers-FighterX/`
 
-Los workflows de GitHub Actions fueron retirados. Este repositorio ya no ejecuta CI, tests ni publicaciones automáticas mediante Actions.
+El workflow `.github/workflows/deploy-pages.yml` instala dependencias, compila Vite y publica el contenido de `dist/` con el mecanismo oficial de GitHub Pages. También puede ejecutarse manualmente desde la pestaña **Actions**.
+
+`vite.config.js` conserva `base: './'` para que los archivos se resuelvan correctamente dentro del subdirectorio del repositorio. Los minijuegos ya compilados en `public/minigames/` forman parte del mismo artefacto; sus iframes, GIF, mapas, audio y manifiestos utilizan rutas relativas. El archivo `.nojekyll` evita que Jekyll omita recursos publicados.
+
+En **Settings → Pages → Build and deployment**, la fuente debe ser **GitHub Actions**. Después de la primera configuración, cada push a `main` genera una nueva publicación.
+
+## GitHub Actions
+
+El workflow de Pages publica el sitio después de compilarlo. Un job independiente ejecuta `npm run validate:assets` y `npm test` para informar problemas de recursos o regresiones sin bloquear la publicación del sitio mientras continúa el desarrollo.
 
 ## Movimiento y efectos visuales ampliados
 
