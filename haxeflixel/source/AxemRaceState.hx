@@ -86,19 +86,19 @@ class AxemRaceState extends RaceBaseState
         opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
             150, 100, 0.56, 0.56, false, "opponent-down");
 
-        // Los GIF originales de ambas motos están orientados hacia la izquierda.
-        // Se espejan para que el morro apunte en el sentido de avance de la carrera.
-        player.flipX = true;
-         opponent.flipX = true;
-        opponentUp.flipX = true;
-        opponentDown.flipX = true;
+        // Los GIF de carrera ya apuntan hacia la derecha. No espejar:
+        // el sentido de avance de la pista es izquierda → derecha.
+        player.flipX = false;
+        opponent.flipX = false;
+        opponentUp.flipX = false;
+        opponentDown.flipX = false;
 
-        bikeShootEffect = loadStaticSprite("assets/races/bike-shoot.png", 0, 0);
-        bikeSpecialShootEffect = loadStaticSprite("assets/races/bike-special-shoot.png", 0, 0);
-        bikeShootEffect.scale.set(0.30, 0.30);
-        bikeSpecialShootEffect.scale.set(0.34, 0.34);
-        bikeShootEffect.visible = false;
-        bikeSpecialShootEffect.visible = false;
+        bikeShootEffect = new RaceGifSprite("assets/races/bike-shoot.gif", 0, 0,
+            150, 100, 0.30, 0.30, false, "bike-shoot");
+        bikeSpecialShootEffect = new RaceGifSprite("assets/races/bike-special-shoot.gif", 0, 0,
+            150, 100, 0.34, 0.34, false, "bike-special-shoot");
+        bikeShootEffect.setVisible(false);
+        bikeSpecialShootEffect.setVisible(false);
 
         // Obstáculos espaciados para cubrir carreras largas sin saturar la escena.
         var cycles:Int = Std.int(Math.ceil(2500000 / 34000)) + 1;
@@ -138,9 +138,8 @@ class AxemRaceState extends RaceBaseState
     {
         // La moto sin piloto queda como obstáculo. Los recursos de impulso/nitro
         // permanecen preparados en el pipeline, pero no se muestran en la carrera.
-        var pickup = loadStaticSprite("assets/races/unpiloted-bike.png", 0, 0);
-        pickup.scale.set(0.24, 0.24);
-        pickup.updateHitbox();
+        var pickup = new RaceGifSprite("assets/races/unpiloted-bike.gif", 0, 0,
+            150, 100, 0.24, 0.24, false, "unpiloted-bike-" + Std.string(pickups.length));
         pickup.visible = false;
         pickups.push({
             distance: distance,
@@ -217,7 +216,9 @@ class AxemRaceState extends RaceBaseState
         pickupEffectMs = Math.max(0, pickupEffectMs - elapsed * 1000);
         if (pickupEffectMs == 0) pickupEffect = 0;
         bikeShootEffectMs = Math.max(0, bikeShootEffectMs - elapsed * 1000);
-        if (bikeShootEffectMs == 0) bikeShootEffect.visible = false;
+        if (bikeShootEffectMs == 0) bikeShootEffect.setVisible(false);
+        bikeShootEffect.sync();
+        bikeSpecialShootEffect.sync();
 
         var targetSpeed = clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0)
             + pickupEffect, 85, 310);
@@ -277,8 +278,8 @@ class AxemRaceState extends RaceBaseState
             shootWasPressed = true;
             if (shootHoldMs >= 180)
             {
-                bikeShootEffect.visible = false;
-                bikeSpecialShootEffect.visible = true;
+                bikeShootEffect.setVisible(false);
+                bikeSpecialShootEffect.setVisible(true);
                 bikeSpecialShootEffect.x = playerX + 42;
                 bikeSpecialShootEffect.y = player.y + 8;
             }
@@ -291,10 +292,10 @@ class AxemRaceState extends RaceBaseState
             {
                 bikeShootEffect.x = playerX + 42;
                 bikeShootEffect.y = player.y + 8;
-                bikeShootEffect.visible = true;
+                bikeShootEffect.setVisible(true);
                 bikeShootEffectMs = 420;
             }
-            bikeSpecialShootEffect.visible = false;
+            bikeSpecialShootEffect.setVisible(false);
             shootHoldMs = 0;
             shootWasPressed = false;
         }
@@ -363,8 +364,8 @@ class AxemRaceState extends RaceBaseState
 
     function showResult():Void
     {
-        bikeShootEffect.visible = false;
-        bikeSpecialShootEffect.visible = false;
+        bikeShootEffect.setVisible(false);
+        bikeSpecialShootEffect.setVisible(false);
         status.text = playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA AXEM RED!";
         detail.text = "R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ";
         resultLabel.text = playerWon ? "1.º · AXEM NARANJA" : "INTENTÁ OTRA VEZ";

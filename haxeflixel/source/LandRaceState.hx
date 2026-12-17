@@ -11,8 +11,8 @@ class LandRaceState extends RaceBaseState
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static inline var MAX_STAMINA:Float = 100;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
-    static inline var PLAYER_LANE_Y:Float = 166;
-    static inline var RIVAL_LANE_Y:Float = 100;
+    static inline var PLAYER_LANE_Y:Float = 173;
+    static inline var RIVAL_LANE_Y:Float = 233;
     static inline var TRACK_SCALE:Float = 0.14;
 
     var playerModes:Map<String, RaceGifSprite>;
@@ -34,6 +34,7 @@ class LandRaceState extends RaceBaseState
     var playerActionMs:Float = 0;
     var playerActionDurationMs:Float = 0;
     var playerFacing:Int = 1;
+    var playerPositionX:Float = PLAYER_START_X;
 
     override public function create():Void
     {
@@ -42,7 +43,7 @@ class LandRaceState extends RaceBaseState
         notifyMinigameReady("land", mapAssets.length);
         if (mapAssets.length > 0) addBackground(mapAssets[mapIndex]);
         FlxG.sound.playMusic(Assets.getMusic("assets/audio/land-race.wav"));
-        addHeader("CARRERA TERRESTRE", "→ CORRER · ← CAMINAR / FRENAR · ↑ SALTAR · ↓ RODAR · D DASH (ANIMACIÓN SIN ARMAS) · P PAUSA · ESC MENÚ");
+        addHeader("CARRERA TERRESTRE", "→ AVANZAR · ← RETROCEDER · ↑ SALTAR · ↓ RODAR · D DASH (CONSUME RESISTENCIA) · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
         playerModes = createRunnerModes(true, PLAYER_START_X, PLAYER_LANE_Y);
         rivalModes = createRunnerModes(false, PLAYER_START_X, RIVAL_LANE_Y);
@@ -79,7 +80,7 @@ class LandRaceState extends RaceBaseState
             ? ["idle", "run", "dash", "jump"]
             : ["idle", "run", "dash"];
         var result = new Map<String, RaceGifSprite>();
-        var scale = isPlayer ? 0.56 : 0.54;
+        var scale = isPlayer ? 0.34 : 0.34;
         for (action in actions)
         {
             var assetPath = "assets/races/" + prefix + action + ".gif";
@@ -209,6 +210,10 @@ class LandRaceState extends RaceBaseState
         var dash = FlxG.keys.pressed.D && stamina > 0;
         if (run) playerFacing = 1;
         else if (brake) playerFacing = -1;
+        // El corredor puede ocupar el ancho útil del carril.
+        if (run) playerPositionX += 115 * elapsed;
+        if (brake) playerPositionX -= 115 * elapsed;
+        playerPositionX = clamp(playerPositionX, 38, 432);
         var playerSpeed:Float;
 
         if (brake)
@@ -224,7 +229,6 @@ class LandRaceState extends RaceBaseState
         else if (run)
         {
             playerSpeed = 190;
-            stamina = Math.max(0, stamina - 18 * elapsed);
         }
         else
         {
@@ -267,7 +271,7 @@ class LandRaceState extends RaceBaseState
         }
         playerMode = resolvePlayerMode(playerMode);
 
-        var playerX = clamp(PLAYER_START_X + Math.sin(playerDistance / 20) * 2, 48, 432);
+        var playerX = clamp(playerPositionX + Math.sin(playerDistance / 20) * 2, 38, 432);
         var rivalX = clamp(
             PLAYER_START_X
                 + (rivalDistance - playerDistance) * TRACK_SCALE
@@ -277,7 +281,7 @@ class LandRaceState extends RaceBaseState
         );
         syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing, 1);
         // El arte GIF de Red mira a la izquierda: se espeja para avanzar hacia la derecha.
-        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, -1);
+        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, 1);
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);
         staminaFill.updateHitbox();
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";
