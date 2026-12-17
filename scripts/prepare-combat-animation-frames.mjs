@@ -11,7 +11,7 @@ const FRAME_DIR = path.join(GENERATED_DIR, 'combat-gif-frames');
 const GENERATED_MANIFEST = path.join(GENERATED_DIR, 'combatAnimationFrames.js');
 const MAX_SHEET_EDGE = 8192;
 
-async function makeFrameSheet(filename, outputPath) {
+async function makeFrameSheets(filename, outputDirectory, prefix) {
   const metadata = await sharp(filename, { animated: true, failOn: 'error' }).metadata();
   const frameCount = metadata.pages ?? 1;
   const width = metadata.width;
@@ -22,7 +22,12 @@ async function makeFrameSheet(filename, outputPath) {
       width < 1 || frameHeight < 1) {
     throw new Error('GIF de combate inválido o sin cuadros: ' + path.relative(ROOT, filename));
   }
+  if (width > MAX_SHEET_EDGE || frameHeight > MAX_SHEET_EDGE) {
+    throw new Error('Un cuadro nativo excede el límite del atlas sin reducirlo: ' + path.relative(ROOT, filename));
+  }
 
+  // Sharp decodifica todos los cuadros completos (con transparencia) en una
+  // tira vertical. Los originales no se modifican ni se redimensionan.
   const decoded = await sharp(filename, { animated: true, failOn: 'error' })
     .ensureAlpha()
     .raw()
@@ -37,31 +42,49 @@ async function makeFrameSheet(filename, outputPath) {
     );
   }
 
-  const columns = Math.max(1, Math.min(frameCount, Math.floor(MAX_SHEET_EDGE / width)));
-  const rows = Math.ceil(frameCount / columns);
-  const sheetWidth = columns * width;
-  const sheetHeight = rows * frameHeight;
-  if (sheetHeight > MAX_SHEET_EDGE) {
-    throw new Error('La secuencia excede el tamaño máximo del atlas: ' + path.relative(ROOT, filename));
-  }
+  const maxColumns = Math.max(1, Math.floor(MAX_SHEET_EDGE / width));
+  const maxRows = Math.max(1, Math.floor(MAX_SHEET_EDGE / frameHeight));
+  const maxFramesPerSheet = maxColumns * maxRows;
+  const sheets = [];
 
-  const sheet = Buffer.alloc(sheetWidth * sheetHeight * 4);
-  for (let frame = 0; frame < frameCount; frame += 1) {
-    const column = frame % columns;
-    const row = Math.floor(frame / columns);
-    for (let y = 0; y < frameHeight; y += 1) {
-      const sourceStart = ((frame * frameHeight + y) * width) * 4;
-      const targetStart = ((row * frameHeight + y) * sheetWidth + column * width) * 4;
-      decoded.data.copy(sheet, targetStart, sourceStart, sourceStart + width * 4);
+  for (let startFrame = 0, sheetIndex = 0;
+    startFrame < frameCount;
+    startFrame += maxFramesPerSheet, sheetIndex += 1) {
+    const pageFrameCount = Math.min(maxFramesPerSheet, frameCount - startFrame);
+    const columns = Math.min(maxColumns, pageFrameCount);
+    const rows = Math.ceil(pageFrameCount / columns);
+    const sheetWidth = columns * width;
+    const sheetHeight = rows * frameHeight;
+    const sheet = Buffer.alloc(sheetWidth * sheetHeight * 4);
+
+    for (let localFrame = 0; localFrame < pageFrameCount; localFrame += 1) {
+      const sourceFrame = startFrame + localFrame;
+      const column = localFrame % columns;
+      const row = Math.floor(localFrame / columns);
+      for (let y = 0; y < frameHeight; y += 1) {
+        const sourceStart = ((sourceFrame * frameHeight + y) * width) * 4;
+        const targetStart = ((row * frameHeight + y) * sheetWidth + column * width) * 4;
+        decoded.data.copy(sheet, targetStart, sourceStart, sourceStart + width * 4);
+      }
     }
+
+    const filenamePart = prefix + '-' + String(sheetIndex).padStart(2, '0') + '.png';
+    const outputPath = path.join(outputDirectory, filenamePart);
+    await sharp(sheet, {
+      raw: { width: sheetWidth, height: sheetHeight, channels: 4 },
+    }).png({ compressionLevel: 9 }).toFile(outputPath);
+
+    sheets.push({
+      filename: filenamePart,
+      startFrame,
+      frameCount: pageFrameCount,
+      columns,
+      sheetWidth,
+      sheetHeight,
+    });
   }
 
-  await fs.mkdir(path.dirname(outputPath), { recursive: true });
-  await sharp(sheet, {
-    raw: { width: sheetWidth, height: sheetHeight, channels: 4 },
-  }).png({ compressionLevel: 9 }).toFile(outputPath);
-
-  return { frameCount, frameWidth: width, frameHeight, columns, sheetWidth, sheetHeight };
+  return { frameCount, frameWidth: width, frameHeight, sheets };
 }
 
 async function main() {
@@ -79,7 +102,7 @@ async function main() {
   const entries = [];
   const seen = new Set();
 
-  for (const [index, match] of imports.entries()) {
+  for (const match of imports) {
     const importPath = match[1];
     const sourcePath = path.resolve(path.dirname(MANIFEST_PATH), importPath);
     if (!sourcePath.startsWith(ROOT + path.sep)) {
@@ -92,23 +115,35 @@ async function main() {
     const relativeSource = path.relative(GENERATED_DIR, sourcePath).split(path.sep).join('/');
     const sourceSpecifier = relativeSource.startsWith('.') ? relativeSource : './' + relativeSource;
     const hash = crypto.createHash('sha1').update(path.relative(ROOT, sourcePath)).digest('hex').slice(0, 10);
-    const frameFilename = hash + '.png';
-    const framePath = path.join(FRAME_DIR, frameFilename);
-    const frameSpecifier = './combat-gif-frames/' + frameFilename;
-    const details = await makeFrameSheet(sourcePath, framePath);
+    const details = await makeFrameSheets(sourcePath, FRAME_DIR, hash);
+    const entryIndex = entries.length;
+    const sheetEntries = [];
+
+    for (let pageIndex = 0; pageIndex < details.sheets.length; pageIndex += 1) {
+      const page = details.sheets[pageIndex];
+      const variable = 'sheet' + entryIndex + '_' + pageIndex;
+      generatedImports.push(
+        'import ' + variable + ' from ' +
+        JSON.stringify('./combat-gif-frames/' + page.filename) + ';',
+      );
+      sheetEntries.push(
+        'Object.freeze({ url: ' + variable +
+        ', startFrame: ' + page.startFrame +
+        ', frameCount: ' + page.frameCount +
+        ', columns: ' + page.columns +
+        ', sheetWidth: ' + page.sheetWidth +
+        ', sheetHeight: ' + page.sheetHeight + ' })',
+      );
+    }
 
     generatedImports.push(
-      'import source' + entries.length + ' from ' + JSON.stringify(sourceSpecifier + '?url') + ';',
-      'import sheet' + entries.length + ' from ' + JSON.stringify(frameSpecifier + '?url') + ';',
+      'import source' + entryIndex + ' from ' + JSON.stringify(sourceSpecifier + '?url') + ';',
     );
     entries.push(
-      '  [source' + (entries.length) + ', Object.freeze({ sheet: sheet' + (entries.length) +
-      ', frameCount: ' + details.frameCount +
+      '  [source' + entryIndex + ', Object.freeze({ frameCount: ' + details.frameCount +
       ', frameWidth: ' + details.frameWidth +
       ', frameHeight: ' + details.frameHeight +
-      ', columns: ' + details.columns +
-      ', sheetWidth: ' + details.sheetWidth +
-      ', sheetHeight: ' + details.sheetHeight + ' })],',
+      ', sheets: Object.freeze([' + sheetEntries.join(', ') + ']) })],',
     );
   }
 

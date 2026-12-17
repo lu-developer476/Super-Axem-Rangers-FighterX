@@ -46,6 +46,7 @@ export class GifOverlay {
     this.height = height;
     this.sequence = null;
     this.frameIndex = -1;
+    this.currentSheetUrl = null;
     this.dom = scene.add.dom(0, 0, container)
       .setOrigin(originX, originY)
       .setDepth(depth)
@@ -60,6 +61,7 @@ export class GifOverlay {
     }
     this.source = nextSource;
     this.sequence = null;
+    this.currentSheetUrl = null;
     this.container.style.backgroundImage = 'none';
     this.container.style.backgroundSize = '';
     this.container.style.backgroundPosition = '';
@@ -75,33 +77,44 @@ export class GifOverlay {
   }
 
   setSequence(sequence) {
-    if (!sequence?.sheet || !sequence.frameCount || !sequence.frameWidth || !sequence.frameHeight) {
+    if (!sequence?.sheets?.length || !sequence.frameCount || !sequence.frameWidth || !sequence.frameHeight) {
       this.setSource(null);
       return;
     }
 
-    this.source = sequence.sheet;
+    this.source = sequence.sheets[0].url;
     this.sequence = sequence;
     this.frameIndex = -1;
+    this.currentSheetUrl = null;
     this.image.removeAttribute('src');
     this.image.style.display = 'none';
     this.container.style.width = sequence.frameWidth + 'px';
     this.container.style.height = sequence.frameHeight + 'px';
-    this.container.style.backgroundImage = 'url("' + sequence.sheet + '")';
-    this.container.style.backgroundSize = sequence.sheetWidth + 'px ' + sequence.sheetHeight + 'px';
-    this.container.style.backgroundPosition = '0px 0px';
     this.dom.setVisible(true);
+    this.setFrame(0);
   }
 
   setFrame(index) {
     if (!this.sequence) return;
     const frame = Math.max(0, Math.min(this.sequence.frameCount - 1, Math.floor(index)));
     if (frame === this.frameIndex) return;
-    this.frameIndex = frame;
-    const column = frame % this.sequence.columns;
-    const row = Math.floor(frame / this.sequence.columns);
+    const page = this.sequence.sheets.find((sheet) =>
+      frame >= sheet.startFrame && frame < sheet.startFrame + sheet.frameCount
+    );
+    if (!page) return;
+
+    if (this.currentSheetUrl !== page.url) {
+      this.currentSheetUrl = page.url;
+      this.container.style.backgroundImage = 'url("' + page.url + '")';
+      this.container.style.backgroundSize = page.sheetWidth + 'px ' + page.sheetHeight + 'px';
+    }
+
+    const localFrame = frame - page.startFrame;
+    const column = localFrame % page.columns;
+    const row = Math.floor(localFrame / page.columns);
     this.container.style.backgroundPosition =
       '-' + (column * this.sequence.frameWidth) + 'px -' + (row * this.sequence.frameHeight) + 'px';
+    this.frameIndex = frame;
   }
 
   sync({
