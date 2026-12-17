@@ -1,4 +1,4 @@
-import { ARENA } from '../../domain/arena/arena.js';
+import { ARENA, getArenaForGroundLine } from '../../domain/arena/arena.js';
 import { GAME_HEIGHT } from '../../config/gameConfig.js';
 import {
   DEFAULT_STAGE_ID,
@@ -11,6 +11,7 @@ export class StageView {
     this.scene = scene;
     this.stage = getStage(stageId);
     this.stageId = this.stage?.id ?? DEFAULT_STAGE_ID;
+    this.arena = ARENA;
     this.background = null;
     this.solidBackground = typeof backgroundColor === 'string' && /^#[\da-f]{6}$/i.test(backgroundColor)
       ? backgroundColor
@@ -21,6 +22,7 @@ export class StageView {
       scene.add.rectangle(0, 0, ARENA.width, GAME_HEIGHT, 0x0d0b16, 1)
         .setOrigin(0, 0)
         .setDepth(-100);
+      this.arena = getArenaForGroundLine(ARENA.groundY);
       return;
     }
 
@@ -30,6 +32,9 @@ export class StageView {
     const displayHeight = Math.ceil(source.height * scale);
     const x = Math.floor((ARENA.width - displayWidth) / 2);
     const y = Math.floor((GAME_HEIGHT - displayHeight) / 2);
+    const groundRatio = this.stage?.groundLineRatio ?? (ARENA.groundY / GAME_HEIGHT);
+    const groundLineY = y + source.height * scale * groundRatio;
+    this.arena = getArenaForGroundLine(groundLineY);
 
     this.background = scene.add.image(x, y, textureKey)
       .setOrigin(0, 0)

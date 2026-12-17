@@ -104,6 +104,16 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
     expect(slugifyAssetName('Árboles y Rocas 02.PNG')).toBe('arboles-y-rocas-02-png');
   });
 
+  it('declara una línea de suelo para cada escenario real de combate', () => {
+    for (const stage of STAGES) {
+      expect(stage.groundDepthMode).toBe('map');
+      expect(stage.groundLineRatio).toBeGreaterThan(0);
+      expect(stage.groundLineRatio).toBeLessThan(1);
+    }
+    expect(getStage('combat-highway').groundLineRatio).toBe(0.72);
+    expect(getStage('practice-zone').groundLineRatio).toBe(0.52);
+  });
+
   it('cada escenario tiene introducción y resultados listos para la cinemática', () => {
     for (const stage of STAGES) {
       expect(stage.name.length).toBeGreaterThan(3);

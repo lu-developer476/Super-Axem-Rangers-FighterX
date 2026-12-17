@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../../config/gameConfig.js';
-import { ARENA, getArenaForGroundDepthMode } from '../../domain/arena/arena.js';
+import { ARENA } from '../../domain/arena/arena.js';
 import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAssetManifest.js';
 import { getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { RoundSeries } from '../../domain/match/RoundSeries.js';
@@ -36,9 +36,6 @@ export class FightScene extends Phaser.Scene {
 
   create() {
     playStageMusic(this, this.stageDefinition.id);
-    const matchArena = this.matchSetup.trainingBackgroundColor
-      ? ARENA
-      : getArenaForGroundDepthMode(this.stageDefinition.groundDepthMode);
     const versus = getVersusMode(this.matchSetup.versusMode);
 
     if (versus.id !== 'player-vs-ai' && versus.id !== 'ai-vs-ai') throw new Error('Modo de combate no disponible.');
@@ -53,6 +50,12 @@ export class FightScene extends Phaser.Scene {
     if (!validPlayerVsAi && !validAiVsAi) {
       throw new Error('La partida debe respetar los Rangers seleccionables por el jugador y los exclusivos de la IA.');
     }
+
+    this.stage = new StageView(this,
+      this.matchSetup.trainingBackgroundColor ? 'practice-zone' : this.stageDefinition.id,
+      { backgroundColor: this.matchSetup.trainingBackgroundColor ?? null },
+    );
+    const matchArena = this.stage.arena;
 
     this.match = createDefaultMatch(
       Math.random,
@@ -84,12 +87,8 @@ export class FightScene extends Phaser.Scene {
 
     this.updateMatch = new UpdateMatch({ match: this.match, inputs });
 
-    this.stage = new StageView(this,
-      this.matchSetup.trainingBackgroundColor ? 'practice-zone' : this.stageDefinition.id,
-      { backgroundColor: this.matchSetup.trainingBackgroundColor ?? null },
-    );
     this.pickupView = new PickupView(this);
-    this.views = this.match.fighters.map((fighter) => new FighterView(this, fighter));
+    this.views = this.match.fighters.map((fighter) => new FighterView(this, fighter, matchArena));
     this.views.forEach((view) => { view.data ??= { displayHeight: 83 }; });
     this.fx = new FxDirector(this);
     this.paused = false;
@@ -189,6 +188,7 @@ export class FightScene extends Phaser.Scene {
     }
     if (Phaser.Input.Keyboard.JustDown(this.transformKey)) this.match.fighters[0].activateTransformation();
     if (this.match.isOver) {
+      this.views.forEach((view) => view.sync(delta));
       if (
         Phaser.Input.Keyboard.JustDown(this.resultKeys.enter) ||
         Phaser.Input.Keyboard.JustDown(this.resultKeys.space)
@@ -218,7 +218,7 @@ export class FightScene extends Phaser.Scene {
     }
 
     this.fx.update(this.match.fighters, delta);
-    this.views.forEach((view) => view.sync());
+    this.views.forEach((view) => view.sync(delta));
     this.pickupView.sync(this.match.pickup, time);
     this.#followFighters(delta);
     this.stage.update(time, this.cameras.main.scrollX);

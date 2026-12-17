@@ -5,3 +5,7 @@ dist/
 .DS_Store
 artifacts/
 
+
+# Secuencias PNG derivadas temporalmente de los GIF originales de combate.
+src/generated/combat-gif-frames/
+src/generated/combatAnimationFrames.js

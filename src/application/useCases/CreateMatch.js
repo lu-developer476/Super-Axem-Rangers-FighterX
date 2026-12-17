@@ -30,14 +30,14 @@ export function createDefaultMatch(
   const [leftConfig, rightConfig] = characterSelections.map(normalizeSelection);
   const left = createFighter(
     leftConfig.id,
-    { x: ARENA.spawnLeftX, y: ARENA.groundY },
+    { x: arena.spawnLeftX, y: arena.groundY },
     1,
     leftConfig.gender,
     'combatant-left',
   );
   const right = createFighter(
     rightConfig.id,
-    { x: ARENA.spawnRightX, y: ARENA.groundY },
+    { x: arena.spawnRightX, y: arena.groundY },
     -1,
     rightConfig.gender,
     'combatant-right',

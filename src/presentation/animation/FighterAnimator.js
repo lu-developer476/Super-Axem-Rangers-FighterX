@@ -3,6 +3,8 @@ import { maleAnimationKey, spriteKeyFor } from '../../infrastructure/assets/asse
 import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 import { GifOverlay } from '../views/GifOverlay.js';
 import { flashOnlyPose } from './proceduralPoses.js';
+import { COMBAT_FRAME_SEQUENCES } from '../../generated/combatAnimationFrames.js';
+import { combatAnimationTimingFor } from './combatAnimationTiming.js';
 
 const LEGACY_ACTION_BY_STATE = Object.freeze({
   idle: 'idle',
@@ -30,7 +32,7 @@ function actionFor(state, fighter) {
     return fighter.isLevitating || (fighter.position.z ?? 0) > 0 ? 'levitate' : state === 'idle' ? 'idle' : 'run';
   }
   if (state === 'attack') return 'attack-' + String(fighter.attackComboIndex || 1).padStart(2, '0');
-  if (state === 'hurt') return fighter.isInHitCombo && fighter.stateTimeMs >= 110 ? 'hurt' : 'hit';
+  if (state === 'hurt') return fighter.isInHitCombo ? 'hurt' : 'hit';
   if (state === 'block-hit') return 'hit';
   if (state === 'charge-ki') return 'charge';
   return ({
@@ -38,7 +40,7 @@ function actionFor(state, fighter) {
     dodge: 'dodge',
     block: 'block',
     'special-attack': fighter.id === 'orange' ? 'charge' : 'special-attack',
-    land: 'idle',
+    land: 'jump',
     teleport: 'teleport',
     ko: 'ko',
   })[state] ?? 'idle';
@@ -58,18 +60,27 @@ export class FighterAnimator {
     this.forcedState = null;
     this.lastFighter = null;
     this.currentGif = null;
+    this.currentAction = 'idle';
+    this.animationSequence = null;
+    this.animationElapsedMs = 0;
   }
 
   get spriteFacing() {
     return spriteFacingFor(this.rangerId, this.gender);
   }
 
-  update(fighter) {
+  get frameHeight() {
+    return this.animationSequence?.frameHeight ?? 100;
+  }
+
+  update(fighter, deltaMs = 0) {
     this.lastFighter = fighter;
     const visualState = this.forcedState ?? fighter.state;
     const action = actionFor(visualState, fighter);
-    const signature = [visualState, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex, fighter.stateTimeMs < 110 ? 'early' : 'late'].join(':');
+    const signature = [visualState, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex].join(':');
     if (signature !== this.state) this.#enter(visualState, fighter, action);
+    else this.animationElapsedMs += Math.max(0, Number(deltaMs) || 0);
+    this.#updateSequenceFrame();
     return flashOnlyPose(visualState, this.forcedState ? fighter.elapsedMs : fighter.stateTimeMs);
   }
 
@@ -98,6 +109,8 @@ export class FighterAnimator {
     this.forcedState = null;
     this.state = null;
     this.currentGif = null;
+    this.animationSequence = null;
+    this.animationElapsedMs = 0;
     this.overlay?.setSource(null);
     this.sprite.setVisible?.(true);
     this.sprite.stop();
@@ -107,8 +120,27 @@ export class FighterAnimator {
     this.overlay?.destroy();
   }
 
+  #updateSequenceFrame() {
+    if (!this.overlay || !this.animationSequence) return;
+    const elapsed = this.animationElapsedMs;
+    const timing = combatAnimationTimingFor(this.currentAction, this.state);
+    const progress = timing.loop
+      ? (elapsed % timing.durationMs) / timing.durationMs
+      : Math.min(1, elapsed / timing.durationMs);
+    const frame = timing.loop
+      ? Math.floor(progress * this.animationSequence.frameCount)
+      : Math.min(
+        this.animationSequence.frameCount - 1,
+        Math.floor(progress * this.animationSequence.frameCount),
+      );
+    this.overlay.setFrame(frame);
+  }
+
   #enter(state, fighter, action) {
-    this.state = [state, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex, fighter.stateTimeMs < 110 ? 'early' : 'late'].join(':');
+    this.state = [state, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex].join(':');
+    this.currentAction = state === 'special-attack' ? 'special-attack' : action;
+    this.animationElapsedMs = 0;
+    this.animationSequence = null;
     this.sprite.stop();
     const transformedTexture = spriteKeyFor(this.rangerId, this.gender, fighter.transformed);
     this.sprite.setTexture(transformedTexture || this.fallbackTexture);
@@ -127,8 +159,14 @@ export class FighterAnimator {
     source ??= fighterGifFor(this.rangerId, 'idle', fighter.transformed);
 
     this.currentGif = source;
+    this.animationSequence = source ? (COMBAT_FRAME_SEQUENCES.get(source) ?? null) : null;
     if (this.overlay) {
-      this.overlay.setSource(source);
+      if (this.animationSequence) {
+        this.overlay.setSequence(this.animationSequence);
+        this.overlay.setFrame(0);
+      } else {
+        this.overlay.setSource(source);
+      }
       this.sprite.setVisible?.(!source);
       if (source) return;
     }

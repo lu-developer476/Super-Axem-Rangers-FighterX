@@ -1,19 +1,21 @@
 import { RANGER_IDS } from '../../domain/rangers/rangerCatalog.js';
 
-// Orientación nativa comprobada en los PNG/GIF fuente: Orange y White miran
-// a la derecha (+1); Red mira a la izquierda (-1).
-const CHARACTER_DATA = Object.freeze({
-  spriteFacing: Object.freeze({ male: 1, female: 1 }),
-  displayHeight: 83,
+// Un único estándar de tamaño para los cinco Rangers. La orientación nativa
+// solo cambia para Red; profundidad y altura se aplican después en FighterView.
+const DISPLAY_HEIGHT = 83;
+const RENDER_SCALE = 0.82;
+const characterData = (facing = 1) => Object.freeze({
+  spriteFacing: Object.freeze({ male: facing, female: facing }),
+  displayHeight: DISPLAY_HEIGHT,
+  renderScale: RENDER_SCALE,
 });
 
 const RANGER_DATA = Object.freeze({
-  [RANGER_IDS.ORANGE]: CHARACTER_DATA,
-  [RANGER_IDS.WHITE]: CHARACTER_DATA,
-  [RANGER_IDS.RED]: Object.freeze({
-    spriteFacing: Object.freeze({ male: -1, female: -1 }),
-    displayHeight: 83,
-  }),
+  [RANGER_IDS.VIOLET]: characterData(1),
+  [RANGER_IDS.ORANGE]: characterData(1),
+  [RANGER_IDS.PINK]: characterData(1),
+  [RANGER_IDS.WHITE]: characterData(1),
+  [RANGER_IDS.RED]: characterData(-1),
 });
 
 export const characterAnimationData = RANGER_DATA;

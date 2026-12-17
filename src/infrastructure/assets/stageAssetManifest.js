@@ -25,6 +25,21 @@ const TILESET_METADATA_MODULES = import.meta.glob(
 
 const IMAGE_PRIORITY = Object.freeze({ png: 0, webp: 1, jpg: 2, jpeg: 3 });
 
+// Posición vertical, expresada sobre la altura nativa de cada mapa, donde
+// comienza el plano transitable. StageView la proyecta a píxeles de mundo.
+const MAP_GROUND_LINE_RATIOS = Object.freeze({
+  bridge: 0.80,
+  'destroyed-city': 0.81,
+  highway: 0.72,
+  'lava-crater': 0.82,
+  'lost-city': 0.78,
+  'lost-town': 0.80,
+  'town-exit': 0.80,
+  caves: 0.76,
+  'practice-zone': 0.52,
+  sunrise: 0.78,
+});
+
 export function slugifyAssetName(value = '') {
   return String(value)
     .normalize('NFD')
@@ -207,7 +222,8 @@ function createStage(asset, kind) {
     description: isMap
       ? `Escenario cargado directamente desde ${asset.filename}.`
       : `Escenario procedural reproducible generado a partir de ${asset.filename}.`,
-    groundDepthMode: 'free',
+    groundDepthMode: 'map',
+    groundLineRatio: MAP_GROUND_LINE_RATIOS[asset.stem] ?? 0.78,
     backgroundKey: isMap ? asset.key : null,
     proceduralKey: isMap ? null : proceduralTextureKeyForTileset(asset.key),
     dialogue: createStageDialogue(name, asset.filename, kind),
