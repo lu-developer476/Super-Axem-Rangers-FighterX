@@ -31,6 +31,7 @@ class AxemRaceState extends RaceBaseState
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
     static inline var BIKE_SCALE:Float = 0.56;
+    static inline var FAR_LANE_SCALE:Float = 0.46;
     static inline var MAX_LIVES:Int = 3;
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static final LANE_Y:Array<Float> = [173, 233];
@@ -249,6 +250,9 @@ class AxemRaceState extends RaceBaseState
 
         player.x = playerX;
         player.y = laneY;
+        var playerDepthScale = laneDepthScale(laneY);
+        player.scaleX = playerDepthScale;
+        player.scaleY = playerDepthScale;
         player.sync();
 
         updateShooting(elapsed, playerX);
@@ -311,7 +315,7 @@ class AxemRaceState extends RaceBaseState
         var startX = playerX + 42;
         var startY = player.y + 8;
         var targetY = LANE_Y[opponentLane] + 8;
-        var flightSeconds = 0.9;
+        var flightSeconds = 0.58;
         var projectile = new RaceGifSprite(
             source,
             startX,
@@ -381,7 +385,16 @@ class AxemRaceState extends RaceBaseState
         opponentDown.setVisible(activeOpponent == opponentDown);
         activeOpponent.x = opponentX;
         activeOpponent.y = opponentY;
+        var opponentDepthScale = laneDepthScale(opponentY);
+        activeOpponent.scaleX = opponentDepthScale;
+        activeOpponent.scaleY = opponentDepthScale;
         activeOpponent.sync();
+    }
+
+    function laneDepthScale(laneY:Float):Float
+    {
+        var progress = clamp((laneY - LANE_Y[0]) / (LANE_Y[1] - LANE_Y[0]), 0, 1);
+        return FAR_LANE_SCALE + (BIKE_SCALE - FAR_LANE_SCALE) * progress;
     }
 
     function changeLane(direction:Int):Void
