@@ -22,6 +22,9 @@ export const isAvailableRangerVariant = (rangerId, gender) =>
 export const isPlayerSelectableRanger = (rangerId, gender) =>
   PLAYER_SELECTABLE_RANGERS.some((variant) => variant.id === rangerId && variant.gender === gender);
 
+export const isAiOnlyRanger = (rangerId, gender) =>
+  AI_ONLY_RANGER_VARIANTS.some((variant) => variant.id === rangerId && variant.gender === gender);
+
 export const genderForRanger = (rangerId) =>
   AVAILABLE_RANGER_VARIANTS.find((variant) => variant.id === rangerId)?.gender ?? null;
 

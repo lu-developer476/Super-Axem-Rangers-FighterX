@@ -32,14 +32,18 @@ describe('createDefaultMatch', () => {
     expect(events.find((event) => event.type === 'match-over')?.winnerId).toBe(left.combatantId);
   });
 
-  it('rechaza personajes no disponibles y no asigna selecciones predeterminadas', () => {
+  it('rechaza variantes inválidas y no asigna selecciones predeterminadas', () => {
     expect(() => createDefaultMatch()).toThrow(/dos selecciones explícitas/);
     expect(() => createDefaultMatch(Math.random, [{ id: 'orange', gender: 'male' }]))
       .toThrow(/dos selecciones explícitas/);
-    expect(() => createDefaultMatch(Math.random, [
+    const violetAndOrange = createDefaultMatch(Math.random, [
       { id: 'violet', gender: 'female' },
       { id: 'orange', gender: 'male' },
-    ])).toThrow(/variante disponible de Axem seleccionada/);
+    ]);
+    expect(violetAndOrange.fighters.map(({ id, gender }) => ({ id, gender }))).toEqual([
+      { id: 'violet', gender: 'female' },
+      { id: 'orange', gender: 'male' },
+    ]);
     expect(() => createDefaultMatch(Math.random, [
       { id: 'orange', gender: 'female' },
       { id: 'orange', gender: 'male' },

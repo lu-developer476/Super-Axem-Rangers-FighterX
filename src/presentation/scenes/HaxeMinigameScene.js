@@ -30,7 +30,7 @@ export class HaxeMinigameScene extends Phaser.Scene {
 
     this.frame = document.createElement('iframe');
     this.frame.title = this.mode === 'land' ? 'Carrera terrestre' : 'Carrera Axem';
-    this.frame.src = BASE_URL + 'minigames/index.html?mode=' + this.mode;
+    this.frame.src = new URL(`${import.meta.env.BASE_URL}minigames/index.html?mode=${this.mode}`, window.location.href).toString();
     this.frame.allow = 'autoplay; fullscreen';
     this.frame.setAttribute('allowfullscreen', '');
     Object.assign(this.frame.style, {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { genderForRanger, isAvailableRangerVariant } from '../../domain/rangers/rangerVariants.js';
+import { AI_ONLY_RANGER_VARIANTS, PLAYER_SELECTABLE_RANGERS, genderForRanger, isAvailableRangerVariant, isPlayerSelectableRanger } from '../../domain/rangers/rangerVariants.js';
 import ASSET_STANDARDS from '../../../art/source/sprites/asset-standards.json';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -21,13 +21,19 @@ async function collectImageFiles(directory) {
 }
 
 describe('integridad de todos los archivos de Axem Rangers', () => {
-  it('mantiene las variantes jugables explícitas y no habilita Violet accidentalmente', () => {
-    for (const id of ['orange', 'white', 'red']) {
-      expect(genderForRanger(id)).toBe('male');
-      expect(isAvailableRangerVariant(id, 'male')).toBe(true);
+  it('limita la selección del jugador a Violet y Orange y reserva los otros Rangers para la IA', () => {
+    expect(PLAYER_SELECTABLE_RANGERS).toEqual([
+      { id: 'violet', gender: 'female' },
+      { id: 'orange', gender: 'male' },
+    ]);
+    expect(isPlayerSelectableRanger('violet', 'female')).toBe(true);
+    expect(isPlayerSelectableRanger('orange', 'male')).toBe(true);
+    expect(genderForRanger('violet')).toBe('female');
+    expect(isAvailableRangerVariant('violet', 'female')).toBe(true);
+    for (const { id, gender } of AI_ONLY_RANGER_VARIANTS) {
+      expect(isAvailableRangerVariant(id, gender)).toBe(true);
+      expect(isPlayerSelectableRanger(id, gender)).toBe(false);
     }
-    expect(genderForRanger('violet')).toBeNull();
-    expect(isAvailableRangerVariant('red', 'female')).toBe(false);
   });
 
   it('conserva los tamaños lógicos de respaldo para combate y retratos', () => {
