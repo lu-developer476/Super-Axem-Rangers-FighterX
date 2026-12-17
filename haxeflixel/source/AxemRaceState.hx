@@ -28,8 +28,7 @@ class AxemRaceState extends RaceBaseState
     static inline var JUMP_HEIGHT:Float = 36;
 
     var player:RaceGifSprite;
-    var playerUp:RaceGifSprite;
-    var playerDown:RaceGifSprite;
+    // Orange conserva siempre su GIF horizontal original al cambiar de carril.
     var opponent:RaceGifSprite;
     var opponentUp:RaceGifSprite;
     var opponentDown:RaceGifSprite;
@@ -80,11 +79,7 @@ class AxemRaceState extends RaceBaseState
 
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
             150, 100, 0.56, 0.56, true, "player-base");
-        playerUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[0],
-            150, 100, 0.56, 0.56, false, "player-up");
-        playerDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[0],
-            150, 100, 0.56, 0.56, false, "player-down");
-        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
+         opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
             150, 100, 0.56, 0.56, true, "opponent-base");
         opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
             150, 100, 0.56, 0.56, false, "opponent-up");
@@ -94,9 +89,7 @@ class AxemRaceState extends RaceBaseState
         // Los GIF originales de ambas motos están orientados hacia la izquierda.
         // Se espejan para que el morro apunte en el sentido de avance de la carrera.
         player.flipX = true;
-        playerUp.flipX = true;
-        playerDown.flipX = true;
-        opponent.flipX = true;
+         opponent.flipX = true;
         opponentUp.flipX = true;
         opponentDown.flipX = true;
 
@@ -230,9 +223,8 @@ class AxemRaceState extends RaceBaseState
             + pickupEffect, 85, 310);
         speed += (targetSpeed - speed) * Math.min(1, frame * 3.2);
         playerOffset = clamp(playerOffset + steering * LATERAL_SPEED * elapsed, -78, 78);
-        // La moto apunta en la dirección real del vector de movimiento:
-        // avance de carrera + desplazamiento lateral indicado por el jugador.
-        player.angle = Math.atan2(steering * LATERAL_SPEED, Math.max(1, speed)) * 180 / Math.PI;
+        // El desplazamiento lateral no altera la orientación del GIF de Orange.
+        player.angle = 0;
         playerDistance += speed * frame;
         opponentDistance += (196 + Math.sin(raceTimeMs / 390) * 15) * frame;
         scrollBackground(playerDistance, TRACK_SCALE);
@@ -252,17 +244,9 @@ class AxemRaceState extends RaceBaseState
             jumpOffset = -Math.sin(jumpProgress * Math.PI) * JUMP_HEIGHT;
             jumpMs = Math.max(0, jumpMs - elapsed * 1000);
         }
-        var activePlayer = player;
-        if (playerLaneSwitchMs > 0)
-            activePlayer = playerTargetLane < playerLane ? playerUp : playerDown;
-
-        player.setVisible(activePlayer == player);
-        playerUp.setVisible(activePlayer == playerUp);
-        playerDown.setVisible(activePlayer == playerDown);
-        activePlayer.x = playerX;
-        activePlayer.y = laneY + jumpOffset;
-        activePlayer.angle = player.angle;
-        activePlayer.sync();
+        player.x = playerX;
+        player.y = laneY + jumpOffset;
+        player.sync();
 
         updateShooting(elapsed, playerX);
 
