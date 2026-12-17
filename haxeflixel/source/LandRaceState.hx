@@ -19,9 +19,7 @@ class LandRaceState extends RaceBaseState
     static inline var MAX_LIVES:Int = 3;
     static inline var BOMB_SPACING:Float = 12000;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
-    // Ship Access: corredores alineados sobre el camino negro.
-    static inline var PLAYER_LANE_Y:Float = 154;
-    static inline var RIVAL_LANE_Y:Float = 181;
+    // Escalas de profundidad; el suelo se calcula según el mapa activo.
     static inline var FAR_RUNNER_SCALE:Float = 0.30;
     static inline var NEAR_RUNNER_SCALE:Float = 0.36;
     static inline var TRACK_SCALE:Float = 0.14;
@@ -49,6 +47,7 @@ class LandRaceState extends RaceBaseState
     var playerActionDurationMs:Float = 0;
     var playerFacing:Int = 1;
     var playerPositionX:Float = PLAYER_START_X;
+    var rivalAnimationPhase:Float = 0;
 
     override public function create():Void
     {
@@ -59,8 +58,8 @@ class LandRaceState extends RaceBaseState
         FlxG.sound.playMusic(Assets.getMusic("assets/audio/land-race.wav"));
         addHeader("CARRERA TERRESTRE", "→ AVANZAR · ← RETROCEDER · ↑ SALTAR · ↓ RODAR · D DASH (CONSUME RESISTENCIA) · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
-        playerModes = createRunnerModes(true, PLAYER_START_X, PLAYER_LANE_Y);
-        rivalModes = createRunnerModes(false, PLAYER_START_X, RIVAL_LANE_Y);
+        playerModes = createRunnerModes(true, PLAYER_START_X, runnerTopY(0));
+        rivalModes = createRunnerModes(false, PLAYER_START_X, runnerTopY(1));
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
         livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
         addLabel(12, 244, 88, "RESISTENCIA", 6, FlxColor.CYAN);
@@ -103,7 +102,7 @@ class LandRaceState extends RaceBaseState
         {
             var x = PLAYER_START_X + (bomb.distance - playerDistance) * TRACK_SCALE;
             bomb.sprite.x = x;
-            bomb.sprite.y = PLAYER_LANE_Y + 7;
+            bomb.sprite.y = laneGroundLine("terrestrial", mapAssets[mapIndex], 0) - 21;
             bomb.sprite.visible = bomb.active && x > -34 && x < 514;
             bomb.sprite.sync();
 
@@ -145,9 +144,9 @@ class LandRaceState extends RaceBaseState
         var prefix = isPlayer ? "axem-orange-" : "axem-red-";
         var actions = isPlayer
             ? ["idle", "run", "dash", "jump"]
-            : ["idle", "run", "dash"];
+            : ["idle", "run", "dash", "jump"];
         var result = new Map<String, RaceGifSprite>();
-        var scale = runnerDepthScale(y);
+        var scale = runnerDepthScale(isPlayer ? 0 : 1);
         for (action in actions)
         {
             var assetPath = "assets/races/" + prefix + action + ".gif";
@@ -166,9 +165,15 @@ class LandRaceState extends RaceBaseState
         return result;
     }
 
-    function runnerDepthScale(y:Float):Float
+    function runnerDepthScale(lane:Int):Float
     {
-        return y <= PLAYER_LANE_Y ? FAR_RUNNER_SCALE : NEAR_RUNNER_SCALE;
+        return lane == 0 ? FAR_RUNNER_SCALE : NEAR_RUNNER_SCALE;
+    }
+
+    function runnerTopY(lane:Int):Float
+    {
+        var map = mapAssets.length > 0 ? mapAssets[mapIndex] : "";
+        return laneGroundLine("terrestrial", map, lane) - 100 * runnerDepthScale(lane);
     }
 
     function resolvePlayerMode(requestedMode:String):String
@@ -279,29 +284,30 @@ class LandRaceState extends RaceBaseState
         }
 
         var run = FlxG.keys.pressed.RIGHT;
-        var brake = FlxG.keys.pressed.LEFT;
+        var retreat = FlxG.keys.pressed.LEFT && !run;
         var dash = FlxG.keys.pressed.D && stamina > 0;
         if (run) playerFacing = 1;
-        else if (brake) playerFacing = -1;
-        // El corredor puede ocupar el ancho útil del carril.
+        else if (retreat) playerFacing = -1;
+        // Movimiento horizontal independiente de salto y dash.
         if (run) playerPositionX += 115 * elapsed;
-        if (brake) playerPositionX -= 115 * elapsed;
+        if (retreat) playerPositionX -= 115 * elapsed;
         playerPositionX = clamp(playerPositionX, 38, 432);
         var playerSpeed:Float;
 
-        if (brake)
-        {
-            playerSpeed = 88;
-            stamina = Math.min(MAX_STAMINA, stamina + 21 * elapsed);
-        }
-        else if (dash)
+        if (dash)
         {
             playerSpeed = 248;
             stamina = Math.max(0, stamina - 42 * elapsed);
         }
+        else if (retreat)
+        {
+            playerSpeed = 88;
+            stamina = Math.min(MAX_STAMINA, stamina + 21 * elapsed);
+        }
         else if (run)
         {
             playerSpeed = 190;
+            stamina = Math.min(MAX_STAMINA, stamina + 12 * elapsed);
         }
         else
         {
@@ -313,33 +319,24 @@ class LandRaceState extends RaceBaseState
         playerDistance = Math.min(finishDistance, playerDistance + playerSpeed * elapsed);
         rivalDistance = Math.min(finishDistance, rivalDistance + rivalSpeed * elapsed);
         scrollBackground(playerDistance, 0.14);
-        var playerMode = brake ? "walk" : (dash ? "dash" : (run ? "run" : "walk"));
+        var playerMode = dash ? "dash" : (run && !retreat ? "run" : "walk");
 
-        if (brake)
+        // Las acciones verticales funcionan también al retroceder o hacer dash.
+        if (playerActionMs <= 0)
         {
-            // Caminar/frenar cancela una acción temporal en curso.
-            playerActionMode = "";
-            playerActionMs = 0;
-            playerActionDurationMs = 0;
+            if (FlxG.keys.justPressed.UP)
+                beginPlayerAction("jump");
+            else if (FlxG.keys.justPressed.DOWN)
+                beginPlayerAction("roll");
         }
-        else
+        if (playerActionMs > 0)
         {
-            if (playerActionMs <= 0)
+            playerActionMs = Math.max(0, playerActionMs - elapsed * 1000);
+            if (playerActionMs > 0) playerMode = playerActionMode;
+            else
             {
-                if (FlxG.keys.justPressed.UP)
-                    beginPlayerAction("jump");
-                else if (FlxG.keys.justPressed.DOWN)
-                    beginPlayerAction("roll");
-            }
-            if (playerActionMs > 0)
-            {
-                playerActionMs = Math.max(0, playerActionMs - elapsed * 1000);
-                if (playerActionMs > 0) playerMode = playerActionMode;
-                else
-                {
-                    playerActionMode = "";
-                    playerActionDurationMs = 0;
-                }
+                playerActionMode = "";
+                playerActionDurationMs = 0;
             }
         }
         playerMode = resolvePlayerMode(playerMode);
@@ -352,8 +349,12 @@ class LandRaceState extends RaceBaseState
             48,
             432
         );
-        syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing, 1);
-        syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, 1);
+        syncRunnerModes(playerModes, playerMode, playerX, runnerTopY(0), playerActionMode, playerFacing, 1);
+        rivalAnimationPhase = (rivalAnimationPhase + elapsed) % 6.0;
+        var rivalMode = rivalAnimationPhase < 4.2 ? "run"
+            : (rivalAnimationPhase < 4.7 ? "idle"
+            : (rivalAnimationPhase < 5.5 ? "dash" : "jump"));
+        syncRunnerModes(rivalModes, rivalMode, rivalX, runnerTopY(1), "", 1, 1);
         updateBombs(playerX);
         if (finished) return;
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);

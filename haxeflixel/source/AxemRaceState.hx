@@ -30,14 +30,11 @@ class AxemRaceState extends RaceBaseState
     static inline var LANE_SWITCH_MS:Float = 380;
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
-    // El GIF fuente de Orange es 1620×784 (4×); se representa con proporción 405×196.
-    static inline var ORANGE_BIKE_FRAME_WIDTH:Float = 405;
-    static inline var ORANGE_BIKE_FRAME_HEIGHT:Float = 196;
+    // Ambas motos comparten caja lógica y escala por profundidad.
     static inline var BIKE_SCALE:Float = 0.56;
-    static inline var FAR_LANE_SCALE:Float = 0.46;
+    static inline var FAR_LANE_SCALE:Float = 0.42;
     static inline var MAX_LIVES:Int = 3;
     static final DISTANCES:Array<Int> = [750000, 2500000];
-    static final LANE_Y:Array<Float> = [173, 233];
 
     var player:RaceGifSprite;
     // Orange conserva siempre su GIF horizontal original al cambiar de carril.
@@ -89,18 +86,13 @@ class AxemRaceState extends RaceBaseState
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
-        // Todos los carriles y variantes usan exactamente la misma caja y escala.
-        // Escala por altura para igualar la dimensión vertical de la moto rival
-        // sin deformar la proporción nativa del GIF de Orange.
-        var orangeBikeScale = BIKE_SCALE * BIKE_FRAME_HEIGHT / ORANGE_BIKE_FRAME_HEIGHT;
-        player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
-            ORANGE_BIKE_FRAME_WIDTH, ORANGE_BIKE_FRAME_HEIGHT,
-            orangeBikeScale, orangeBikeScale, true, "player-base");
-        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
+        player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, 0,
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "player-base");
+        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "opponent-base");
-        opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
+        opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-up");
-        opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
+        opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-down");
 
         // Los GIF de carrera ya apuntan hacia la derecha. No espejar:
@@ -253,11 +245,14 @@ class AxemRaceState extends RaceBaseState
         player.x = playerX;
         var laneProgress = playerLaneSwitchMs > 0 ? 1 - playerLaneSwitchMs / LANE_SWITCH_MS : 1;
         var fromLane = playerLaneSwitchMs > 0 ? 1 - playerTargetLane : playerLane;
-        var laneY = LANE_Y[fromLane] + (LANE_Y[playerTargetLane] - LANE_Y[fromLane]) * laneProgress;
+        var fromY = laneTopY(fromLane);
+        var targetY = laneTopY(playerTargetLane);
+        var laneY = fromY + (targetY - fromY) * laneProgress;
 
         player.x = playerX;
         player.y = laneY;
-        var playerDepthScale = laneDepthScale(laneY) * BIKE_FRAME_HEIGHT / ORANGE_BIKE_FRAME_HEIGHT;
+        var depthProgress = clamp((laneY - laneTopY(0)) / (laneTopY(1) - laneTopY(0)), 0, 1);
+        var playerDepthScale = FAR_LANE_SCALE + (BIKE_SCALE - FAR_LANE_SCALE) * depthProgress;
         player.scaleX = playerDepthScale;
         player.scaleY = playerDepthScale;
         player.sync();
@@ -321,8 +316,6 @@ class AxemRaceState extends RaceBaseState
         var scale = special ? 0.34 : 0.30;
         var startX = playerX + 42;
         var startY = player.y + 8;
-        var targetY = LANE_Y[opponentLane] + 8;
-        var flightSeconds = 0.58;
         var projectile = new RaceGifSprite(
             source,
             startX,
@@ -337,7 +330,7 @@ class AxemRaceState extends RaceBaseState
         projectiles.push({
             sprite: projectile,
             velocityX: 400,
-            velocityY: (targetY - startY) / flightSeconds
+            velocityY: 0
         });
     }
 
@@ -375,13 +368,13 @@ class AxemRaceState extends RaceBaseState
             }
         }
 
-        var opponentY = LANE_Y[opponentLane];
+        var opponentY = laneTopY(opponentLane);
         var activeOpponent = opponent;
         if (opponentLaneSwitchMs > 0)
         {
             var laneProgress = 1 - opponentLaneSwitchMs / LANE_SWITCH_MS;
-            opponentY = LANE_Y[opponentFromLane]
-                + (LANE_Y[opponentTargetLane] - LANE_Y[opponentFromLane]) * laneProgress;
+            opponentY = laneTopY(opponentFromLane)
+                + (laneTopY(opponentTargetLane) - laneTopY(opponentFromLane)) * laneProgress;
             activeOpponent = opponentTargetLane < opponentFromLane ? opponentUp : opponentDown;
             opponentLaneSwitchMs = Math.max(0, opponentLaneSwitchMs - frame * 1000);
             if (opponentLaneSwitchMs == 0) opponentLane = opponentTargetLane;
@@ -392,16 +385,22 @@ class AxemRaceState extends RaceBaseState
         opponentDown.setVisible(activeOpponent == opponentDown);
         activeOpponent.x = opponentX;
         activeOpponent.y = opponentY;
-        var opponentDepthScale = laneDepthScale(opponentY);
+        var depthProgress = clamp((opponentY - laneTopY(0)) / (laneTopY(1) - laneTopY(0)), 0, 1);
+        var opponentDepthScale = FAR_LANE_SCALE + (BIKE_SCALE - FAR_LANE_SCALE) * depthProgress;
         activeOpponent.scaleX = opponentDepthScale;
         activeOpponent.scaleY = opponentDepthScale;
         activeOpponent.sync();
     }
 
-    function laneDepthScale(laneY:Float):Float
+    function laneDepthScale(lane:Int):Float
     {
-        var progress = clamp((laneY - LANE_Y[0]) / (LANE_Y[1] - LANE_Y[0]), 0, 1);
-        return FAR_LANE_SCALE + (BIKE_SCALE - FAR_LANE_SCALE) * progress;
+        return lane == 0 ? FAR_LANE_SCALE : BIKE_SCALE;
+    }
+
+    function laneTopY(lane:Int):Float
+    {
+        var map = mapAssets.length > 0 ? mapAssets[mapIndex] : "";
+        return laneGroundLine("racing", map, lane) - BIKE_FRAME_HEIGHT * laneDepthScale(lane);
     }
 
     function changeLane(direction:Int):Void
@@ -417,9 +416,8 @@ class AxemRaceState extends RaceBaseState
         {
             var x = PLAYER_X + (pickup.distance - playerDistance) * TRACK_SCALE;
             pickup.sprite.x = x;
-            pickup.sprite.y = pickup.kind == "bomb"
-                ? LANE_Y[pickup.lane] + 3
-                : LANE_Y[pickup.lane] - 12;
+            pickup.sprite.y = laneGroundLine("racing", mapAssets[mapIndex], pickup.lane)
+                - (pickup.kind == "bomb" ? 24 : 48);
             pickup.sprite.visible = pickup.active && x > -34 && x < 514;
             pickup.sprite.sync();
 

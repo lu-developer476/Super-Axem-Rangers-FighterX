@@ -62,7 +62,8 @@ class RaceGifSprite
             element.style.width = "0";
             element.style.height = "0";
             element.style.objectFit = "fill";
-            element.style.imageRendering = "pixelated";
+            element.style.filter = "none";
+            element.style.imageRendering = "crisp-edges";
             element.style.pointerEvents = "none";
             element.style.userSelect = "none";
             element.style.transformOrigin = "50% 50%";

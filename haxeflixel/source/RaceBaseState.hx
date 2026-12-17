@@ -19,6 +19,7 @@ class RaceBaseState extends FlxState
     public var detail:FlxText;
     var backgroundA:FlxSprite;
     var backgroundB:FlxSprite;
+    var backgroundWidth:Float = 480;
 
     override public function create():Void
     {
@@ -48,6 +49,19 @@ class RaceBaseState extends FlxState
     }
 
     /** Convierte la ruta relativa del mapa en un rótulo para la pantalla de selección. */
+    /** Línea de suelo por carril, ajustada al límite pared/piso del mapa activo. */
+    public function laneGroundLine(category:String, assetPath:String, lane:Int):Float
+    {
+        var map = assetPath.toLowerCase();
+        if (category == "racing")
+        {
+            if (map.indexOf("castle") >= 0) return lane == 0 ? 207 : 244;
+            return lane == 0 ? 194 : 238;
+        }
+        if (map.indexOf("subway") >= 0) return lane == 0 ? 178 : 214;
+        return lane == 0 ? 215 : 246;
+    }
+
     public function displayMapName(assetPath:String, category:String):String
     {
         var prefix = "assets/maps/minigames/" + category + "/";
@@ -74,22 +88,28 @@ class RaceBaseState extends FlxState
         }
 
         backgroundA.loadGraphic(Assets.getBitmapData(assetPath));
-        backgroundA.setGraphicSize(FlxG.width, FlxG.height);
-        backgroundA.updateHitbox();
-        backgroundA.antialiasing = false;
-
         backgroundB.loadGraphic(Assets.getBitmapData(assetPath));
-        backgroundB.setGraphicSize(FlxG.width, FlxG.height);
+        // Conserva la proporción de los mapas panorámicos y ajusta por altura.
+        var fitScale = Math.max(FlxG.width / backgroundA.width, FlxG.height / backgroundA.height);
+        backgroundA.scale.set(fitScale, fitScale);
+        backgroundB.scale.set(fitScale, fitScale);
+        backgroundA.updateHitbox();
         backgroundB.updateHitbox();
+        backgroundA.antialiasing = false;
         backgroundB.antialiasing = false;
-        backgroundB.x = FlxG.width;
+        backgroundWidth = backgroundA.width;
+        var verticalOffset = (FlxG.height - backgroundA.height) * 0.5;
+        backgroundA.y = verticalOffset;
+        backgroundB.y = verticalOffset;
+        backgroundA.x = 0;
+        backgroundB.x = backgroundWidth;
     }
 
     public function scrollBackground(distance:Float, factor:Float = 0.14):Void
     {
-        var offset = (distance * factor) % FlxG.width;
+        var offset = (distance * factor) % backgroundWidth;
         backgroundA.x = -offset;
-        backgroundB.x = FlxG.width - offset;
+        backgroundB.x = backgroundWidth - offset;
     }
 
     public function addLabel(x:Float, y:Float, width:Float, value:String, size:Int = 8, color:FlxColor = FlxColor.WHITE):FlxText

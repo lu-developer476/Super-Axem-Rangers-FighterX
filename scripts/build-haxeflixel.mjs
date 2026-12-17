@@ -30,6 +30,7 @@ const RACE_GIF_ASSETS = [
   { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-idle.gif', destination: 'axem-red-idle.gif' },
   { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-run.gif', destination: 'axem-red-run.gif' },
   { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-dash.gif', destination: 'axem-red-dash.gif' },
+  { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-jump.gif', destination: 'axem-red-jump.gif' },
 ];
 
 const BOOTSTRAP = [
@@ -135,10 +136,11 @@ async function prepareCspCompatibleHtml() {
     '    }',
     '    #openfl-content {',
     '      position: fixed;',
-    '      inset: 0;',
-    '      width: 100vw;',
-    '      height: 100vh;',
-    '      height: 100dvh;',
+    '      left: 50%;',
+    '      top: 50%;',
+    '      transform: translate(-50%, -50%);',
+    '      width: min(100vw, 177.7778dvh);',
+    '      height: min(100dvh, 56.25vw);',
     '      margin: 0;',
     '      padding: 0;',
     '      overflow: hidden;',
@@ -153,6 +155,7 @@ async function prepareCspCompatibleHtml() {
     '      margin: 0 !important;',
     '      max-width: none;',
     '      max-height: none;',
+    '      image-rendering: crisp-edges;',
     '    }',
     '  </style>',
   ].join(String.fromCharCode(10));
@@ -161,7 +164,7 @@ async function prepareCspCompatibleHtml() {
     throw new Error('La plantilla HTML5 de Lime no contiene un bloque <style> para reemplazar.');
   }
   html = html.replace(styleBlockPattern, responsiveCanvasStyles);
-  if (/@font-face|image-rendering|font-family/i.test(html)) {
+  if (/@font-face|font-family|filter\s*:\s*blur|backdrop-filter/i.test(html)) {
     throw new Error('La página HTML5 conserva CSS de fuentes o renderizado que debe eliminarse.');
   }
 
