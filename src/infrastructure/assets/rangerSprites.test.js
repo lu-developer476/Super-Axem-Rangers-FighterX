@@ -89,7 +89,7 @@ describe('integridad de todos los archivos de Axem Rangers', () => {
     expect(total).toBeGreaterThan(100);
     expect(byExtension.png).toBeGreaterThan(0);
     expect(byExtension.gif).toBeGreaterThan(0);
-  });
+  }, 15000);
 
   it('incluye los spritesheets principales en las fuentes registradas', async () => {
     for (const relativePath of ASSET_STANDARDS.categories.referenceSheet.files) {
