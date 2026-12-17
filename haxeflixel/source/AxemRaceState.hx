@@ -138,7 +138,10 @@ class AxemRaceState extends RaceBaseState
     {
         // La moto sin piloto queda como obstáculo. Los recursos de impulso/nitro
         // permanecen preparados en el pipeline, pero no se muestran en la carrera.
-        var pickup = new RaceGifSprite("assets/races/unpiloted-bike.gif", 0, 0,
+        var pickupAsset = pickups.length % 2 == 0
+            ? "assets/races/unpiloted-bike.gif"
+            : "assets/races/unpiloted-bike_x4.gif";
+        var pickup = new RaceGifSprite(pickupAsset, 0, 0,
             150, 100, 0.24, 0.24, false, "unpiloted-bike-" + Std.string(pickups.length));
         pickup.visible = false;
         pickups.push({
