@@ -57,7 +57,7 @@
     },
     "minigameRaceAssets": {
       "files": [
-        "art/source/minigames/races/axem-orange-bike.gif"
+        "art/source/sprites/results/male/axem-orange/axem-orange-bike.gif"
       ],
       "format": "gif",
       "width": 150,
