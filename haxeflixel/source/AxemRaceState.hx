@@ -14,6 +14,12 @@ typedef RacePickup = {
     var active:Bool;
 }
 
+typedef RaceProjectile = {
+    var sprite:RaceGifSprite;
+    var velocityX:Float;
+    var velocityY:Float;
+}
+
 class AxemRaceState extends RaceBaseState
 {
     // La salida del jugador queda en el tercio izquierdo de la pista.
@@ -22,28 +28,30 @@ class AxemRaceState extends RaceBaseState
     static inline var PLAYER_BASE_SPEED:Float = 172;
     static inline var LATERAL_SPEED:Float = 280;
     static inline var LANE_SWITCH_MS:Float = 380;
+    static inline var BIKE_FRAME_WIDTH:Float = 150;
+    static inline var BIKE_FRAME_HEIGHT:Float = 100;
+    static inline var BIKE_SCALE:Float = 0.56;
+    static inline var MAX_LIVES:Int = 3;
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static final LANE_Y:Array<Float> = [173, 233];
-    static inline var JUMP_DURATION_MS:Float = 620;
-    static inline var JUMP_HEIGHT:Float = 36;
 
     var player:RaceGifSprite;
     // Orange conserva siempre su GIF horizontal original al cambiar de carril.
     var opponent:RaceGifSprite;
     var opponentUp:RaceGifSprite;
     var opponentDown:RaceGifSprite;
-    var bikeShootEffect:RaceGifSprite;
-    var bikeSpecialShootEffect:RaceGifSprite;
-    var bikeShootEffectMs:Float = 0;
     var shootHoldMs:Float = 0;
     var shootWasPressed:Bool = false;
+    var specialShotLaunched:Bool = false;
+    var projectiles:Array<RaceProjectile> = [];
     var pickups:Array<RacePickup> = [];
+    var lives:Int = MAX_LIVES;
+    var livesLabel:FlxText;
     var mapAssets:Array<String> = [];
     var mapIndex:Int = 0;
     var playerDistance:Float = 0;
     var opponentDistance:Float = 0;
     var raceTimeMs:Float = 0;
-    var jumpMs:Float = 0;
     var playerLane:Int = 0;
     var playerTargetLane:Int = 0;
     var playerLaneSwitchMs:Float = 0;
@@ -72,19 +80,20 @@ class AxemRaceState extends RaceBaseState
         notifyMinigameReady("axem", mapAssets.length);
         if (mapAssets.length > 0) addBackground(mapAssets[mapIndex]);
         FlxG.sound.playMusic(Assets.getMusic("assets/audio/axem-race.wav"));
-        addHeader("CARRERA AXEM", "A ACELERAR · B FRENAR · S DISPARAR / MANTENER S: CARGA · ESPACIO SALTAR · ↑ SUBIR / ↓ BAJAR · ←/→ DESPLAZAMIENTO LATERAL · P PAUSA · ESC MENÚ");
+        addHeader("CARRERA AXEM", "A ACELERAR · B FRENAR · S DISPARAR / MANTENER S: ESPECIAL · ↑ SUBIR / ↓ BAJAR · ←/→ DESPLAZAMIENTO LATERAL · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
+        // Todos los carriles y variantes usan exactamente la misma caja y escala.
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
-            150, 100, 0.56, 0.56, true, "player-base");
-         opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56, true, "opponent-base");
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "player-base");
+        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "opponent-base");
         opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56, false, "opponent-up");
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-up");
         opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, LANE_Y[1],
-            150, 100, 0.56, 0.56, false, "opponent-down");
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-down");
 
         // Los GIF de carrera ya apuntan hacia la derecha. No espejar:
         // el sentido de avance de la pista es izquierda → derecha.
@@ -93,20 +102,16 @@ class AxemRaceState extends RaceBaseState
         opponentUp.flipX = false;
         opponentDown.flipX = false;
 
-        bikeShootEffect = new RaceGifSprite("assets/races/bike-shoot.gif", 0, 0,
-            150, 100, 0.30, 0.30, false, "bike-shoot");
-        bikeSpecialShootEffect = new RaceGifSprite("assets/races/bike-special-shoot.gif", 0, 0,
-            150, 100, 0.34, 0.34, false, "bike-special-shoot");
-        bikeShootEffect.setVisible(false);
-        bikeSpecialShootEffect.setVisible(false);
+        livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
 
-        // Obstáculos espaciados para cubrir carreras largas sin saturar la escena.
+        // Cada objeto tiene un comportamiento propio: vida, ralentización o daño.
         var cycles:Int = Std.int(Math.ceil(2500000 / 34000)) + 1;
         for (cycle in 0...cycles)
         {
             var offset:Float = cycle * 34000;
-            addPickup(offset + 840, "slow", 1);
-            addPickup(offset + 2500, "slow", 0);
+            addPickup(offset + 840, "heal", 1);
+            addPickup(offset + 1670, "bomb", 0);
+            addPickup(offset + 2500, "slow", 1);
         }
     }
 
@@ -136,13 +141,21 @@ class AxemRaceState extends RaceBaseState
 
     function addPickup(distance:Float, kind:String, lane:Int):Void
     {
-        // La moto sin piloto queda como obstáculo. Los recursos de impulso/nitro
-        // permanecen preparados en el pipeline, pero no se muestran en la carrera.
-        var pickupAsset = pickups.length % 2 == 0
+        var isBomb = kind == "bomb";
+        var pickupAsset = kind == "heal"
             ? "assets/races/unpiloted-bike.gif"
-            : "assets/races/unpiloted-bike_x4.gif";
-        var pickup = new RaceGifSprite(pickupAsset, 0, 0,
-            150, 100, 0.24, 0.24, false, "unpiloted-bike-" + Std.string(pickups.length));
+            : (kind == "slow" ? "assets/races/unpiloted-bike_x4.gif" : "assets/races/bomb.png");
+        var pickup = new RaceGifSprite(
+            pickupAsset,
+            0,
+            0,
+            isBomb ? 32 : 150,
+            isBomb ? 32 : 100,
+            isBomb ? 0.64 : 0.24,
+            isBomb ? 0.64 : 0.24,
+            false,
+            "race-pickup-" + Std.string(pickups.length)
+        );
         pickup.visible = false;
         pickups.push({
             distance: distance,
@@ -218,8 +231,6 @@ class AxemRaceState extends RaceBaseState
 
         pickupEffectMs = Math.max(0, pickupEffectMs - elapsed * 1000);
         if (pickupEffectMs == 0) pickupEffect = 0;
-        bikeShootEffectMs = Math.max(0, bikeShootEffectMs - elapsed * 1000);
-        if (bikeShootEffectMs == 0) bikeShootEffect.setVisible(false);
         var targetSpeed = clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0)
             + pickupEffect, 85, 310);
         speed += (targetSpeed - speed) * Math.min(1, frame * 3.2);
@@ -236,22 +247,12 @@ class AxemRaceState extends RaceBaseState
         var fromLane = playerLaneSwitchMs > 0 ? 1 - playerTargetLane : playerLane;
         var laneY = LANE_Y[fromLane] + (LANE_Y[playerTargetLane] - LANE_Y[fromLane]) * laneProgress;
 
-        if (FlxG.keys.justPressed.SPACE && jumpMs <= 0) jumpMs = JUMP_DURATION_MS;
-        var isJumping = jumpMs > 0;
-        var jumpOffset:Float = 0;
-        if (isJumping)
-        {
-            var jumpProgress = 1 - jumpMs / JUMP_DURATION_MS;
-            jumpOffset = -Math.sin(jumpProgress * Math.PI) * JUMP_HEIGHT;
-            jumpMs = Math.max(0, jumpMs - elapsed * 1000);
-        }
         player.x = playerX;
-        player.y = laneY + jumpOffset;
+        player.y = laneY;
         player.sync();
 
         updateShooting(elapsed, playerX);
-        bikeShootEffect.sync();
-        bikeSpecialShootEffect.sync();
+        updateProjectiles(frame);
 
         var opponentX = clamp(
             PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE,
@@ -260,7 +261,8 @@ class AxemRaceState extends RaceBaseState
         );
         updateOpponentLane(frame, opponentX);
 
-        updatePickups(playerX, isJumping);
+        updatePickups(playerX);
+        if (finished) return;
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";
 
         if (playerDistance >= finishDistance || opponentDistance >= finishDistance)
@@ -276,30 +278,75 @@ class AxemRaceState extends RaceBaseState
         var pressed = FlxG.keys.pressed.S;
         if (pressed)
         {
-            shootHoldMs += elapsed * 1000;
-            shootWasPressed = true;
-            if (shootHoldMs >= 180)
+            if (!shootWasPressed)
             {
-                bikeShootEffect.setVisible(false);
-                bikeSpecialShootEffect.setVisible(true);
-                bikeSpecialShootEffect.x = playerX + 42;
-                bikeSpecialShootEffect.y = player.y + 8;
+                shootWasPressed = true;
+                shootHoldMs = 0;
+                specialShotLaunched = false;
+            }
+            shootHoldMs += elapsed * 1000;
+            if (shootHoldMs >= 180 && !specialShotLaunched)
+            {
+                launchProjectile(true, playerX);
+                specialShotLaunched = true;
             }
             return;
         }
 
         if (shootWasPressed)
         {
-            if (shootHoldMs < 180)
-            {
-                bikeShootEffect.x = playerX + 42;
-                bikeShootEffect.y = player.y + 8;
-                bikeShootEffect.setVisible(true);
-                bikeShootEffectMs = 420;
-            }
-            bikeSpecialShootEffect.setVisible(false);
+            if (!specialShotLaunched) launchProjectile(false, playerX);
             shootHoldMs = 0;
             shootWasPressed = false;
+            specialShotLaunched = false;
+        }
+    }
+
+    function launchProjectile(special:Bool, playerX:Float):Void
+    {
+        var source = special
+            ? "assets/races/bike-special-shoot.gif"
+            : "assets/races/bike-shoot.gif";
+        var scale = special ? 0.34 : 0.30;
+        var startX = playerX + 42;
+        var startY = player.y + 8;
+        var targetY = LANE_Y[opponentLane] + 8;
+        var flightSeconds = 0.9;
+        var projectile = new RaceGifSprite(
+            source,
+            startX,
+            startY,
+            150,
+            100,
+            scale,
+            scale,
+            true,
+            special ? "special-projectile" : "projectile"
+        );
+        projectiles.push({
+            sprite: projectile,
+            velocityX: 400,
+            velocityY: (targetY - startY) / flightSeconds
+        });
+    }
+
+    function updateProjectiles(elapsed:Float):Void
+    {
+        var index = projectiles.length - 1;
+        while (index >= 0)
+        {
+            var projectile = projectiles[index];
+            projectile.sprite.x += projectile.velocityX * elapsed;
+            projectile.sprite.y += projectile.velocityY * elapsed;
+            projectile.sprite.sync();
+            if (projectile.sprite.x > 500
+                || projectile.sprite.y < -40
+                || projectile.sprite.y > 310)
+            {
+                projectile.sprite.destroy();
+                projectiles.splice(index, 1);
+            }
+            index--;
         }
     }
 
@@ -344,30 +391,57 @@ class AxemRaceState extends RaceBaseState
         if (playerTargetLane != playerLane) playerLaneSwitchMs = LANE_SWITCH_MS;
     }
 
-    function updatePickups(playerX:Float, isJumping:Bool):Void
+    function updatePickups(playerX:Float):Void
     {
         for (pickup in pickups)
         {
             var x = PLAYER_X + (pickup.distance - playerDistance) * TRACK_SCALE;
-            pickup.sprite.x = pickup.kind == "slow" ? x - 18 : x;
-            pickup.sprite.y = pickup.kind == "slow"
-                ? LANE_Y[pickup.lane] - 12
-                : LANE_Y[pickup.lane] - 9;
+            pickup.sprite.x = x;
+            pickup.sprite.y = pickup.kind == "bomb"
+                ? LANE_Y[pickup.lane] + 3
+                : LANE_Y[pickup.lane] - 12;
             pickup.sprite.visible = pickup.active && x > -34 && x < 514;
-            if (pickup.active && !isJumping && pickup.lane == playerLane && Math.abs(x - playerX) < 18)
+            pickup.sprite.sync();
+
+            var collisionWidth = pickup.kind == "bomb" ? 20 : 24;
+            if (pickup.active && pickup.lane == playerLane && Math.abs(x - playerX) < collisionWidth)
             {
                 pickup.active = false;
-                pickup.sprite.visible = false;
-                pickupEffect = -75;
-                pickupEffectMs = 1900;
+                pickup.sprite.setVisible(false);
+                switch (pickup.kind)
+                {
+                    case "heal":
+                        lives = Std.int(Math.min(MAX_LIVES, lives + 1));
+                    case "slow":
+                        pickupEffect = -75;
+                        pickupEffectMs = 1900;
+                    case "bomb":
+                        lives = Std.int(Math.max(0, lives - 1));
+                    default:
+                }
+                livesLabel.text = "VIDAS: " + lives;
+                if (lives <= 0)
+                {
+                    finished = true;
+                    playerWon = false;
+                    showResult();
+                    return;
+                }
             }
         }
     }
 
     function showResult():Void
     {
-        bikeShootEffect.setVisible(false);
-        bikeSpecialShootEffect.setVisible(false);
+        for (projectile in projectiles) projectile.sprite.destroy();
+        projectiles = [];
+        if (lives <= 0)
+        {
+            status.text = "¡TE QUEDASTE SIN VIDAS!";
+            detail.text = "R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ";
+            resultLabel.text = "UNA BOMBA TE DEJÓ FUERA";
+            return;
+        }
         status.text = playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA AXEM RED!";
         detail.text = "R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ";
         resultLabel.text = playerWon ? "1.º · AXEM NARANJA" : "INTENTÁ OTRA VEZ";

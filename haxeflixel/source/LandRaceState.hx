@@ -6,10 +6,18 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import openfl.utils.Assets;
 
+typedef RaceBombPickup = {
+    var distance:Float;
+    var sprite:RaceGifSprite;
+    var active:Bool;
+};
+
 class LandRaceState extends RaceBaseState
 {
     static final DISTANCES:Array<Int> = [750000, 2500000];
     static inline var MAX_STAMINA:Float = 100;
+    static inline var MAX_LIVES:Int = 3;
+    static inline var BOMB_SPACING:Float = 12000;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
     static inline var PLAYER_LANE_Y:Float = 173;
     static inline var RIVAL_LANE_Y:Float = 233;
@@ -24,6 +32,9 @@ class LandRaceState extends RaceBaseState
     var playerDistance:Float = 0;
     var rivalDistance:Float = 0;
     var stamina:Float = MAX_STAMINA;
+    var lives:Int = MAX_LIVES;
+    var livesLabel:FlxText;
+    var bombs:Array<RaceBombPickup> = [];
     var countdown:Float = 3;
     var started:Bool = false;
     var finished:Bool = false;
@@ -48,6 +59,7 @@ class LandRaceState extends RaceBaseState
         playerModes = createRunnerModes(true, PLAYER_START_X, PLAYER_LANE_Y);
         rivalModes = createRunnerModes(false, PLAYER_START_X, RIVAL_LANE_Y);
         progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
+        livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
         addLabel(12, 244, 88, "RESISTENCIA", 6, FlxColor.CYAN);
         var staminaBack = new FlxSprite(16, 258);
         staminaBack.makeGraphic(96, 5, FlxColor.fromRGB(20, 35, 48));
@@ -56,6 +68,58 @@ class LandRaceState extends RaceBaseState
         staminaFill.makeGraphic(92, 3, FlxColor.CYAN);
         add(staminaFill);
         resultLabel = addLabel(48, 118, 384, "", 12, FlxColor.YELLOW);
+
+        var bombCount:Int = Std.int(Math.ceil(2500000 / BOMB_SPACING)) + 1;
+        for (index in 0...bombCount)
+            addBomb(1100 + index * BOMB_SPACING);
+    }
+
+    function addBomb(distance:Float):Void
+    {
+        var sprite = new RaceGifSprite(
+            "assets/races/bomb.png",
+            0,
+            0,
+            32,
+            32,
+            0.64,
+            0.64,
+            false,
+            "land-bomb-" + Std.string(bombs.length)
+        );
+        bombs.push({
+            distance: distance,
+            sprite: sprite,
+            active: distance < finishDistance - 80
+        });
+    }
+
+    function updateBombs(playerX:Float):Void
+    {
+        for (bomb in bombs)
+        {
+            var x = PLAYER_START_X + (bomb.distance - playerDistance) * TRACK_SCALE;
+            bomb.sprite.x = x;
+            bomb.sprite.y = PLAYER_LANE_Y + 7;
+            bomb.sprite.visible = bomb.active && x > -34 && x < 514;
+            bomb.sprite.sync();
+
+            if (bomb.active && Math.abs(x - playerX) < 22)
+            {
+                bomb.active = false;
+                bomb.sprite.setVisible(false);
+                lives = Std.int(Math.max(0, lives - 1));
+                livesLabel.text = "VIDAS: " + lives;
+                if (lives <= 0)
+                {
+                    finished = true;
+                    status.text = "¡TE QUEDASTE SIN VIDAS!";
+                    detail.text = "R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ";
+                    resultLabel.text = "UNA BOMBA TE DEJÓ FUERA";
+                    return;
+                }
+            }
+        }
     }
 
     function updateSelectionLabels():Void
@@ -180,6 +244,7 @@ class LandRaceState extends RaceBaseState
 
             finishDistance = DISTANCES[distanceIndex];
             if (mapChanged) addBackground(mapAssets[mapIndex]);
+            for (bomb in bombs) bomb.active = bomb.distance < finishDistance - 80;
             updateSelectionLabels();
 
             if (FlxG.keys.justPressed.ENTER && mapAssets.length > 0)
@@ -282,6 +347,8 @@ class LandRaceState extends RaceBaseState
         syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing, 1);
         // El arte GIF de Red mira a la izquierda: se espeja para avanzar hacia la derecha.
         syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, 1);
+        updateBombs(playerX);
+        if (finished) return;
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);
         staminaFill.updateHitbox();
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";
