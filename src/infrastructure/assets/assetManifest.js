@@ -1,3 +1,7 @@
+import violetArtworkUrl from '../../../art/source/sprites/results/female/violet/axem-violet-battle-pose.png?url';
+import superVioletArtworkUrl from '../../../art/source/sprites/results/female/violet/super-violet.png?url';
+import pinkArtworkUrl from '../../../art/source/sprites/references/axem-pink/axem-pink-battle-pose.png?url';
+import superPinkArtworkUrl from '../../../art/source/sprites/references/axem-pink/super-pink.png?url';
 import orangeArtworkUrl from '../../../art/source/sprites/results/male/axem-orange/axem-orange-battle-pose.png?url';
 import superOrangeArtworkUrl from '../../../art/source/sprites/results/male/axem-orange/super-orange.png?url';
 import whiteArtworkUrl from '../../../art/source/sprites/results/male/axem-white/axem-white-battle-pose.png?url';
@@ -18,6 +22,8 @@ export const spriteKeyFor = (id, gender = DEFAULT_RANGER_GENDER, transformed = f
   'ranger-' + gender + '-' + id + (transformed ? '-super' : '');
 
 const ART = Object.freeze({
+  violet: [violetArtworkUrl, superVioletArtworkUrl],
+  pink: [pinkArtworkUrl, superPinkArtworkUrl],
   orange: [orangeArtworkUrl, superOrangeArtworkUrl],
   white: [whiteArtworkUrl, superWhiteArtworkUrl],
   red: [redArtworkUrl, superRedArtworkUrl],
@@ -34,6 +40,8 @@ export const maleAnimationKey = (id, action) => 'axem-' + id + '-' + action;
 // The other two strips live in the immutable sprite source directories.
 const orangeBikeUrl = import.meta.env.BASE_URL + 'minigames/assets/races/axem-orange-bike.png';
 const ANIMATION_STRIPS = Object.freeze({
+  violet: Object.freeze({ run: null, bike: null }),
+  pink: Object.freeze({ run: null, bike: null }),
   orange: Object.freeze({ run: orangeRun, bike: orangeBikeUrl }),
   white: Object.freeze({ run: whiteRun, bike: whiteBike }),
   red: Object.freeze({ run: redRun, bike: redBike }),

@@ -1,3 +1,25 @@
+import violetIdle from '../../../art/source/sprites/results/female/violet/axem-violet-idle.gif?url';
+import violetDash from '../../../art/source/sprites/results/female/violet/axem-violet-dash.gif?url';
+import violetBlock from '../../../art/source/sprites/results/female/violet/axem-violet-block.gif?url';
+import violetAttack from '../../../art/source/sprites/results/female/violet/axem-violet-axe-attack.gif?url';
+import violetSpecial from '../../../art/source/sprites/results/female/violet/axem-violet-canon-attack.gif?url';
+import violetCharge from '../../../art/source/sprites/results/female/violet/axem-violet-charge.gif?url';
+import violetHit from '../../../art/source/sprites/results/female/violet/axem-violet-hurt.gif?url';
+import violetTeleport from '../../../art/source/sprites/results/female/violet/axem-violet-teleport.gif?url';
+import violetBattlePose from '../../../art/source/sprites/results/female/violet/axem-violet-battle-pose.gif?url';
+import violetDefeated from '../../../art/source/sprites/results/female/violet/axem-violet-defeated.gif?url';
+
+import pinkIdle from '../../../art/source/sprites/references/axem-pink/axem-pink-idle.gif?url';
+import pinkDash from '../../../art/source/sprites/references/axem-pink/axem-pink-dash.gif?url';
+import pinkBlock from '../../../art/source/sprites/references/axem-pink/axem-pink-block.gif?url';
+import pinkAttack from '../../../art/source/sprites/references/axem-pink/axem-pink-attack-01.gif?url';
+import pinkSpecial from '../../../art/source/sprites/references/axem-pink/axem-pink-canon-attack.gif?url';
+import pinkCharge from '../../../art/source/sprites/references/axem-pink/axem-pink-charge.gif?url';
+import pinkHit from '../../../art/source/sprites/references/axem-pink/axem-pink-hurt.gif?url';
+import pinkTeleport from '../../../art/source/sprites/references/axem-pink/axem-pink-teleport-x4.gif?url';
+import pinkBattlePose from '../../../art/source/sprites/references/axem-pink/axem-pink-battle-pose.gif?url';
+import pinkDefeated from '../../../art/source/sprites/references/axem-pink/axem-pink-defeated.gif?url';
+
 import orangeIdle from '../../../art/source/sprites/results/male/axem-orange/axem-orange-idle.gif?url';
 import orangeRun from '../../../art/source/sprites/results/male/axem-orange/axem-orange-run.gif?url';
 import orangeDash from '../../../art/source/sprites/results/male/axem-orange/axem-orange-dash.gif?url';
@@ -67,6 +89,8 @@ export const RED_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/s
 export const WHITE_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/sparks/turquoise-effect.gif', import.meta.url).href;
 
 const BASE_ANIMATIONS = Object.freeze({
+  violet: Object.freeze({ idle: violetIdle, run: violetIdle, dash: violetDash, block: violetBlock, 'attack-01': violetAttack, 'attack-02': violetAttack, 'attack-03': violetAttack, charge: violetCharge, 'special-attack': violetSpecial, teleport: violetTeleport, hit: violetHit, hurt: violetHit }),
+  pink: Object.freeze({ idle: pinkIdle, run: pinkIdle, dash: pinkDash, block: pinkBlock, 'attack-01': pinkAttack, 'attack-02': pinkAttack, 'attack-03': pinkAttack, charge: pinkCharge, 'special-attack': pinkSpecial, teleport: pinkTeleport, hit: pinkHit, hurt: pinkHit }),
   orange: Object.freeze({
     idle: orangeIdle,
     run: orangeRun,
@@ -133,12 +157,16 @@ const SUPER_ANIMATIONS = Object.freeze({
 });
 
 const CINEMATIC_POSES = Object.freeze({
+  violet: violetBattlePose,
+  pink: pinkBattlePose,
   orange: orangeBattlePose,
   white: whiteBattlePose,
   red: redBattlePose,
 });
 
 const RESULT_POSES = Object.freeze({
+  violet: Object.freeze({ victory: violetBattlePose, defeated: violetDefeated }),
+  pink: Object.freeze({ victory: pinkBattlePose, defeated: pinkDefeated }),
   orange: Object.freeze({ victory: orangeBattlePose, defeated: orangeDefeated }),
   red: Object.freeze({ victory: redKo, defeated: redDefeated }),
 });

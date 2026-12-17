@@ -29,10 +29,24 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependencias
+      - name: Instalar Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: 4.3.7
+
+      - name: Instalar dependencias de HaxeFlixel
+        run: |
+          haxelib install lime --quiet
+          haxelib install openfl --quiet
+          haxelib install flixel --quiet
+
+      - name: Instalar dependencias de Node
         run: npm ci
 
-      - name: Compilar Phaser y los recursos web publicados
+      - name: Compilar los dos minijuegos HaxeFlixel
+        run: npm run build:haxe
+
+      - name: Compilar la aplicación Phaser
         run: npm run build
 
       - name: Verificar artefacto de publicación
@@ -41,6 +55,12 @@ jobs:
           test -s dist/minigames/index.html
           test -s dist/minigames/index.js
           test -s dist/minigames/minigame-bootstrap.js
+          test -s dist/minigames/assets/maps/minigames/terrestrial/ship-access.png
+          test -s dist/minigames/assets/maps/minigames/terrestrial/subway.png
+          test -s dist/minigames/assets/maps/minigames/racing/castle.png
+          test -s dist/minigames/assets/maps/minigames/racing/train.png
+          test -s dist/minigames/assets/races/axem-orange-bike.gif
+          test -s dist/minigames/assets/races/axem-red-bike.gif
           test -s dist/site.webmanifest
           test -f dist/.nojekyll
 

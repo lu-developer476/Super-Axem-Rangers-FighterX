@@ -31,10 +31,13 @@ describe('Identidad canónica de los Axem Rangers', () => {
     expect(ARENA.maxY).toBe(ARENA.groundY);
   });
 
-  it('rechaza variantes sin spritesheet canónica completa', () => {
+  it('admite Violet femenino y rechaza géneros sin recursos', () => {
     expect(() => createFighter(RANGER_IDS.ORANGE, { x: 120, y: 180 }, 1, 'female'))
       .toThrow('Variante de Axem no disponible');
-    expect(() => createFighter(RANGER_IDS.VIOLET, { x: 360, y: 180 }, -1, 'female'))
+    const violet = createFighter(RANGER_IDS.VIOLET, { x: 360, y: 180 }, -1, 'female');
+    expect(violet.id).toBe('violet');
+    expect(violet.gender).toBe('female');
+    expect(() => createFighter(RANGER_IDS.PINK, { x: 360, y: 180 }, -1, 'female'))
       .toThrow('Variante de Axem no disponible');
   });
 });

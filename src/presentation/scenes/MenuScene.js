@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { STAGES } from '../../infrastructure/assets/stageAssetManifest.js';
 import { RANGER_IDS } from '../../domain/rangers/rangerCatalog.js';
-import { genderForRanger } from '../../domain/rangers/rangerVariants.js';
+import { AI_ONLY_RANGER_VARIANTS, PLAYER_SELECTABLE_RANGERS, genderForRanger } from '../../domain/rangers/rangerVariants.js';
 import { COMBAT_MODES, VERSUS_MODES, getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { menuSpriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { playMenuMusic } from '../../infrastructure/audio/GameMusic.js';
 import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, UI_SPACING } from '../views/uiLayout.js';
 import { configureGameViewport } from '../views/viewport.js';
 
-const RANGER_ORDER = [RANGER_IDS.WHITE, RANGER_IDS.RED];
+
 const readableFontSize = (value = '10px') => {
   const size = Number.parseFloat(value);
   return Number.isFinite(size) ? Math.max(8, Math.round(size * 1.25)) + 'px' : value;
@@ -622,8 +622,12 @@ export class MenuScene extends Phaser.Scene {
     this.page = 'characters';
     this.#beginCharacterModal();
 
-    RANGER_ORDER.forEach((rangerId, index) => {
-      const rangerLabel = ({ orange: 'NARANJA', white: 'BLANCO', red: 'ROJO' })[rangerId];
+    const versus = getVersusMode(this.matchSetup.versusMode);
+    const availableForSlot = versus.id === 'ai-vs-ai'
+      ? AI_ONLY_RANGER_VARIANTS
+      : PLAYER_SELECTABLE_RANGERS;
+    availableForSlot.forEach(({ id: rangerId }, index) => {
+      const rangerLabel = ({ violet: 'VIOLETA', orange: 'NARANJA', pink: 'ROSA', red: 'ROJO', white: 'BLANCO' })[rangerId];
       this.#addButton('AXEM ' + rangerLabel, 173 + index * 18, () => {
         this.#selectCharacter(rangerId);
       }, {
@@ -637,6 +641,12 @@ export class MenuScene extends Phaser.Scene {
   #selectCharacter(rangerId) {
     const mode = getVersusMode(this.matchSetup.versusMode);
     this.matchSetup.characters[this.characterSlot] = { id: rangerId, gender: genderForRanger(rangerId) };
+    if (mode.id === 'player-vs-ai') {
+      const opponent = AI_ONLY_RANGER_VARIANTS[Math.floor(Math.random() * AI_ONLY_RANGER_VARIANTS.length)];
+      this.matchSetup.characters[1] = { id: opponent.id, gender: opponent.gender };
+      this.#showNextConfiguration();
+      return;
+    }
     if (this.characterSlot + 1 < mode.characterSlots) {
       this.characterSlot += 1;
       this.#showCharacterModal();

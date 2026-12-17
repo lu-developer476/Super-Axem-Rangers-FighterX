@@ -6,7 +6,9 @@ import { shouldFlip } from './orientation.js';
 
 describe('orientación nativa de los Axem Rangers', () => {
   it.each([
+    [RANGER_IDS.VIOLET, -1],
     [RANGER_IDS.ORANGE, 1],
+    [RANGER_IDS.PINK, -1],
     [RANGER_IDS.WHITE, 1],
     [RANGER_IDS.RED, -1],
   ])('declara la orientación correcta de %s', (rangerId, nativeFacing) => {
@@ -14,7 +16,9 @@ describe('orientación nativa de los Axem Rangers', () => {
   });
 
   it.each([
+    [RANGER_IDS.VIOLET, -1],
     [RANGER_IDS.ORANGE, 1],
+    [RANGER_IDS.PINK, -1],
     [RANGER_IDS.WHITE, 1],
     [RANGER_IDS.RED, -1],
   ])('%s mira a izquierda y derecha según su facing de juego', (rangerId, nativeFacing) => {

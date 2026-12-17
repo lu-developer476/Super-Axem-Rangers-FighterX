@@ -1,7 +1,5 @@
 import Phaser from 'phaser';
 
-const BASE_URL = import.meta.env.BASE_URL;
-
 /** Monta el minijuego HTML5 de HaxeFlixel sin compartir objetos de escena con Phaser. */
 export class HaxeMinigameScene extends Phaser.Scene {
   constructor() {
