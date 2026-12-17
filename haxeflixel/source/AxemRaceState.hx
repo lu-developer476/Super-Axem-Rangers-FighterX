@@ -10,7 +10,7 @@ typedef RacePickup = {
     var distance:Float;
     var lane:Int;
     var kind:String;
-    var sprite:FlxSprite;
+    var sprite:RaceGifSprite;
     var active:Bool;
 }
 
@@ -32,8 +32,8 @@ class AxemRaceState extends RaceBaseState
     var opponent:RaceGifSprite;
     var opponentUp:RaceGifSprite;
     var opponentDown:RaceGifSprite;
-    var bikeShootEffect:FlxSprite;
-    var bikeSpecialShootEffect:FlxSprite;
+    var bikeShootEffect:RaceGifSprite;
+    var bikeSpecialShootEffect:RaceGifSprite;
     var bikeShootEffectMs:Float = 0;
     var shootHoldMs:Float = 0;
     var shootWasPressed:Bool = false;
@@ -220,9 +220,6 @@ class AxemRaceState extends RaceBaseState
         if (pickupEffectMs == 0) pickupEffect = 0;
         bikeShootEffectMs = Math.max(0, bikeShootEffectMs - elapsed * 1000);
         if (bikeShootEffectMs == 0) bikeShootEffect.setVisible(false);
-        bikeShootEffect.sync();
-        bikeSpecialShootEffect.sync();
-
         var targetSpeed = clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0)
             + pickupEffect, 85, 310);
         speed += (targetSpeed - speed) * Math.min(1, frame * 3.2);
@@ -253,6 +250,8 @@ class AxemRaceState extends RaceBaseState
         player.sync();
 
         updateShooting(elapsed, playerX);
+        bikeShootEffect.sync();
+        bikeSpecialShootEffect.sync();
 
         var opponentX = clamp(
             PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE,
