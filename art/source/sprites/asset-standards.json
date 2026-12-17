@@ -13,7 +13,10 @@
         "art/source/sprites/references/axem-pink",
         "art/source/sprites/references/axem-red"
       ],
-      "formats": ["png", "gif"],
+      "formats": [
+        "png",
+        "gif"
+      ],
       "recursive": true,
       "description": "Todos los PNG y GIF originales de Orange, White, Red, Violet y Pink, incluidas las variantes Super."
     },
@@ -60,8 +63,8 @@
         "art/source/sprites/results/male/axem-orange/axem-orange-bike.gif"
       ],
       "format": "gif",
-      "width": 150,
-      "height": 100,
+      "width": 404,
+      "height": 196,
       "minimumFrames": 2,
       "alphaRequired": true
     },

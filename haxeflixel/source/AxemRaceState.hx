@@ -30,6 +30,9 @@ class AxemRaceState extends RaceBaseState
     static inline var LANE_SWITCH_MS:Float = 380;
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
+    // El GIF nuevo de Orange conserva su lienzo nativo 404×196.
+    static inline var ORANGE_BIKE_FRAME_WIDTH:Float = 404;
+    static inline var ORANGE_BIKE_FRAME_HEIGHT:Float = 196;
     static inline var BIKE_SCALE:Float = 0.56;
     static inline var FAR_LANE_SCALE:Float = 0.46;
     static inline var MAX_LIVES:Int = 3;
@@ -87,8 +90,12 @@ class AxemRaceState extends RaceBaseState
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
         // Todos los carriles y variantes usan exactamente la misma caja y escala.
+        // Escala por altura para igualar la dimensión vertical de la moto rival
+        // sin deformar la proporción nativa del GIF de Orange.
+        var orangeBikeScale = BIKE_SCALE * BIKE_FRAME_HEIGHT / ORANGE_BIKE_FRAME_HEIGHT;
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, LANE_Y[0],
-            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "player-base");
+            ORANGE_BIKE_FRAME_WIDTH, ORANGE_BIKE_FRAME_HEIGHT,
+            orangeBikeScale, orangeBikeScale, true, "player-base");
         opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, LANE_Y[1],
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "opponent-base");
         opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, LANE_Y[1],
@@ -250,7 +257,7 @@ class AxemRaceState extends RaceBaseState
 
         player.x = playerX;
         player.y = laneY;
-        var playerDepthScale = laneDepthScale(laneY);
+        var playerDepthScale = laneDepthScale(laneY) * BIKE_FRAME_HEIGHT / ORANGE_BIKE_FRAME_HEIGHT;
         player.scaleX = playerDepthScale;
         player.scaleY = playerDepthScale;
         player.sync();
