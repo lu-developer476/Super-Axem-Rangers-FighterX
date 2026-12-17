@@ -19,8 +19,11 @@ class LandRaceState extends RaceBaseState
     static inline var MAX_LIVES:Int = 3;
     static inline var BOMB_SPACING:Float = 12000;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
-    static inline var PLAYER_LANE_Y:Float = 173;
-    static inline var RIVAL_LANE_Y:Float = 233;
+    // Ship Access: corredores alineados sobre el camino negro.
+    static inline var PLAYER_LANE_Y:Float = 154;
+    static inline var RIVAL_LANE_Y:Float = 181;
+    static inline var FAR_RUNNER_SCALE:Float = 0.30;
+    static inline var NEAR_RUNNER_SCALE:Float = 0.36;
     static inline var TRACK_SCALE:Float = 0.14;
 
     var playerModes:Map<String, RaceGifSprite>;
@@ -144,7 +147,7 @@ class LandRaceState extends RaceBaseState
             ? ["idle", "run", "dash", "jump"]
             : ["idle", "run", "dash"];
         var result = new Map<String, RaceGifSprite>();
-        var scale = isPlayer ? 0.34 : 0.34;
+        var scale = runnerDepthScale(y);
         for (action in actions)
         {
             var assetPath = "assets/races/" + prefix + action + ".gif";
@@ -161,6 +164,11 @@ class LandRaceState extends RaceBaseState
             result.set(action, sprite);
         }
         return result;
+    }
+
+    function runnerDepthScale(y:Float):Float
+    {
+        return y <= PLAYER_LANE_Y ? FAR_RUNNER_SCALE : NEAR_RUNNER_SCALE;
     }
 
     function resolvePlayerMode(requestedMode:String):String
@@ -345,7 +353,6 @@ class LandRaceState extends RaceBaseState
             432
         );
         syncRunnerModes(playerModes, playerMode, playerX, PLAYER_LANE_Y, playerActionMode, playerFacing, 1);
-        // El arte GIF de Red mira a la izquierda: se espeja para avanzar hacia la derecha.
         syncRunnerModes(rivalModes, "run", rivalX, RIVAL_LANE_Y, "", 1, 1);
         updateBombs(playerX);
         if (finished) return;
