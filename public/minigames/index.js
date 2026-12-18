@@ -5048,13 +5048,13 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 		return this.paused;
 	}
 	,exitToMenu: function() {
-		window.parent.postMessage({ type : "axem-minigame-exit"},"*");
+		window.parent.postMessage({ type : "axem-minigame-exit"},window.location.origin);
 	}
 	,notifyMinigameReady: function(mode,mapCount) {
-		window.parent.postMessage({ type : "axem-minigame-ready", mode : mode, mapCount : mapCount},"*");
+		window.parent.postMessage({ type : "axem-minigame-ready", mode : mode, mapCount : mapCount},window.location.origin);
 	}
 	,notifyMinigameStarted: function(mode) {
-		window.parent.postMessage({ type : "axem-minigame-started", mode : mode},"*");
+		window.parent.postMessage({ type : "axem-minigame-started", mode : mode},window.location.origin);
 	}
 	,clamp: function(value,minimum,maximum) {
 		return Math.max(minimum,Math.min(maximum,value));
@@ -6270,7 +6270,7 @@ ManifestResources.init = function(config) {
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$nokiafc22_$ttf);
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$monsterrat_$ttf);
 	var bundle;
-	var data = "{\"name\":null,\"assets\":\"aoy4:sizei39706y4:typey5:MUSICy2:idy28:flixel%2Fsounds%2Fflixel.mp3y9:pathGroupaR4y28:flixel%2Fsounds%2Fflixel.ogghy7:preloadtgoR0i8220R1R2R3y26:flixel%2Fsounds%2Fbeep.mp3R5aR8y26:flixel%2Fsounds%2Fbeep.ogghR7tgoR0i33629R1y5:SOUNDR3R6R5aR4R6hgoR0i6840R1R10R3R9R5aR8R9hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y57:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fship-access.pngR0i136363R1R19R3R21R7tgoR17y52:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fsubway.pngR0i85630R1R19R3R22R7tgoR17y47:assets%2Fmaps%2Fminigames%2Fracing%2Fcastle.pngR0i17903R1R19R3R23R7tgoR17y46:assets%2Fmaps%2Fminigames%2Fracing%2Ftrain.pngR0i30548R1R19R3R24R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR25hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR26hR7tgoR17y25:assets%2Fraces%2Fbomb.pngR0i65737R1R19R3R27R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
+	var data = "{\"name\":null,\"assets\":\"aoy4:sizei8220y4:typey5:MUSICy2:idy26:flixel%2Fsounds%2Fbeep.mp3y9:pathGroupaR4y26:flixel%2Fsounds%2Fbeep.ogghy7:preloadtgoR0i39706R1R2R3y28:flixel%2Fsounds%2Fflixel.mp3R5aR8y28:flixel%2Fsounds%2Fflixel.ogghR7tgoR0i33629R1y5:SOUNDR3R9R5aR8R9hgoR0i6840R1R10R3R6R5aR4R6hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y57:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fship-access.pngR0i136363R1R19R3R21R7tgoR17y52:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fsubway.pngR0i85630R1R19R3R22R7tgoR17y47:assets%2Fmaps%2Fminigames%2Fracing%2Fcastle.pngR0i17903R1R19R3R23R7tgoR17y46:assets%2Fmaps%2Fminigames%2Fracing%2Ftrain.pngR0i30548R1R19R3R24R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR25hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR26hR7tgoR17y25:assets%2Fraces%2Fbomb.pngR0i65737R1R19R3R27R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
 	var manifest = lime_utils_AssetManifest.parse(data,ManifestResources.rootPath);
 	var library = lime_utils_AssetLibrary.fromManifest(manifest);
 	lime_utils_Assets.registerLibrary("default",library);
