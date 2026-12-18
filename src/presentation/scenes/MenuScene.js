@@ -514,7 +514,7 @@ export class MenuScene extends Phaser.Scene {
     this.page = 'home';
     this.matchSetup = {};
     this.characterSlot = 0;
-    this.#beginPage('', 282, 146);
+    this.#beginPage('');
     this.#addButton('JUGAR', 190, () => this.#showPlayModes(), { width: 194, height: 17 });
     this.#addButton('TUTORIAL', 211, () => this.#showControls(), { width: 194, height: 17 });
     this.#addButton('CRÉDITOS', 232, () => this.#showCredits(), { width: 194, height: 17 });
@@ -523,7 +523,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showPlayModes() {
     this.page = 'play';
-    this.#beginPage('JUGAR', 330, 168);
+    this.#beginPage('JUGAR');
 
     const buttonStyle = { width: 230, fontSize: '8px', height: 16, shadowOffset: 0 };
     this.#addButton('COMBATE', 156, () => this.#showVersusModes(), buttonStyle);
@@ -535,7 +535,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showRaceModes() {
     this.page = 'race';
-    this.#beginPage('CARRERA', 330, 168);
+    this.#beginPage('CARRERA');
 
     const buttonStyle = { width: 230, fontSize: '8px', height: 16, shadowOffset: 0 };
     this.#addButton('CARRERA AXEM', 156, () => this.scene.start('HaxeMinigameScene', { mode: 'axem' }), buttonStyle);
@@ -551,7 +551,7 @@ export class MenuScene extends Phaser.Scene {
       characters: [],
       playerSide: 'left',
     };
-    this.#beginPage('COMBATE', 330, 168);
+    this.#beginPage('COMBATE');
 
     const buttonStyle = { width: 230, fontSize: '8px', height: 16, shadowOffset: 0 };
     this.#addStackedButtons(
@@ -573,7 +573,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showCombatModes() {
     this.page = 'combat';
-    this.#beginPage('MODO', 330, 168);
+    this.#beginPage('MODO');
     const chooseMode = (modeId) => {
       this.matchSetup.combatMode = modeId;
       this.matchSetup.characters = [];
@@ -603,7 +603,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showRoundOptions() {
     this.page = 'combat-rounds';
-    this.#beginPage('RONDAS', 330, 168);
+    this.#beginPage('RONDAS');
     const chooseRounds = (modeId) => {
       this.matchSetup.combatMode = modeId;
       this.matchSetup.characters = [];
@@ -668,7 +668,7 @@ export class MenuScene extends Phaser.Scene {
   #showTrainingColors() {
     this.page = 'training-colors';
     this.matchSetup.trainingBackgroundColor ??= '#555555';
-    this.#beginPage('FONDO DE ENTRENAMIENTO', 430, 188);
+    this.#beginPage('FONDO DE ENTRENAMIENTO');
     const selectedColorIndex = TRAINING_COLORS.findIndex(
       (item) => item.color === this.matchSetup.trainingBackgroundColor,
     );
@@ -696,7 +696,7 @@ export class MenuScene extends Phaser.Scene {
   #showTrainingColorPicker() {
     this.page = 'training-color-picker';
     const initialColor = this.matchSetup.trainingBackgroundColor ?? '#555555';
-    this.#beginPage('PERSONALIZAR COLOR', 430, 214);
+    this.#beginPage('PERSONALIZAR COLOR');
     this.trainingColorPicker = {
       color: initialColor.toLowerCase(),
       hex: initialColor.slice(1).toUpperCase(),
@@ -1034,7 +1034,7 @@ export class MenuScene extends Phaser.Scene {
     const pageStart = this.stagePage * pageSize;
     const visibleStages = STAGES.slice(pageStart, pageStart + pageSize);
 
-    this.#beginPage('ESCENARIOS', 420, 178);
+    this.#beginPage('ESCENARIOS');
     this.#addText(versus.label + ' · ' + combat.label, GAME_WIDTH / 2, 137, {
       fontSize: '6px',
       color: '#b7a9cb',
@@ -1086,7 +1086,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showControls() {
     this.page = 'controls';
-    this.#beginPage('TUTORIAL', 430, 214);
+    this.#beginPage('TUTORIAL');
 
     // Se reserva una coordenada independiente para VOLVER: con el rango anterior,
     // mapPanelY() comprimía la última fila y el botón en el mismo borde inferior.
@@ -1130,7 +1130,7 @@ export class MenuScene extends Phaser.Scene {
 
   #showCredits() {
     this.page = 'credits';
-    this.#beginPage('CRÉDITOS', 330, 168);
+    this.#beginPage('CRÉDITOS');
     this.#addText('Videojuego de pelea retro no oficial.', GAME_WIDTH / 2, 153, {
       fontSize: '5px',
     });
