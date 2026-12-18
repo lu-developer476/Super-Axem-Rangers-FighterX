@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, UI_SPACING } from './uiLayout.js';
+import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from './uiLayout.js';
 
 describe('Espaciado compartido de interfaces', () => {
   it('aplica el mismo marco interior a paneles de cualquier tamaño', () => {
@@ -24,6 +24,27 @@ describe('Espaciado compartido de interfaces', () => {
     expect(mapPanelY(122, 122, 239, 46, 226)).toBe(46);
     expect(mapPanelY(239, 122, 239, 46, 226)).toBe(226);
     expect(mapPanelY(500, 122, 239, 46, 226)).toBe(226);
+  });
+
+  it('reserva espacio real entre la última fila del tutorial y el botón Volver', () => {
+    const panelTop = 26;
+    const panelBottom = 240;
+    const targetTop = panelTop + UI_SPACING.modalTopInset;
+    const targetBottom = panelBottom - UI_SPACING.modalBottomInset - 9;
+    const mapTutorialY = (y) => mapPanelY(
+      y,
+      TUTORIAL_MODAL_LAYOUT.sourceTop,
+      TUTORIAL_MODAL_LAYOUT.sourceBottom,
+      targetTop,
+      targetBottom,
+    );
+    const lastRowY = mapTutorialY(TUTORIAL_MODAL_LAYOUT.rowCenters.at(-1));
+    const backButtonY = mapTutorialY(TUTORIAL_MODAL_LAYOUT.backButtonY);
+    const minimumClearance = (
+      TUTORIAL_MODAL_LAYOUT.cardHeight + TUTORIAL_MODAL_LAYOUT.backButtonHeight
+    ) / 2;
+
+    expect(backButtonY - lastRowY).toBeGreaterThan(minimumClearance);
   });
 
   it('apila tres botones debajo de la línea dorada y deja espacios entre ellos', () => {

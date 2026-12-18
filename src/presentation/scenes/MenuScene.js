@@ -6,7 +6,7 @@ import { AI_ONLY_RANGER_VARIANTS, PLAYER_SELECTABLE_RANGERS, genderForRanger } f
 import { COMBAT_MODES, VERSUS_MODES, getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { menuSpriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { playMenuMusic } from '../../infrastructure/audio/GameMusic.js';
-import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, UI_SPACING } from '../views/uiLayout.js';
+import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from '../views/uiLayout.js';
 import { configureGameViewport } from '../views/viewport.js';
 
 
@@ -286,18 +286,22 @@ export class MenuScene extends Phaser.Scene {
   }
 
   #addText(value, x, y, style = {}) {
+    const { compact = false, ...textStyle } = style;
+    const fontSize = compact
+      ? (textStyle.fontSize ?? '10px')
+      : readableFontSize(textStyle.fontSize ?? '10px');
     const text = this.add.text(x, this.#mapPanelY(y), value, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: readableFontSize(style.fontSize ?? '10px'),
+      fontSize,
       color: '#e7def5',
       align: 'center',
       wordWrap: {
         width: Math.max(100, contentWidth(this.panelWidth)),
         useAdvancedWrap: true,
       },
-      ...style,
+      ...textStyle,
     });
-    text.setFontSize(readableFontSize(style.fontSize ?? '10px')).setOrigin(0.5);
+    text.setFontSize(fontSize).setOrigin(0.5);
     this.ui.add(text);
     return text;
   }
@@ -1087,6 +1091,11 @@ export class MenuScene extends Phaser.Scene {
     this.page = 'controls';
     this.#beginPage('TUTORIAL', 430, 214);
 
+    // Se reserva una coordenada independiente para VOLVER: con el rango anterior,
+    // mapPanelY() comprimía la última fila y el botón en el mismo borde inferior.
+    this.panelLayout.sourceTop = TUTORIAL_MODAL_LAYOUT.sourceTop;
+    this.panelLayout.sourceBottom = TUTORIAL_MODAL_LAYOUT.sourceBottom;
+
     const rows = [
       ['MOVIMIENTO', 'FLECHAS ← → · PROFUNDIDAD ↑ ↓'],
       ['VUELO', 'Q SUBIR · E BAJAR · C LEVITAR'],
@@ -1095,24 +1104,31 @@ export class MenuScene extends Phaser.Scene {
       ['TÉCNICAS', 'F TELETRANSPORTE · V CARGAR KI · T TRANSFORMAR'],
       ['PAUSA', 'P PAUSAR · ESC VOLVER AL MENÚ'],
     ];
-    const centers = [145, 163, 181, 199, 217, 235];
     rows.forEach(([label, detail], index) => {
-      const y = centers[index];
-      const card = this.add.rectangle(GAME_WIDTH / 2, this.#mapPanelY(y), 374, 19, 0x211a32, 0.96)
-        .setStrokeStyle(1, index % 2 === 0 ? 0x76618f : 0x8a684e, 0.8);
+      const y = TUTORIAL_MODAL_LAYOUT.rowCenters[index];
+      const card = this.add.rectangle(
+        GAME_WIDTH / 2, this.#mapPanelY(y), 374, TUTORIAL_MODAL_LAYOUT.cardHeight, 0x211a32, 0.96,
+      ).setStrokeStyle(1, index % 2 === 0 ? 0x76618f : 0x8a684e, 0.8);
       this.ui.add(card);
-      this.#addText(label, GAME_WIDTH / 2 - 145, y, {
+      this.#addText(label, GAME_WIDTH / 2 - 142, y, {
         fontSize: '6px',
+        compact: true,
         color: '#f2c77e',
-        fixedWidth: 100,
+        fixedWidth: 90,
       });
-      this.#addText(detail, GAME_WIDTH / 2 + 52, y, {
+      this.#addText(detail, GAME_WIDTH / 2 + 53, y, {
         fontSize: '6px',
+        compact: true,
         color: '#f0e9fa',
-        fixedWidth: 250,
+        fixedWidth: 258,
       });
     });
-    this.#addButton('VOLVER', 250, () => this.#showHome(), { width: 150, height: 15 });
+    this.#addButton('VOLVER', TUTORIAL_MODAL_LAYOUT.backButtonY, () => this.#showHome(), {
+      width: 150,
+      height: TUTORIAL_MODAL_LAYOUT.backButtonHeight,
+      fontSize: '7px',
+      shadowOffset: 0,
+    });
   }
 
   #showCredits() {

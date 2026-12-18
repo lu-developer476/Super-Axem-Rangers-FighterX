@@ -15,6 +15,17 @@ export const UI_SPACING = Object.freeze({
   menuButtonRowGap: 10,
 });
 
+// Geometría propia del tutorial: incluye las seis filas y el botón VOLVER dentro
+// del mismo rango de mapeo, sin que el clamp mande ambos al borde inferior.
+export const TUTORIAL_MODAL_LAYOUT = Object.freeze({
+  sourceTop: 122,
+  sourceBottom: 266,
+  rowCenters: Object.freeze([145, 163, 181, 199, 217, 235]),
+  cardHeight: 16,
+  backButtonY: 250,
+  backButtonHeight: 15,
+});
+
 export const contentWidth = (width, gutter = UI_SPACING.contentGutter) =>
   Math.max(0, width - gutter * 2);
 
