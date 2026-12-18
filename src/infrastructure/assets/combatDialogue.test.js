@@ -36,6 +36,21 @@ describe('Diálogos de enfrentamientos Axem', () => {
     }
   });
 
+  it('no recicla la misma conversación entre parejas distintas', () => {
+    const scripts = new Set();
+    for (let first = 0; first < CHARACTERS.length; first += 1) {
+      for (let second = first; second < CHARACTERS.length; second += 1) {
+        for (const value of [0, 0.34, 0.67]) {
+          const lines = getPreFightDialogue(
+            CHARACTERS[first], CHARACTERS[second], 'practice-zone', () => value,
+          );
+          scripts.add(lines.slice(3).map((line) => line.text).join('|'));
+        }
+      }
+    }
+    expect(scripts.size).toBe(45);
+  });
+
   it('mantiene las mismas interacciones al invertir los lados y reasigna correctamente quién habla', () => {
     const forward = getPreFightDialogue(
       { id: 'orange' }, { id: 'white' }, 'combat-highway', () => 0,
