@@ -89,8 +89,8 @@ export const RED_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/s
 export const WHITE_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/sparks/turquoise-effect.gif', import.meta.url).href;
 
 const BASE_ANIMATIONS = Object.freeze({
-  violet: Object.freeze({ idle: violetIdle, run: violetIdle, dash: violetDash, block: violetBlock, 'attack-01': violetAttack, 'attack-02': violetAttack, 'attack-03': violetAttack, charge: violetCharge, 'special-attack': violetSpecial, teleport: violetTeleport, hit: violetHit, hurt: violetHit }),
-  pink: Object.freeze({ idle: pinkIdle, run: pinkIdle, dash: pinkDash, block: pinkBlock, 'attack-01': pinkAttack, 'attack-02': pinkAttack, 'attack-03': pinkAttack, charge: pinkCharge, 'special-attack': pinkSpecial, teleport: pinkTeleport, hit: pinkHit, hurt: pinkHit }),
+  violet: Object.freeze({ idle: violetIdle, levitate: violetIdle, run: violetIdle, dash: violetDash, block: violetBlock, 'attack-01': violetAttack, 'attack-02': violetAttack, 'attack-03': violetAttack, charge: violetCharge, 'special-attack': violetSpecial, teleport: violetTeleport, hit: violetHit, hurt: violetHit }),
+  pink: Object.freeze({ idle: pinkIdle, levitate: pinkIdle, run: pinkIdle, dash: pinkDash, block: pinkBlock, 'attack-01': pinkAttack, 'attack-02': pinkAttack, 'attack-03': pinkAttack, charge: pinkCharge, 'special-attack': pinkSpecial, teleport: pinkTeleport, hit: pinkHit, hurt: pinkHit }),
   orange: Object.freeze({
     idle: orangeIdle,
     run: orangeRun,
@@ -156,14 +156,6 @@ const SUPER_ANIMATIONS = Object.freeze({
   }),
 });
 
-const CINEMATIC_POSES = Object.freeze({
-  violet: violetBattlePose,
-  pink: pinkBattlePose,
-  orange: orangeBattlePose,
-  white: whiteBattlePose,
-  red: redBattlePose,
-});
-
 const RESULT_POSES = Object.freeze({
   violet: Object.freeze({ victory: violetBattlePose, defeated: violetDefeated }),
   pink: Object.freeze({ victory: pinkBattlePose, defeated: pinkDefeated }),
@@ -185,6 +177,10 @@ const ACTION_FALLBACKS = Object.freeze({
   ko: 'hurt',
 });
 
+/** Pink y Violet permanecen flotando incluso cuando están en reposo. */
+export const defaultIdleActionFor = (rangerId) =>
+  rangerId === 'pink' || rangerId === 'violet' ? 'levitate' : 'idle';
+
 export const fighterGifFor = (rangerId, action, transformed = false) => {
   const superAnimations = transformed ? SUPER_ANIMATIONS[rangerId] : null;
   const baseAnimations = BASE_ANIMATIONS[rangerId];
@@ -197,7 +193,9 @@ export const fighterGifFor = (rangerId, action, transformed = false) => {
   return superAnimations?.idle ?? baseAnimations?.idle ?? null;
 };
 
-export const cinematicPoseGifFor = (rangerId) => CINEMATIC_POSES[rangerId] ?? null;
+// La cinemática usa el mismo bucle de reposo que el combate, no battle-pose.gif.
+export const cinematicPoseGifFor = (rangerId) =>
+  fighterGifFor(rangerId, defaultIdleActionFor(rangerId));
 export const resultGifFor = (rangerId, result) => RESULT_POSES[rangerId]?.[result] ?? null;
 
 export const healthAuraGifFor = (rangerId) =>
