@@ -27,7 +27,7 @@ describe('Diálogos de enfrentamientos Axem', () => {
   it('contiene las 15 combinaciones únicas de las cinco identidades, incluidos los espejos', () => {
     expect(getAuthoredMatchupCount()).toBe(15);
     for (let first = 0; first < CHARACTERS.length; first += 1) {
-      for (let second = first; second < CHARACTERS.length; second += 1) {
+      for (let second = 0; second < CHARACTERS.length; second += 1) {
         const lines = getPreFightDialogue(CHARACTERS[first], CHARACTERS[second], 'combat-bridge', () => 0);
         expect(lines.length).toBe(7);
         expect(new Set(lines.map((line) => line.speaker))).toEqual(new Set(['left', 'right']));
@@ -98,7 +98,7 @@ describe('Diálogos de enfrentamientos Axem', () => {
     const rightWin = getResultDialogue(left, right, 1, () => 0);
     const draw = getResultDialogue(left, right, null, () => 0);
     expect(leftWin.map((line) => line.speaker)).toEqual(['left', 'right', 'left']);
-    expect(rightWin.map((line) => line.speaker)).toEqual(['left', 'right', 'left']);
+    expect(rightWin.map((line) => line.speaker)).toEqual(['right', 'left', 'right']);
     expect(draw.map((line) => line.speaker)).toEqual(['left', 'right']);
   });
 

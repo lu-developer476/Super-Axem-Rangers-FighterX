@@ -685,7 +685,7 @@ export class MenuScene extends Phaser.Scene {
     this.#addButton('VOLVER', 228, () => this.#showPreviousConfiguration(), {
       width: 112, x: 150, fontSize: '7px',
     });
-    this.#addButton('COMENZAR', 228, () => this.#startSelectedFight('practice-zone', false), {
+    this.#addButton('COMENZAR', 228, () => this.#startSelectedFight('practice-zone', true), {
       width: 150,
       x: 320,
       fontSize: '7px',
