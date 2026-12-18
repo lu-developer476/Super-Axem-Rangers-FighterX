@@ -12,8 +12,8 @@ const CHARACTERS = ['orange', 'violet', 'red', 'pink', 'white']
   .map((id) => ({ id, gender: id === 'violet' ? 'female' : 'male' }));
 
 describe('Diálogos de enfrentamientos Axem', () => {
-  it('contiene las 15 combinaciones únicas de las cinco identidades, incluidos los espejos', () => {
-    expect(getAuthoredMatchupCount()).toBe(15);
+  it('contiene las 25 combinaciones dirigidas de las cinco identidades, incluidos los espejos', () => {
+    expect(getAuthoredMatchupCount()).toBe(25);
     for (let first = 0; first < CHARACTERS.length; first += 1) {
       for (let second = 0; second < CHARACTERS.length; second += 1) {
         const lines = getPreFightDialogue(CHARACTERS[first], CHARACTERS[second], 'combat-bridge', () => 0);
@@ -23,9 +23,9 @@ describe('Diálogos de enfrentamientos Axem', () => {
     }
   });
 
-  it('cada enfrentamiento ofrece tres conversaciones distintas', () => {
+  it('cada uno de los 25 enfrentamientos ofrece tres conversaciones distintas', () => {
     for (let first = 0; first < CHARACTERS.length; first += 1) {
-      for (let second = first; second < CHARACTERS.length; second += 1) {
+      for (let second = 0; second < CHARACTERS.length; second += 1) {
         const signatures = new Set();
         for (const value of [0, 0.34, 0.67]) {
           const lines = getPreFightDialogue(CHARACTERS[first], CHARACTERS[second], 'combat-bridge', () => value);
@@ -39,7 +39,7 @@ describe('Diálogos de enfrentamientos Axem', () => {
   it('no recicla la misma conversación entre parejas distintas', () => {
     const scripts = new Set();
     for (let first = 0; first < CHARACTERS.length; first += 1) {
-      for (let second = first; second < CHARACTERS.length; second += 1) {
+      for (let second = 0; second < CHARACTERS.length; second += 1) {
         for (const value of [0, 0.34, 0.67]) {
           const lines = getPreFightDialogue(
             CHARACTERS[first], CHARACTERS[second], 'practice-zone', () => value,
@@ -48,20 +48,27 @@ describe('Diálogos de enfrentamientos Axem', () => {
         }
       }
     }
-    expect(scripts.size).toBe(45);
+    expect(scripts.size).toBe(75);
   });
 
-  it('mantiene las mismas interacciones al invertir los lados y reasigna correctamente quién habla', () => {
+  it('escribe diálogos distintos para cada orientación del mismo cruce', () => {
     const forward = getPreFightDialogue(
       { id: 'orange' }, { id: 'white' }, 'combat-highway', () => 0,
     );
     const reverse = getPreFightDialogue(
       { id: 'white' }, { id: 'orange' }, 'combat-highway', () => 0,
     );
-    expect(forward.map((line) => line.text)).toEqual(reverse.map((line) => line.text));
-    expect(forward.map((line) => line.speaker)).toEqual(
-      reverse.map((line) => line.speaker).map((side) => side === 'left' ? 'right' : 'left'),
-    );
+    expect(forward.slice(3).map((line) => line.text))
+      .not.toEqual(reverse.slice(3).map((line) => line.text));
+    expect(forward.slice(3).map((line) => line.speaker))
+      .toEqual(['left', 'right', 'left', 'right']);
+    expect(reverse.slice(3).map((line) => line.speaker))
+      .toEqual(['left', 'right', 'left', 'right']);
+
+    const forwardResult = getResultDialogue({ id: 'orange' }, { id: 'white' }, 0, () => 0);
+    const reverseResult = getResultDialogue({ id: 'white' }, { id: 'orange' }, 0, () => 0);
+    expect(forwardResult.map((line) => line.text))
+      .not.toEqual(reverseResult.map((line) => line.text));
   });
 
   it('incluye una conversación contextual distinta para cada escenario descubierto por el proyecto', () => {
