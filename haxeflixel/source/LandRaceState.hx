@@ -227,7 +227,7 @@ class LandRaceState extends RaceBaseState
             if (isActive && visualAction == "jump" && playerActionDurationMs > 0)
             {
                 var progress = Math.max(0, Math.min(1, 1 - playerActionMs / playerActionDurationMs));
-                sprite.y = y - Math.sin(progress * Math.PI) * 30;
+                sprite.y = y; // Mantiene el anclaje al nivel del suelo durante la acción.
             }
             // ↓ activa el dash/rodada, pero el GIF conserva su orientación nativa.
             sprite.sync();

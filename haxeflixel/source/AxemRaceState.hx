@@ -18,6 +18,7 @@ typedef RaceProjectile = {
     var sprite:RaceGifSprite;
     var velocityX:Float;
     var velocityY:Float;
+    var fromPlayer:Bool;
 }
 
 class AxemRaceState extends RaceBaseState
@@ -41,6 +42,11 @@ class AxemRaceState extends RaceBaseState
     var opponent:RaceGifSprite;
     var opponentUp:RaceGifSprite;
     var opponentDown:RaceGifSprite;
+    var opponentWhite:RaceGifSprite;
+    var opponentWhiteDown:RaceGifSprite;
+    var opponentSuper:RaceGifSprite;
+    var opponentIsWhite:Bool = false;
+    var opponentNameLabel:FlxText;
     var shootHoldMs:Float = 0;
     var shootWasPressed:Bool = false;
     var specialShotLaunched:Bool = false;
@@ -48,6 +54,16 @@ class AxemRaceState extends RaceBaseState
     var pickups:Array<RacePickup> = [];
     var lives:Int = MAX_LIVES;
     var livesLabel:FlxText;
+    var playerHealth:Float = 100;
+    var opponentHealth:Float = 100;
+    var playerHealthFill:FlxSprite;
+    var opponentHealthFill:FlxSprite;
+    var collisionCooldown:Float = 0;
+    var opponentShotCooldown:Float = 1.4;
+    var opponentRenderX:Float = PLAYER_X;
+    var opponentRenderY:Float = 0;
+    var redBikeCount:Int = 0;
+    var redTransformed:Bool = false;
     var mapAssets:Array<String> = [];
     var mapIndex:Int = 0;
     var playerDistance:Float = 0;
@@ -94,6 +110,13 @@ class AxemRaceState extends RaceBaseState
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-up");
         opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-down");
+        opponentWhite = new RaceGifSprite("assets/races/axem-white-bike.gif", PLAYER_X, 0,
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-white");
+        opponentWhiteDown = new RaceGifSprite("assets/races/axem-white-bike-down.gif", PLAYER_X, 0,
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-white-down");
+        opponentSuper = new RaceGifSprite("assets/races/super-red-bike.gif", PLAYER_X, 0,
+            BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-super");
+        positionBikesForSelection();
 
         // Los GIF de carrera ya apuntan hacia la derecha. No espejar:
         // el sentido de avance de la pista es izquierda → derecha.
@@ -103,6 +126,20 @@ class AxemRaceState extends RaceBaseState
         opponentDown.flipX = false;
 
         livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
+        addLabel(8, 54, 92, "NARANJA", 5, FlxColor.CYAN);
+        opponentNameLabel = addLabel(250, 54, 92, "ROJO", 5, FlxColor.RED);
+        var playerHealthBack = new FlxSprite(8, 64);
+        playerHealthBack.makeGraphic(96, 7, FlxColor.fromRGB(35, 35, 35));
+        add(playerHealthBack);
+        playerHealthFill = new FlxSprite(9, 65);
+        playerHealthFill.makeGraphic(94, 5, FlxColor.LIME);
+        add(playerHealthFill);
+        var opponentHealthBack = new FlxSprite(250, 64);
+        opponentHealthBack.makeGraphic(96, 7, FlxColor.fromRGB(35, 35, 35));
+        add(opponentHealthBack);
+        opponentHealthFill = new FlxSprite(251, 65);
+        opponentHealthFill.makeGraphic(94, 5, FlxColor.RED);
+        add(opponentHealthFill);
 
         // Cada objeto tiene un comportamiento propio: vida, ralentización o daño.
         var cycles:Int = Std.int(Math.ceil(2500000 / 34000)) + 1;
@@ -112,6 +149,7 @@ class AxemRaceState extends RaceBaseState
             addPickup(offset + 840, "heal", 1);
             addPickup(offset + 1670, "bomb", 0);
             addPickup(offset + 2500, "slow", 1);
+            addPickup(offset + 3300, "bike", 1);
         }
     }
 
@@ -126,7 +164,7 @@ class AxemRaceState extends RaceBaseState
 
         var mapName = displayMapName(mapAssets[mapIndex], "racing");
         status.text = "MAPA: " + mapName + " (" + (mapIndex + 1) + "/" + mapAssets.length + ")";
-        detail.text = "↑/↓ MAPA · ←/→ DISTANCIA: " + Math.round(finishDistance / 1000)
+        detail.text = "↑/↓ MAPA · C RIVAL ROJO/BLANCO · ←/→ DISTANCIA: " + Math.round(finishDistance / 1000)
             + " KM · ENTER COMENZAR";
     }
 
@@ -142,7 +180,7 @@ class AxemRaceState extends RaceBaseState
     function addPickup(distance:Float, kind:String, lane:Int):Void
     {
         var isBomb = kind == "bomb";
-        var pickupAsset = kind == "heal"
+        var pickupAsset = kind == "heal" || kind == "bike"
             ? "assets/races/unpiloted-bike.gif"
             : (kind == "slow" ? "assets/races/unpiloted-bike_x4.gif" : "assets/races/bomb.png");
         var pickup = new RaceGifSprite(
@@ -187,9 +225,22 @@ class AxemRaceState extends RaceBaseState
 
             if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT)
                 distanceIndex = 1 - distanceIndex;
+            if (FlxG.keys.justPressed.C)
+            {
+                opponentIsWhite = !opponentIsWhite;
+                opponentNameLabel.text = opponentIsWhite ? "BLANCO" : "ROJO";
+                opponentNameLabel.color = opponentIsWhite ? FlxColor.WHITE : FlxColor.RED;
+                redTransformed = false;
+                redBikeCount = 0;
+                positionBikesForSelection();
+            }
 
             finishDistance = DISTANCES[distanceIndex];
-            if (mapChanged) addBackground(mapAssets[mapIndex]);
+            if (mapChanged)
+            {
+                addBackground(mapAssets[mapIndex]);
+                positionBikesForSelection();
+            }
             for (pickup in pickups) pickup.active = pickup.distance < finishDistance - 80;
             updateSelectionLabels();
 
@@ -234,14 +285,14 @@ class AxemRaceState extends RaceBaseState
         var targetSpeed = clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0)
             + pickupEffect, 85, 310);
         speed += (targetSpeed - speed) * Math.min(1, frame * 3.2);
-        playerOffset = clamp(playerOffset + steering * LATERAL_SPEED * elapsed, -78, 78);
+        playerOffset = clamp(playerOffset + steering * LATERAL_SPEED * elapsed, -150, 170);
         // El desplazamiento lateral no altera la orientación del GIF de Orange.
         player.angle = 0;
         playerDistance += speed * frame;
         opponentDistance += (196 + Math.sin(raceTimeMs / 390) * 15) * frame;
         scrollBackground(playerDistance, TRACK_SCALE);
 
-        var playerX = clamp(PLAYER_X + playerOffset, 48, 432);
+        var playerX = clamp(PLAYER_X + playerOffset, 48, 470);
         player.x = playerX;
         var laneProgress = playerLaneSwitchMs > 0 ? 1 - playerLaneSwitchMs / LANE_SWITCH_MS : 1;
         var fromLane = playerLaneSwitchMs > 0 ? 1 - playerTargetLane : playerLane;
@@ -258,14 +309,17 @@ class AxemRaceState extends RaceBaseState
         player.sync();
 
         updateShooting(elapsed, playerX);
-        updateProjectiles(frame);
 
         var opponentX = clamp(
             PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE,
             48,
-            432
+            470
         );
         updateOpponentLane(frame, opponentX);
+        updateOpponentShooting(elapsed);
+        updateProjectiles(frame);
+        updateRacerCollisions(elapsed, playerX, opponentX);
+        updateHealthBars();
 
         updatePickups(playerX);
         if (finished) return;
@@ -330,7 +384,8 @@ class AxemRaceState extends RaceBaseState
         projectiles.push({
             sprite: projectile,
             velocityX: 400,
-            velocityY: 0
+            velocityY: 0,
+            fromPlayer: true
         });
     }
 
@@ -342,6 +397,20 @@ class AxemRaceState extends RaceBaseState
             var projectile = projectiles[index];
             projectile.sprite.x += projectile.velocityX * elapsed;
             projectile.sprite.y += projectile.velocityY * elapsed;
+            var targetX = projectile.fromPlayer ? opponentRenderX : PLAYER_X + playerOffset;
+            var targetY = projectile.fromPlayer ? opponentRenderY : player.y;
+            if (Math.abs(projectile.sprite.x - targetX) < 30
+                && Math.abs(projectile.sprite.y - targetY) < 28)
+            {
+                if (projectile.fromPlayer)
+                    opponentHealth = Math.max(0, opponentHealth - 18);
+                else
+                    playerHealth = Math.max(0, playerHealth - 18);
+                projectile.sprite.destroy();
+                projectiles.splice(index, 1);
+                index--;
+                continue;
+            }
             projectile.sprite.sync();
             if (projectile.sprite.x > 500
                 || projectile.sprite.y < -40
@@ -369,27 +438,51 @@ class AxemRaceState extends RaceBaseState
         }
 
         var opponentY = laneTopY(opponentLane);
-        var activeOpponent = opponent;
+        var activeOpponent = opponentIsWhite ? opponentWhite : opponent;
         if (opponentLaneSwitchMs > 0)
         {
             var laneProgress = 1 - opponentLaneSwitchMs / LANE_SWITCH_MS;
             opponentY = laneTopY(opponentFromLane)
                 + (laneTopY(opponentTargetLane) - laneTopY(opponentFromLane)) * laneProgress;
-            activeOpponent = opponentTargetLane < opponentFromLane ? opponentUp : opponentDown;
+            activeOpponent = opponentTargetLane < opponentFromLane
+                ? (opponentIsWhite ? opponentWhite : opponentUp)
+                : (opponentIsWhite ? opponentWhiteDown : opponentDown);
             opponentLaneSwitchMs = Math.max(0, opponentLaneSwitchMs - frame * 1000);
             if (opponentLaneSwitchMs == 0) opponentLane = opponentTargetLane;
         }
 
-        opponent.setVisible(activeOpponent == opponent);
-        opponentUp.setVisible(activeOpponent == opponentUp);
-        opponentDown.setVisible(activeOpponent == opponentDown);
-        activeOpponent.x = opponentX;
-        activeOpponent.y = opponentY;
         var depthProgress = clamp((opponentY - laneTopY(0)) / (laneTopY(1) - laneTopY(0)), 0, 1);
         var opponentDepthScale = FAR_LANE_SCALE + (BIKE_SCALE - FAR_LANE_SCALE) * depthProgress;
-        activeOpponent.scaleX = opponentDepthScale;
-        activeOpponent.scaleY = opponentDepthScale;
-        activeOpponent.sync();
+        opponentRenderX = opponentX;
+        opponentRenderY = opponentY;
+        if (redTransformed)
+        {
+            opponent.setVisible(false);
+            opponentUp.setVisible(false);
+            opponentDown.setVisible(false);
+            opponentWhite.setVisible(false);
+            opponentWhiteDown.setVisible(false);
+            opponentSuper.setVisible(true);
+            opponentSuper.x = opponentX;
+            opponentSuper.y = opponentY;
+            opponentSuper.scaleX = opponentDepthScale;
+            opponentSuper.scaleY = opponentDepthScale;
+            opponentSuper.sync();
+        }
+        else
+        {
+            opponentSuper.setVisible(false);
+            opponent.setVisible(activeOpponent == opponent);
+            opponentUp.setVisible(activeOpponent == opponentUp);
+            opponentDown.setVisible(activeOpponent == opponentDown);
+            opponentWhite.setVisible(activeOpponent == opponentWhite);
+            opponentWhiteDown.setVisible(activeOpponent == opponentWhiteDown);
+            activeOpponent.x = opponentX;
+            activeOpponent.y = opponentY;
+            activeOpponent.scaleX = opponentDepthScale;
+            activeOpponent.scaleY = opponentDepthScale;
+            activeOpponent.sync();
+        }
     }
 
     function laneDepthScale(lane:Int):Float
@@ -422,6 +515,17 @@ class AxemRaceState extends RaceBaseState
             pickup.sprite.sync();
 
             var collisionWidth = pickup.kind == "bomb" ? 20 : 24;
+            if (pickup.active && pickup.kind == "bike" && !opponentIsWhite
+                && pickup.lane == opponentLane
+                && Math.abs(pickup.distance - opponentDistance) < 2400)
+            {
+                pickup.active = false;
+                pickup.sprite.setVisible(false);
+                redBikeCount++;
+                if (redBikeCount >= 5) redTransformed = true;
+                continue;
+            }
+
             if (pickup.active && pickup.lane == playerLane && Math.abs(x - playerX) < collisionWidth)
             {
                 pickup.active = false;
@@ -449,6 +553,76 @@ class AxemRaceState extends RaceBaseState
         }
     }
 
+    function positionBikesForSelection():Void
+    {
+        player.x = PLAYER_X;
+        player.y = laneTopY(0);
+        opponent.x = PLAYER_X;
+        opponent.y = laneTopY(1);
+        opponentUp.x = PLAYER_X;
+        opponentUp.y = laneTopY(1);
+        opponentDown.x = PLAYER_X;
+        opponentDown.y = laneTopY(1);
+        opponentSuper.x = PLAYER_X;
+        opponentSuper.y = laneTopY(1);
+        opponentWhite.x = PLAYER_X;
+        opponentWhite.y = laneTopY(1);
+        opponentWhiteDown.x = PLAYER_X;
+        opponentWhiteDown.y = laneTopY(1);
+        player.sync();
+        opponent.sync();
+        opponentUp.sync();
+        opponentDown.sync();
+        opponentWhite.sync();
+        opponentWhiteDown.sync();
+        opponentSuper.sync();
+    }
+
+    function updateOpponentShooting(elapsed:Float):Void
+    {
+        opponentShotCooldown -= elapsed;
+        if (opponentShotCooldown > 0) return;
+        opponentShotCooldown = 1.8 + Math.abs(Math.sin(raceTimeMs / 510)) * 1.1;
+        var shot = new RaceGifSprite(
+            "assets/races/bike-shoot.gif",
+            opponentRenderX - 42,
+            opponentRenderY + 8,
+            150,
+            100,
+            0.30,
+            0.30,
+            true,
+            "opponent-projectile"
+        );
+        projectiles.push({ sprite: shot, velocityX: -400, velocityY: 0, fromPlayer: false });
+    }
+
+    function updateRacerCollisions(elapsed:Float, playerX:Float, opponentX:Float):Void
+    {
+        collisionCooldown = Math.max(0, collisionCooldown - elapsed);
+        if (collisionCooldown > 0) return;
+        if (playerLane == opponentLane && Math.abs(playerX - opponentX) < 34)
+        {
+            playerHealth = Math.max(0, playerHealth - 12);
+            opponentHealth = Math.max(0, opponentHealth - 12);
+            collisionCooldown = 0.8;
+        }
+    }
+
+    function updateHealthBars():Void
+    {
+        playerHealthFill.scale.x = Math.max(0.01, playerHealth / 100);
+        playerHealthFill.updateHitbox();
+        opponentHealthFill.scale.x = Math.max(0.01, opponentHealth / 100);
+        opponentHealthFill.updateHitbox();
+        if (playerHealth <= 0 || opponentHealth <= 0)
+        {
+            finished = true;
+            playerWon = playerHealth > opponentHealth;
+            showResult();
+        }
+    }
+
     function showResult():Void
     {
         for (projectile in projectiles) projectile.sprite.destroy();
@@ -460,7 +634,8 @@ class AxemRaceState extends RaceBaseState
             resultLabel.text = "UNA BOMBA TE DEJÓ FUERA";
             return;
         }
-        status.text = playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA AXEM RED!";
+        var rivalName = opponentIsWhite ? "AXEM WHITE" : (redTransformed ? "SÚPER RED" : "AXEM RED");
+        status.text = playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA " + rivalName + "!";
         detail.text = "R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ";
         resultLabel.text = playerWon ? "1.º · AXEM NARANJA" : "INTENTÁ OTRA VEZ";
     }

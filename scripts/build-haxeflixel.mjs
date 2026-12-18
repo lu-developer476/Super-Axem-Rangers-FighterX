@@ -14,7 +14,7 @@ const STABLE_LIME_BUILD_VERSION = '554';
 const STABLE_ASSET_CACHE_VERSION = 386018;
 
 const RACE_GIF_ASSETS = [
-  { source: 'art/source/minigames/effects/bike/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
+  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
   { source: 'art/source/minigames/effects/bike/unpiloted-bike.gif', destination: 'unpiloted-bike.gif' },
   { source: 'art/source/minigames/effects/bike/unpiloted-bike_x4.gif', destination: 'unpiloted-bike_x4.gif' },
   { source: 'art/source/minigames/effects/bike/bike-shoot.gif', destination: 'bike-shoot.gif' },
@@ -23,6 +23,9 @@ const RACE_GIF_ASSETS = [
   { source: 'art/source/sprites/references/axem-red/axem-red-bike.gif', destination: 'axem-red-bike.gif' },
   { source: 'art/source/sprites/references/axem-red/axem-red-bike-up.gif', destination: 'axem-red-bike-up.gif' },
   { source: 'art/source/sprites/references/axem-red/axem-red-bike-down.gif', destination: 'axem-red-bike-down.gif' },
+  { source: 'art/source/sprites/references/axem-red/super-red/super-red-bike.gif', destination: 'super-red-bike.gif' },
+  { source: 'art/source/sprites/results/male/axem-white/axem-white-bike.gif', destination: 'axem-white-bike.gif' },
+  { source: 'art/source/sprites/results/male/axem-white/axem-white-bike-down.gif', destination: 'axem-white-bike-down.gif' },
   { source: 'art/source/sprites/results/male/axem-orange/axem-orange-idle.gif', destination: 'axem-orange-idle.gif' },
   { source: 'art/source/sprites/results/male/axem-orange/axem-orange-run.gif', destination: 'axem-orange-run.gif' },
   { source: 'art/source/sprites/results/male/axem-orange/axem-orange-dash.gif', destination: 'axem-orange-dash.gif' },
