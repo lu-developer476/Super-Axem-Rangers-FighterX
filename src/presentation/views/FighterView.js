@@ -1,7 +1,6 @@
 import { ARENA } from '../../domain/arena/arena.js';
 import { FighterState } from '../../domain/entities/FighterState.js';
 import { characterAnimationData } from '../../infrastructure/assets/characterAnimationData.js';
-import { spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import {
   BROWN_DUST_GIF,
   KI_AURA_GIF,
@@ -24,10 +23,10 @@ export class FighterView {
     this.data = characterAnimationData[fighter.id] ?? characterAnimationData.orange;
     this.defeated = false;
 
-    const fallbackTexture = spriteKeyFor(fighter.id, fighter.gender);
     this.shadow = scene.add.ellipse(0, this.arena.groundY, 44, 8, 0x000000, 0.4).setDepth(FIGHTER_DEPTH - 1);
-    this.sprite = scene.add.sprite(0, 0, fallbackTexture).setOrigin(0.5, 1);
-    this.animator = new FighterAnimator(this.sprite, fighter.id, fighter.gender, fallbackTexture, scene.anims, scene);
+    // El luchador se renderiza exclusivamente con su GIF original en GifOverlay.
+    this.sprite = scene.add.sprite(0, 0).setOrigin(0.5, 1).setVisible(false);
+    this.animator = new FighterAnimator(this.sprite, fighter.id, fighter.gender, null, scene.anims, scene);
     this.kiAura = new GifOverlay(scene, { width: 124, height: 124, depth: FIGHTER_DEPTH - 5, originY: 0.72 });
     this.transformationAura = new GifOverlay(scene, { width: 154, height: 154, depth: FIGHTER_DEPTH - 6, originY: 0.72 });
     this.healthAura = new GifOverlay(scene, { width: 120, height: 120, depth: FIGHTER_DEPTH + 2, originY: 0.72 });

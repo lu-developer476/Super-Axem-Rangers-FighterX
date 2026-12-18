@@ -18,7 +18,7 @@ export class GifOverlay {
       height: height + 'px',
       overflow: 'hidden',
       backgroundRepeat: 'no-repeat',
-      imageRendering: 'crisp-edges',
+      imageRendering: 'pixelated',
       pointerEvents: 'none',
       userSelect: 'none',
     });
@@ -31,11 +31,16 @@ export class GifOverlay {
       width: '100%',
       height: '100%',
       objectFit: 'contain',
-      imageRendering: 'crisp-edges',
+      imageRendering: 'pixelated',
       pointerEvents: 'none',
       userSelect: 'none',
       display: 'block',
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
       maxWidth: 'none',
+      maxHeight: 'none',
     });
     container.appendChild(image);
 

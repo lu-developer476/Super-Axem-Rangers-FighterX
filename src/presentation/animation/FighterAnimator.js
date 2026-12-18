@@ -1,5 +1,4 @@
 import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
-import { spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 import { GifOverlay } from '../views/GifOverlay.js';
 import { flashOnlyPose } from './proceduralPoses.js';
@@ -32,7 +31,7 @@ export class FighterAnimator {
     this.sprite = sprite;
     this.rangerId = rangerId;
     this.gender = gender;
-    this.fallbackTexture = fallbackTexture ?? spriteKeyFor(rangerId, gender);
+    this.fallbackTexture = null;
     this.animations = animations;
     this.scene = scene ?? sprite.scene ?? null;
     this.overlay = this.scene ? new GifOverlay(this.scene, { width: 150, height: 100, depth: 101 }) : null;
@@ -40,7 +39,10 @@ export class FighterAnimator {
       this.overlay.onReady = () => {
         this.sprite.setVisible?.(false);
       };
-      this.overlay.onError = () => this.sprite.setVisible?.(false);
+      this.overlay.onError = (source) => {
+        this.sprite.setVisible?.(false);
+        console.error('No se pudo cargar el GIF del luchador:', source);
+      };
     }
     this.state = null;
     this.forcedState = null;
@@ -92,7 +94,7 @@ export class FighterAnimator {
     this.state = null;
     this.currentGif = null;
     this.overlay?.setSource(null);
-    this.sprite.setVisible?.(Boolean(this.fallbackTexture));
+    this.sprite.setVisible?.(false);
     this.sprite.stop();
   }
 
@@ -104,9 +106,7 @@ export class FighterAnimator {
     this.state = [state, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex].join(':');
     this.currentAction = state === 'special-attack' ? 'special-attack' : action;
     this.sprite.stop();
-    const fallbackTexture = spriteKeyFor(this.rangerId, this.gender, fighter.transformed) ?? this.fallbackTexture;
-    if (fallbackTexture) this.sprite.setTexture?.(fallbackTexture);
-    this.sprite.setVisible?.(Boolean(fallbackTexture));
+    this.sprite.setVisible?.(false);
     this.sprite.setOrigin(0.5, 1);
 
     let source = null;
@@ -125,9 +125,9 @@ export class FighterAnimator {
     if (this.overlay) {
       // El GIF original reemplaza al arte estático únicamente cuando está listo.
       this.overlay.setSource(source);
-      if (source && this.overlay.ready) this.sprite.setVisible?.(false);
+      this.sprite.setVisible?.(false);
       return;
     }
-    this.sprite.setVisible?.(Boolean(this.fallbackTexture));
+    this.sprite.setVisible?.(false);
   }
 }
