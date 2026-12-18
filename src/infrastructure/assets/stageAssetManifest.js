@@ -192,8 +192,8 @@ function createStage(asset, kind) {
     name,
     kind,
     assetFilename: asset.filename,
-    tagline: isMap ? 'Mapa incorporado al proyecto' : 'Entorno generado desde un tileset del proyecto',
-    location: isMap ? 'MAPA DEL PROYECTO' : 'TILESET DEL PROYECTO',
+    tagline: isMap ? null : 'Entorno generado desde un tileset del proyecto',
+    location: isMap ? null : 'TILESET DEL PROYECTO',
     description: isMap
       ? `Escenario cargado directamente desde ${asset.filename}.`
       : `Escenario procedural reproducible generado a partir de ${asset.filename}.`,
