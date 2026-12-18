@@ -1,5 +1,5 @@
 import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
-import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
+import { defaultIdleActionFor, fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 import { GifOverlay } from '../views/GifOverlay.js';
 import { flashOnlyPose } from './proceduralPoses.js';
 
@@ -7,8 +7,13 @@ function actionFor(state, fighter) {
   if (state === 'victory') return 'victory';
   if (state === 'defeated') return 'defeated';
   if (state === 'recovery') return 'hurt';
-  if (state === 'idle' || state === 'walk') {
-    return fighter.isLevitating || (fighter.position.z ?? 0) > 0 ? 'levitate' : state === 'idle' ? 'idle' : 'run';
+  if (state === 'idle') {
+    return fighter.isLevitating || (fighter.position.z ?? 0) > 0
+      ? 'levitate'
+      : defaultIdleActionFor(fighter.id);
+  }
+  if (state === 'walk') {
+    return fighter.isLevitating || (fighter.position.z ?? 0) > 0 ? 'levitate' : 'run';
   }
   if (state === 'attack') return 'attack-' + String(fighter.attackComboIndex || 1).padStart(2, '0');
   if (state === 'hurt') return fighter.isInHitCombo ? 'hurt' : 'hit';
