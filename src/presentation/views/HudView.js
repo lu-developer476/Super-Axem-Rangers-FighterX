@@ -1,6 +1,6 @@
-import { GAME_WIDTH } from '../../config/gameConfig.js';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { PICKUP_TYPES } from '../../domain/entities/PowerUpPickup.js';
-import { contentWidth, insetSize } from './uiLayout.js';
+import { contentWidth, getModalFrame, insetSize } from './uiLayout.js';
 
 const BAR = { width: 176, height: 10, y: 16, margin: 12 };
 const TRANSFORM_BAR = { width: 176, height: 7, y: 250, margin: 12 };
@@ -54,34 +54,37 @@ export class HudView {
     );
 
     const center = (y, value, style) =>
-      text(GAME_WIDTH / 2, y, value, { align: 'center', ...style }, 0.5).setVisible(false);
-    this.title = center(82, '¡KO!', {
+      text(GAME_WIDTH / 2, y, value, { align: 'center', ...style }, 0.5).setDepth(10_003).setVisible(false);
+    this.title = center(42, '¡KO!', {
       fontSize: '40px',
       color: '#ffc23a',
       stroke: '#0d0b16',
       strokeThickness: 6,
     });
-    this.subtitle = center(132, '', {
+    this.subtitle = center(111, '', {
       fontSize: '14px',
       stroke: '#0d0b16',
       strokeThickness: 4,
     });
-    this.hint = center(156, 'Presioná R para reiniciar', {
+    this.hint = center(130, 'Presioná R para reiniciar', {
       fontSize: '10px',
       stroke: '#0d0b16',
       strokeThickness: 3,
     });
 
-    this.resultPanel = scene.add.rectangle(GAME_WIDTH / 2, 220, 440, 88, 0x100d1e, 0.98)
+    const resultFrame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
+    this.resultPanel = scene.add.rectangle(
+      resultFrame.x, resultFrame.y, resultFrame.width, resultFrame.height, 0x100d1e, 0.98,
+    )
       .setStrokeStyle(1, 0x9277a8, 0.96)
       .setScrollFactor(0)
       .setDepth(10_002)
       .setVisible(false);
     this.resultPanelInset = scene.add.rectangle(
-      GAME_WIDTH / 2,
-      220,
-      insetSize(440),
-      insetSize(88),
+      resultFrame.x,
+      resultFrame.y,
+      insetSize(resultFrame.width),
+      insetSize(resultFrame.height),
       0x000000,
       0,
     )
@@ -89,19 +92,19 @@ export class HudView {
       .setScrollFactor(0)
       .setDepth(10_002)
       .setVisible(false);
-    this.resultSpeaker = text(GAME_WIDTH / 2, 188, '', {
+    this.resultSpeaker = text(GAME_WIDTH / 2, 157, '', {
       fontSize: '11px',
       color: '#d9a9ff',
       align: 'center',
     }, 0.5).setDepth(10_003).setVisible(false);
-    this.resultDialogue = text(GAME_WIDTH / 2, 205, '', {
+    this.resultDialogue = text(GAME_WIDTH / 2, 174, '', {
       fontSize: '9px',
       color: '#f1ecdf',
       align: 'center',
-      wordWrap: { width: contentWidth(440), useAdvancedWrap: true },
+      wordWrap: { width: contentWidth(MODAL_SIZE.width), useAdvancedWrap: true },
       maxLines: 2,
     }, 0.5).setDepth(10_003).setVisible(false);
-    this.resultPrompt = text(GAME_WIDTH / 2, 252, 'ENTER / ESPACIO · CONTINUAR DIÁLOGO', {
+    this.resultPrompt = text(GAME_WIDTH / 2, 218, 'ENTER / ESPACIO · CONTINUAR DIÁLOGO', {
       fontSize: '9px',
       color: '#fff0c9',
       align: 'center',

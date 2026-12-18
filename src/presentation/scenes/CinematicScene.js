@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../../config/gameConfig.js';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { ARENA } from '../../domain/arena/arena.js';
-import { contentWidth, insetSize } from '../views/uiLayout.js';
+import { contentWidth, getModalFrame, insetSize } from '../views/uiLayout.js';
 import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAssetManifest.js';
 import { StageView } from '../views/StageView.js';
 import { spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
@@ -94,23 +94,29 @@ export class CinematicScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    // La conversación comparte el mismo margen interno que el resto de los paneles.
-    const dialoguePanelWidth = 440;
+    // El diálogo cinematográfico usa el mismo marco que todos los modales.
+    const modalFrame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
+    const dialoguePanelWidth = modalFrame.width;
+    const dialoguePanelHeight = modalFrame.height;
     const dialogueContentWidth = contentWidth(dialoguePanelWidth);
-    const dialogueTextLeft = (GAME_WIDTH - dialogueContentWidth) / 2;
-    this.add.rectangle(GAME_WIDTH / 2, 222, dialoguePanelWidth, 84, 0x100d1e, 0.97)
+    const dialogueTextLeft = modalFrame.x - dialogueContentWidth / 2;
+    this.add.rectangle(
+      modalFrame.x, modalFrame.y, dialoguePanelWidth, dialoguePanelHeight, 0x100d1e, 0.88,
+    )
       .setStrokeStyle(1, 0x9277a8, 0.96)
       .setScrollFactor(0)
       .setDepth(1000);
-    this.add.rectangle(GAME_WIDTH / 2, 222, insetSize(dialoguePanelWidth), insetSize(84), 0x000000, 0)
+    this.add.rectangle(
+      modalFrame.x, modalFrame.y, insetSize(dialoguePanelWidth), insetSize(dialoguePanelHeight), 0x000000, 0,
+    )
       .setStrokeStyle(1, 0x4b385c, 0.72)
       .setScrollFactor(0)
       .setDepth(1001);
-    this.add.rectangle(GAME_WIDTH / 2, 180, dialoguePanelWidth, 2, 0xe2b978, 0.92)
+    this.add.rectangle(GAME_WIDTH / 2, modalFrame.top + 118, dialoguePanelWidth - 24, 2, 0xe2b978, 0.92)
       .setScrollFactor(0)
       .setDepth(1002);
 
-    this.stageTitle = this.add.text(GAME_WIDTH / 2, 108, this.stage.name.toUpperCase(), {
+    this.stageTitle = this.add.text(GAME_WIDTH / 2, 52, this.stage.name.toUpperCase(), {
       fontFamily: 'Arial, sans-serif',
       fontSize: '15px',
       color: '#fff0c9',
@@ -119,27 +125,27 @@ export class CinematicScene extends Phaser.Scene {
       align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
-    this.location = this.add.text(GAME_WIDTH / 2, 124, this.stage.location.toUpperCase(), {
+    this.location = this.add.text(GAME_WIDTH / 2, 74, this.stage.location.toUpperCase(), {
       fontFamily: 'Arial, sans-serif',
       fontSize: '9px',
       color: '#e1d8ea',
       letterSpacing: 1,
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
-    this.tagline = this.add.text(GAME_WIDTH / 2, 138, this.stage.tagline, {
+    this.tagline = this.add.text(GAME_WIDTH / 2, 92, this.stage.tagline, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '9px',
       color: '#e1d8ea',
       align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
 
-    this.speaker = this.add.text(dialogueTextLeft, 191, '', {
+    this.speaker = this.add.text(dialogueTextLeft, 128, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '11px',
       color: '#d9a9ff',
     }).setScrollFactor(0).setDepth(1002);
 
-    this.dialogue = this.add.text(dialogueTextLeft, 207, '', {
+    this.dialogue = this.add.text(dialogueTextLeft, 146, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '12px',
       color: '#f1ecdf',
@@ -148,13 +154,13 @@ export class CinematicScene extends Phaser.Scene {
       maxLines: 3,
     }).setScrollFactor(0).setDepth(1002);
 
-    this.progress = this.add.text(GAME_WIDTH - dialogueTextLeft, 191, '', {
+    this.progress = this.add.text(GAME_WIDTH - dialogueTextLeft, 128, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '9px',
       color: '#c1b4d4',
     }).setOrigin(1, 0).setScrollFactor(0).setDepth(1002);
 
-    this.prompt = this.add.text(GAME_WIDTH / 2, 255, 'ENTER / ESPACIO: CONTINUAR    ·    ESC: OMITIR', {
+    this.prompt = this.add.text(GAME_WIDTH / 2, 216, 'ENTER / ESPACIO: CONTINUAR    ·    ESC: OMITIR', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '9px',
       color: '#fff0c9',
