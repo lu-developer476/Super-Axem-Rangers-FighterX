@@ -3,13 +3,11 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { contentWidth, insetSize } from '../views/uiLayout.js';
 import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAssetManifest.js';
 import { StageView } from '../views/StageView.js';
-import { spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { isAvailableRangerVariant } from '../../domain/rangers/rangerVariants.js';
-import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
-import { shouldFlip } from '../views/orientation.js';
 import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
 import { getDialogueSpeakerPresentation, getPreFightDialogue } from '../../infrastructure/assets/combatDialogue.js';
 import { configureGameViewport } from '../views/viewport.js';
+import { CinematicCharacterView } from '../views/CinematicCharacterView.js';
 
 /** Introducción breve del escenario: diálogo entre los dos rangers antes del combate. */
 export class CinematicScene extends Phaser.Scene {
@@ -31,18 +29,13 @@ export class CinematicScene extends Phaser.Scene {
     this.transitioning = false;
   }
 
-  /** Dibuja la pose del ranger como objeto Phaser para respetar las capas del diálogo. */
+  /** Conserva la pose GIF dentro del canvas y detrás de los cuadros de diálogo. */
   #createCharacterSprite(x, character, facing, groundY) {
-    const key = spriteKeyFor(character.id, character.gender);
-    const artwork = this.textures.get(key).getSourceImage();
-    const scale = 100 / artwork.height;
-    const flipX = shouldFlip(facing, spriteFacingFor(character.id, character.gender));
-    return this.add.image(x, groundY, key)
-      .setOrigin(0.5, 1)
-      .setScale(scale)
-      .setFlipX(flipX)
-      .setScrollFactor(0)
-      .setDepth(100);
+    return new CinematicCharacterView(this, character, {
+      x,
+      y: groundY,
+      facing,
+    });
   }
   create() {
     playStageMusic(this, this.stage.id);
@@ -79,8 +72,8 @@ export class CinematicScene extends Phaser.Scene {
     const rightVisual = this.#createCharacterSprite(
       GAME_WIDTH - edgeInset, right, -1, cinematicGroundY,
     );
-    this.leftSprite = leftVisual;
-    this.rightSprite = rightVisual;
+    this.leftCharacterView = leftVisual;
+    this.rightCharacterView = rightVisual;
 
     const dialoguePanel = Object.freeze({
       x: GAME_WIDTH / 2,
@@ -232,8 +225,8 @@ export class CinematicScene extends Phaser.Scene {
     this.speaker.setText(speaker.name).setColor(speaker.color);
     this.dialogue.setText(line.text).setAlpha(0);
     this.progress.setText(String(this.lineIndex + 1).padStart(2, '0') + ' / ' + this.dialogueLines.length);
-    this.leftSprite.setAlpha(speakingLeft ? 1 : 0.62);
-    this.rightSprite.setAlpha(speakingLeft ? 0.62 : 1);
+    this.leftCharacterView.setAlpha(speakingLeft ? 1 : 0.62);
+    this.rightCharacterView.setAlpha(speakingLeft ? 0.62 : 1);
 
     this.tweens.add({
       targets: this.dialogue,
