@@ -179,7 +179,7 @@ const MATCHUPS = Object.freeze({
       ['first', '¿Vas a intentar adivinar mi siguiente movimiento?'],
       ['second', 'No. Voy a hacer que elijas entre dos malos.'],
       ['first', 'Eso sí suena a mí.'],
-      ['second', 'No te atribuyas mis ideas. Ya tengo suficientes problemas con una sola de nosotras.'],
+      ['second', 'No te atribuyas mis ideas. Ya tengo bastante con enfrentarme a otro Pink.'],
     ),
     freezeExchange(
       ['first', 'Podríamos cooperar. Sería una escena preciosa.'],
