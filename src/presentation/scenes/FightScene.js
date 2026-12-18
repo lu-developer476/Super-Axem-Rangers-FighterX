@@ -5,7 +5,7 @@ import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAss
 import { getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { RoundSeries } from '../../domain/match/RoundSeries.js';
 import { createDefaultMatch } from '../../application/useCases/CreateMatch.js';
-import { isAiOnlyRanger, isPlayerSelectableRanger } from '../../domain/rangers/rangerVariants.js';
+import { isAiOnlyRanger, isPlayerVsAiMatchup } from '../../domain/rangers/rangerVariants.js';
 import { UpdateMatch } from '../../application/useCases/UpdateMatch.js';
 import { AIInput } from '../../infrastructure/input/AIInput.js';
 import { PhaserKeyboardInput } from '../../infrastructure/input/PhaserKeyboardInput.js';
@@ -43,8 +43,7 @@ export class FightScene extends Phaser.Scene {
 
     const [leftSelection, rightSelection] = this.matchSetup.characters;
     const validPlayerVsAi = versus.id === 'player-vs-ai'
-      && isPlayerSelectableRanger(leftSelection?.id, leftSelection?.gender)
-      && isAiOnlyRanger(rightSelection?.id, rightSelection?.gender);
+      && isValidPlayerVsAiMatchup(leftSelection, rightSelection);
     const validAiVsAi = versus.id === 'ai-vs-ai'
       && isAiOnlyRanger(leftSelection?.id, leftSelection?.gender)
       && isAiOnlyRanger(rightSelection?.id, rightSelection?.gender);

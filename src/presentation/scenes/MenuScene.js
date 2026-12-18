@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { STAGES } from '../../infrastructure/assets/stageAssetManifest.js';
 import { RANGER_IDS } from '../../domain/rangers/rangerCatalog.js';
-import { AI_ONLY_RANGER_VARIANTS, PLAYER_SELECTABLE_RANGERS, genderForRanger } from '../../domain/rangers/rangerVariants.js';
+import { AI_ONLY_RANGER_VARIANTS, getAiOpponentVariantsForPlayer, PLAYER_SELECTABLE_RANGERS, genderForRanger } from '../../domain/rangers/rangerVariants.js';
 import { COMBAT_MODES, VERSUS_MODES, getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { menuSpriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { playMenuMusic } from '../../infrastructure/audio/GameMusic.js';
@@ -643,7 +643,8 @@ export class MenuScene extends Phaser.Scene {
     const mode = getVersusMode(this.matchSetup.versusMode);
     this.matchSetup.characters[this.characterSlot] = { id: rangerId, gender: genderForRanger(rangerId) };
     if (mode.id === 'player-vs-ai') {
-      const opponent = AI_ONLY_RANGER_VARIANTS[Math.floor(Math.random() * AI_ONLY_RANGER_VARIANTS.length)];
+      const opponents = getAiOpponentVariantsForPlayer({ id: rangerId, gender: genderForRanger(rangerId) });
+      const opponent = opponents[Math.floor(Math.random() * opponents.length)];
       this.matchSetup.characters[1] = { id: opponent.id, gender: opponent.gender };
       this.#showNextConfiguration();
       return;

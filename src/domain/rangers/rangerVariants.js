@@ -34,3 +34,27 @@ export const getCounterpartSelection = (selection) => {
   }
   return { ...selection };
 };
+
+/**
+ * En JUGADOR VS IA, la IA puede usar también una copia del Axem elegido por
+ * el jugador. Esto habilita los cinco enfrentamientos espejo sin permitir
+ * que la IA seleccione Orange o Violet contra otro personaje distinto.
+ */
+export const getAiOpponentVariantsForPlayer = (playerSelection) => {
+  if (!playerSelection || !isPlayerSelectableRanger(playerSelection.id, playerSelection.gender)) {
+    throw new Error('El jugador debe elegir Orange o Violet para configurar al rival.');
+  }
+  return Object.freeze([
+    ...AI_ONLY_RANGER_VARIANTS,
+    Object.freeze({ id: playerSelection.id, gender: playerSelection.gender }),
+  ]);
+};
+
+export const isValidPlayerVsAiMatchup = (playerSelection, opponentSelection) => {
+  if (!playerSelection || !opponentSelection) return false;
+  if (!isPlayerSelectableRanger(playerSelection.id, playerSelection.gender)) return false;
+  if (isAiOnlyRanger(opponentSelection.id, opponentSelection.gender)) return true;
+  return playerSelection.id === opponentSelection.id
+    && playerSelection.gender === opponentSelection.gender
+    && isAvailableRangerVariant(opponentSelection.id, opponentSelection.gender);
+};
