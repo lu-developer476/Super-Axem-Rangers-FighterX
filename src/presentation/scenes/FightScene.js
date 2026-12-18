@@ -5,7 +5,7 @@ import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAss
 import { getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { RoundSeries } from '../../domain/match/RoundSeries.js';
 import { createDefaultMatch } from '../../application/useCases/CreateMatch.js';
-import { isAiOnlyRanger, isPlayerVsAiMatchup } from '../../domain/rangers/rangerVariants.js';
+import { isAiOnlyRanger, isValidPlayerVsAiMatchup } from '../../domain/rangers/rangerVariants.js';
 import { UpdateMatch } from '../../application/useCases/UpdateMatch.js';
 import { AIInput } from '../../infrastructure/input/AIInput.js';
 import { PhaserKeyboardInput } from '../../infrastructure/input/PhaserKeyboardInput.js';
