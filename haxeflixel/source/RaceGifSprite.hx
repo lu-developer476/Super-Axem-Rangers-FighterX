@@ -60,9 +60,9 @@ class RaceGifSprite
             {
                 shadowElement = Browser.document.createElement("div");
                 shadowElement.style.position = "absolute";
-                shadowElement.style.background = "rgba(0, 0, 0, 0.62)";
+                shadowElement.style.background = "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.34) 54%, rgba(0, 0, 0, 0) 100%)";
                 shadowElement.style.borderRadius = "50%";
-                shadowElement.style.filter = "blur(1.4px)";
+                shadowElement.style.filter = "blur(1.8px)";
                 shadowElement.style.pointerEvents = "none";
                 shadowElement.style.userSelect = "none";
                 shadowElement.style.willChange = "left, top, width, height";
@@ -80,7 +80,7 @@ class RaceGifSprite
             element.style.width = "0";
             element.style.height = "0";
             element.style.objectFit = "fill";
-            element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.88)) saturate(1.08) contrast(1.04)";
+            element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.58)) saturate(1.12) contrast(1.06)";
             element.style.imageRendering = "crisp-edges";
             element.style.pointerEvents = "none";
             element.style.userSelect = "none";
@@ -165,14 +165,19 @@ class RaceGifSprite
 
         if (shadowElement != null)
         {
-            var shadowWidth = frameWidth * scaleX * 0.64;
-            var shadowHeight = Math.max(2, 5 * scaleY);
-            var shadowLeft = x + frameWidth * scaleX * 0.18;
+            // La sombra permanece sobre el suelo mientras el personaje salta.
+            // Se estrecha y pierde intensidad al aumentar la separación vertical.
+            var lift = Math.max(0, -shadowOffsetY);
+            var shadowScale = Math.max(0.48, 1 - lift / 52);
+            var shadowWidth = frameWidth * scaleX * 0.68 * shadowScale;
+            var shadowHeight = Math.max(2, 6 * scaleY * shadowScale);
+            var shadowLeft = x + (frameWidth * scaleX - shadowWidth) * 0.5;
             var shadowTop = y + frameHeight * scaleY - shadowOffsetY * scaleY - shadowHeight * 0.5;
             shadowElement.style.left = Std.string((shadowLeft / 480) * 100) + "%";
             shadowElement.style.top = Std.string((shadowTop / 270) * 100) + "%";
             shadowElement.style.width = Std.string((shadowWidth / 480) * 100) + "%";
             shadowElement.style.height = Std.string((shadowHeight / 270) * 100) + "%";
+            shadowElement.style.opacity = Std.string(Math.max(0.24, 1 - lift / 42));
             shadowElement.style.display = visible ? "block" : "none";
         }
         #end
