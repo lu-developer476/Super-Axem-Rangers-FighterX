@@ -9,7 +9,6 @@ Este árbol conserva los recursos originales versionados. Los GIF son la fuente 
 - Axem Red: `references/axem-red/`; su transformación Super Red está en `references/axem-red/super-red/`. Los GIF de movimiento base con aura usan el prefijo `axem-red-aura-channelling-`.
 - Axem Violet: `results/female/violet/`. Los recursos se conservan y validan aunque Violet todavía no forme parte de las variantes jugables.
 - Axem Pink: `references/axem-pink/`.
-- Los artwork adicionales Brown y Gray están en `results/male/super-brown.png` y `results/male/super-gray.png`.
 
 Los spritesheets de referencia se registran en `asset-standards.json`. Los GIF de efectos de combate permanecen en `art/source/combat/effects/`; los efectos genéricos de motos (disparos y motos sin piloto) están en `art/source/minigames/effects/bike/`. La animación de la moto de Orange pertenece al personaje y permanece exclusivamente en `results/male/axem-orange/axem-orange-bike.gif`.
 

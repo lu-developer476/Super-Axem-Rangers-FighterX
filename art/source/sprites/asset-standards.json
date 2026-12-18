@@ -22,8 +22,6 @@
     },
     "characterArtwork": {
       "additionalReferences": [
-        "art/source/sprites/results/male/super-brown.png",
-        "art/source/sprites/results/male/super-gray.png",
         "art/source/sprites/references/axem-pink/super-pink.png",
         "art/source/sprites/references/axem-red/super-red/super-red-idle.png"
       ],
