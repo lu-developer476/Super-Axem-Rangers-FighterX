@@ -56,6 +56,7 @@ export class CinematicScene extends Phaser.Scene {
     playStageMusic(this, this.stage.id);
     this.stageView = new StageView(this, this.stage.id, {
       cinematic: true,
+      backgroundColor: this.matchSetup.trainingBackgroundColor ?? null,
     });
 
     const [leftSelection, rightSelection] = this.matchSetup.characters;
