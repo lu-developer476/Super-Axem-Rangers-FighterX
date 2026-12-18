@@ -46,7 +46,7 @@ function actionFor(state, fighter) {
   })[state] ?? 'idle';
 }
 
-/** Selecciona GIFs auténticos de cada Axem y conserva el sprite como fallback. */
+/** Renderiza exclusivamente los GIF originales de animación de cada Axem. */
 export class FighterAnimator {
   constructor(sprite, rangerId, gender, fallbackTexture, animations, scene = null) {
     this.sprite = sprite;
@@ -58,9 +58,9 @@ export class FighterAnimator {
     this.overlay = this.scene ? new GifOverlay(this.scene, { width: 150, height: 100, depth: 101 }) : null;
     if (this.overlay) {
       this.overlay.onReady = () => {
-        if (this.currentGif && this.overlay.ready) this.sprite.setVisible?.(false);
+        this.sprite.setVisible?.(false);
       };
-      this.overlay.onError = () => this.sprite.setVisible?.(true);
+      this.overlay.onError = () => this.sprite.setVisible?.(false);
     }
     this.state = null;
     this.forcedState = null;
@@ -118,7 +118,7 @@ export class FighterAnimator {
     this.animationSequence = null;
     this.animationElapsedMs = 0;
     this.overlay?.setSource(null);
-    this.sprite.setVisible?.(true);
+    this.sprite.setVisible?.(false);
     this.sprite.stop();
   }
 
@@ -148,7 +148,7 @@ export class FighterAnimator {
     this.animationElapsedMs = 0;
     this.animationSequence = null;
     this.sprite.stop();
-    this.sprite.setVisible?.(true);
+    this.sprite.setVisible?.(false);
     const transformedTexture = spriteKeyFor(this.rangerId, this.gender, fighter.transformed);
     this.sprite.setTexture(transformedTexture || this.fallbackTexture);
     this.sprite.setOrigin(0.5, 1);
@@ -174,21 +174,9 @@ export class FighterAnimator {
       } else {
         this.overlay.setSource(source);
       }
-      if (source && this.overlay.ready) this.sprite.setVisible?.(false);
-      if (source) return;
-    }
-    if (!this.overlay && source) {
-      // Legacy tests/adapters without a Phaser scene still exercise animation keys.
-      const hasDedicatedResult = (state === 'victory' || state === 'defeated')
-        && Boolean(resultGifFor(this.rangerId, state));
-      const legacyAction = state === 'defeated' && !hasDedicatedResult
-        ? 'hurt'
-        : LEGACY_ACTION_BY_STATE[state] ?? action;
-      const key = maleAnimationKey(this.rangerId, legacyAction);
-      if (this.animations?.exists?.(key)) this.sprite.play(key, true);
+      this.sprite.setVisible?.(false);
       return;
     }
-    const key = maleAnimationKey(this.rangerId, LEGACY_ACTION_BY_STATE[state] ?? action);
-    if (this.animations?.exists?.(key)) this.sprite.play(key, true);
+    this.sprite.setVisible?.(false);
   }
 }

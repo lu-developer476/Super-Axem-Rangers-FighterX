@@ -74,26 +74,22 @@ export class PauseMenuView {
       this.container.setVisible(true);
       return;
     }
-    this.#beginPanel(player ? 'TUTORIAL · ' + player : 'TUTORIAL', 238);
-    if (!player) {
-      this.#addText('SELECCIONÁ EL JUGADOR PARA CONSULTAR SUS CONTROLES', 108, {
-        fontSize: '8px', color: '#e7def5',
+    this.#beginPanel('TUTORIAL', 238);
+    const instructions = [
+      'MOVIMIENTO · FLECHAS ← → · PROFUNDIDAD ↑ ↓',
+      'VUELO · Q SUBIR · E BAJAR · C LEVITAR',
+      'ATAQUE · A COMBO BÁSICO · S ATAQUE ESPECIAL',
+      'DEFENSA · B BLOQUEAR · R RODAR · D DASH',
+      'TÉCNICAS · F TELETRANSPORTE · V CARGAR KI · T TRANSFORMAR',
+      'PAUSA · P · VOLVER AL MENÚ · ESC',
+    ];
+    instructions.forEach((line, index) => {
+      this.#addText(line, 101 + index * 21, {
+        fontSize: index === 4 ? '6px' : '7px',
+        color: index % 2 === 0 ? '#f0e9fa' : '#d9cde9',
       });
-      this.#addButton('J1', 151, () => this.showControls('J1'), { width: 210 });
-      this.#addButton('J2', 184, () => this.showControls('J2'), { width: 210 });
-      this.#addButton('VOLVER A PAUSA', 224, () => this.showMenu(), { width: 178 });
-    } else {
-      const isJ1 = player === 'J1';
-      const color = isJ1 ? '#d9a9ff' : '#ffc17e';
-      this.#addText(isJ1
-        ? 'TERRENO · IZQUIERDA A · DERECHA D · ARRIBA W · ABAJO S'
-        : 'TERRENO · IZQUIERDA ← · DERECHA → · ARRIBA ↑ · ABAJO ↓', 112, { fontSize: '8px', color });
-      this.#addText(isJ1 ? 'VUELO · SUBIR Q · BAJAR E' : 'VUELO · SUBIR I · BAJAR O', 143, { fontSize: '9px', color });
-      this.#addText(isJ1 ? 'HACHAZO F · TELETRANSPORTE G · DASH C' : 'HACHAZO L · TELETRANSPORTE K · DASH H', 174, { fontSize: '8px', color });
-      this.#addText(isJ1 ? 'BLOQUEO V · ESQUIVA X · ATAQUE ESPECIAL Z' : 'BLOQUEO N · ESQUIVA J · ATAQUE ESPECIAL M', 205, { fontSize: '8px', color });
-      this.#addText('OBJETOS · VIDA · FURIA · RAPIDEZ · ESCUDO', 225, { fontSize: '7px', color: '#e7d6a8' });
-      this.#addButton('VOLVER A JUGADORES', 244, () => this.showControls(), { width: 190 });
-    }
+    });
+    this.#addButton('VOLVER A PAUSA', 239, () => this.showMenu(), { width: 178 });
     this.container.setVisible(true);
   }
 

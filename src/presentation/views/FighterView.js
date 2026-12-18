@@ -50,13 +50,12 @@ export class FighterView {
     const laneProgress = laneRange > 0
       ? Math.max(0, Math.min(1, (fighter.position.y - this.arena.minY) / laneRange))
       : 1;
-    const depthScale = 0.82 + laneProgress * 0.18;
     const targetDisplayHeight = this.data.displayHeight * (this.data.renderScale ?? 0.82);
     const frameHeight = Math.max(
       1,
       this.animator.frameHeight ?? sprite.frame?.height ?? sprite.height ?? this.data.displayHeight,
     );
-    const baseScale = (targetDisplayHeight / frameHeight) * depthScale;
+    const baseScale = targetDisplayHeight / frameHeight;
     sprite.setScale(baseScale * pose.scaleX, baseScale * pose.scaleY);
     const flipX = shouldFlip(facing, this.animator.spriteFacing);
     sprite.setFlipX(flipX);
@@ -70,7 +69,7 @@ export class FighterView {
     const laneDepth = FIGHTER_DEPTH + Math.round(fighter.position.y - fighter.position.z * 0.35);
     sprite.setDepth(laneDepth + (fighter.state === FighterState.ATTACK ? 2 : 0));
 
-    const gifScale = (targetDisplayHeight / this.animator.frameHeight) * depthScale;
+    const gifScale = targetDisplayHeight / this.animator.frameHeight;
     this.animator.syncGif({
       x,
       y,
@@ -127,7 +126,7 @@ export class FighterView {
     });
 
     const altitudeRatio = fighter.maxAltitude > 0 ? fighter.position.z / fighter.maxAltitude : 0;
-    const shadowScale = 0.72 + laneProgress * 0.28;
+    const shadowScale = 1;
     const flightScale = 1 - altitudeRatio * 0.3;
     this.shadow.setPosition(Math.round(fighter.position.x), Math.round(fighter.position.y));
     this.shadow.setScale(shadowScale * flightScale, shadowScale * flightScale);

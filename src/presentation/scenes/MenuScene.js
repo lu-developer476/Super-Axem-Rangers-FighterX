@@ -1086,34 +1086,33 @@ export class MenuScene extends Phaser.Scene {
   #showControls() {
     this.page = 'controls';
     this.#beginPage('TUTORIAL', 430, 214);
-    this.#addText('JUGADOR 1', GAME_WIDTH / 2, 140, {
-      fontSize: '7px',
-      color: '#d9a9ff',
+
+    const rows = [
+      ['MOVIMIENTO', 'FLECHAS ← → · PROFUNDIDAD ↑ ↓'],
+      ['VUELO', 'Q SUBIR · E BAJAR · C LEVITAR'],
+      ['ATAQUE', 'A COMBO BÁSICO · S ATAQUE ESPECIAL'],
+      ['DEFENSA', 'B BLOQUEAR · R RODAR · D DASH'],
+      ['TÉCNICAS', 'F TELETRANSPORTE · V CARGAR KI · T TRANSFORMAR'],
+      ['PAUSA', 'P PAUSAR · ESC VOLVER AL MENÚ'],
+    ];
+    const centers = [151, 174, 197, 220, 243, 266];
+    rows.forEach(([label, detail], index) => {
+      const y = centers[index];
+      const card = this.add.rectangle(GAME_WIDTH / 2, this.#mapPanelY(y), 374, 19, 0x211a32, 0.96)
+        .setStrokeStyle(1, index % 2 === 0 ? 0x76618f : 0x8a684e, 0.8);
+      this.ui.add(card);
+      this.#addText(label, GAME_WIDTH / 2 - 145, y, {
+        fontSize: '6px',
+        color: '#f2c77e',
+        fixedWidth: 100,
+      });
+      this.#addText(detail, GAME_WIDTH / 2 + 52, y, {
+        fontSize: '6px',
+        color: '#f0e9fa',
+        fixedWidth: 250,
+      });
     });
-    this.#addText('TERRESTRE · IZQUIERDA A · DERECHA D · ARRIBA W · ABAJO S', GAME_WIDTH / 2, 153, {
-      fontSize: '5px',
-    });
-    this.#addText('VUELO · SUBIR Q · BAJAR E · HACHAZO F · TELETRANSPORTE G', GAME_WIDTH / 2, 166, {
-      fontSize: '5px',
-    });
-    this.#addText('DASH C · BLOQUEAR V · ESQUIVAR X · ATAQUE ESPECIAL Z', GAME_WIDTH / 2, 179, {
-      fontSize: '5px',
-    });
-    this.#addText('JUGADOR 2', GAME_WIDTH / 2, 192, {
-      fontSize: '7px',
-      color: '#ffc17e',
-    });
-    this.#addText('TERRESTRE · IZQUIERDA ← · DERECHA → · ARRIBA ↑ · ABAJO ↓', GAME_WIDTH / 2, 205, {
-      fontSize: '5px',
-    });
-    this.#addText('VUELO · SUBIR I · BAJAR O · HACHAZO L · TELETRANSPORTE K', GAME_WIDTH / 2, 218, {
-      fontSize: '5px',
-    });
-    this.#addText('DASH H · BLOQUEAR N · ESQUIVAR J · ATAQUE ESPECIAL M', GAME_WIDTH / 2, 231, {
-      fontSize: '5px',
-    });
-    this.#addButton('VOLVER', 245, () => this.#showHome());
-    
+    this.#addButton('VOLVER', 283, () => this.#showHome(), { width: 150, height: 15 });
   }
 
   #showCredits() {
