@@ -17,6 +17,7 @@ import { PickupView } from '../views/PickupView.js';
 import { StageView } from '../views/StageView.js';
 import { PauseMenuView } from '../views/PauseMenuView.js';
 import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
+import { getResultDialogue } from '../../infrastructure/assets/combatDialogue.js';
 import { configureGameViewport } from '../views/viewport.js';
 
 const CAMERA_FOLLOW_SPEED = 8;
@@ -313,8 +314,11 @@ export class FightScene extends Phaser.Scene {
     } else {
       this.views.forEach((view) => view.showDefeated());
     }
-    const outcome = winner ? winner.id + 'Wins' : 'draw';
-    const dialogue = this.stageDefinition.resultDialogue[outcome] ?? this.stageDefinition.resultDialogue.draw;
+    const dialogue = getResultDialogue(
+      this.matchSetup.characters[0],
+      this.matchSetup.characters[1],
+      winnerIndex >= 0 ? winnerIndex : null,
+    );
     this.hud.showResult(winner ? winner.name : null, dialogue);
   }
 

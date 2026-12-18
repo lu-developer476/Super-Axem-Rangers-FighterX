@@ -114,15 +114,12 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
     expect(getStage('practice-zone').groundLineRatio).toBe(0.52);
   });
 
-  it('cada escenario tiene introducción y resultados listos para la cinemática', () => {
+  it('no genera diálogos automáticos a partir del nombre de archivo del escenario', () => {
     for (const stage of STAGES) {
       expect(stage.name.length).toBeGreaterThan(3);
       expect(stage.description.length).toBeGreaterThan(15);
-      expect(stage.dialogue.length).toBeGreaterThanOrEqual(6);
-      expect(stage.dialogue.some((line) => line.speaker === 'orange')).toBe(true);
-      for (const outcome of ['orangeWins', 'draw']) {
-        expect(stage.resultDialogue[outcome]).toHaveLength(2);
-      }
+      expect(stage).not.toHaveProperty('dialogue');
+      expect(stage).not.toHaveProperty('resultDialogue');
     }
   });
 });

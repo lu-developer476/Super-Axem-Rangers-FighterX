@@ -183,31 +183,6 @@ export function proceduralTextureKeyForTileset(tilesetKey) {
   return 'stage-procedural-' + String(tilesetKey).replace(/^stage-tileset-/, '');
 }
 
-const lines = (...entries) => Object.freeze(entries.map(([speaker, text]) => Object.freeze({ speaker, text })));
-
-const RESULT_DIALOGUE = Object.freeze({
-  orangeWins: lines(
-    ['orange', 'Aproveché el espacio disponible y no te dejé recuperar la posición.'],
-    ['orange', 'Buen combate. Ya sabemos un poco más sobre el terreno.'],
-  ),
-  draw: lines(
-    ['orange', 'Ninguno consiguió una ventaja definitiva en este terreno.'],
-    ['orange', 'Volvamos a intentarlo. Ya conocemos mejor el espacio disponible.'],
-  ),
-});
-
-function createStageDialogue(name, filename, kind) {
-  const sourceDescription = kind === 'map' ? 'mapa' : 'tileset';
-  return lines(
-    ['orange', `El archivo ${filename} define esta zona. El registro la identifica como ${name}.`],
-    ['orange', `Usemos el terreno tal como está representado, sin asumir que el fondo cambia las reglas.`],
-    ['orange', 'Revisá las distancias y mantené la vista en el rival. No conocemos todos los puntos de referencia.'],
-    ['orange', `La configuración llegó desde un ${sourceDescription} del proyecto. El combate sigue las mismas reglas.`],
-    ['orange', 'Nada de confiarse por conocer el dibujo; primero vamos a medir el espacio.'],
-    ['orange', 'Cuando quieras. El escenario está cargado y podemos empezar.'],
-  );
-}
-
 function createStage(asset, kind) {
   const isMap = kind === 'map';
   const id = isMap ? asset.id : 'tileset-' + asset.id;
@@ -226,8 +201,6 @@ function createStage(asset, kind) {
     groundLineRatio: MAP_GROUND_LINE_RATIOS[asset.stem] ?? 0.78,
     backgroundKey: isMap ? asset.key : null,
     proceduralKey: isMap ? null : proceduralTextureKeyForTileset(asset.key),
-    dialogue: createStageDialogue(name, asset.filename, kind),
-    resultDialogue: RESULT_DIALOGUE,
   });
 }
 

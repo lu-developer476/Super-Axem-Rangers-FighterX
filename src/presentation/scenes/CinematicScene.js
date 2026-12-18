@@ -11,11 +11,8 @@ import { isAvailableRangerVariant } from '../../domain/rangers/rangerVariants.js
 import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
 import { shouldFlip } from '../views/orientation.js';
 import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
+import { getDialogueSpeakerPresentation, getPreFightDialogue } from '../../infrastructure/assets/combatDialogue.js';
 import { configureGameViewport } from '../views/viewport.js';
-
-const SPEAKERS = {
-  orange: { name: 'AXEM NARANJA', color: '#ffc17e', tint: 0xffdfbd },
-};
 
 /** Introducción breve del escenario: diálogo entre los dos rangers antes del combate. */
 export class CinematicScene extends Phaser.Scene {
@@ -77,6 +74,7 @@ export class CinematicScene extends Phaser.Scene {
 
     this.leftCharacter = left;
     this.rightCharacter = right;
+    this.dialogueLines = getPreFightDialogue(left, right, this.stage.id);
     const leftVisual = this.#createCharacterSprite(106, left, 1);
     const rightVisual = this.#createCharacterSprite(374, right, -1);
     this.leftSprite = leftVisual.sprite;
@@ -196,17 +194,22 @@ export class CinematicScene extends Phaser.Scene {
   }
 
   #showLine() {
-    const line = this.stage.dialogue[this.lineIndex];
-    const speaker = SPEAKERS[line.speaker] ?? SPEAKERS.orange;
+    const line = this.dialogueLines[this.lineIndex];
+    const speakingLeft = line.speaker === 'left';
+    const character = speakingLeft ? this.leftCharacter : this.rightCharacter;
+    const opponent = speakingLeft ? this.rightCharacter : this.leftCharacter;
+    const speaker = getDialogueSpeakerPresentation(
+      character,
+      line.speaker,
+      opponent,
+    );
     this.speaker.setText(speaker.name).setColor(speaker.color);
     this.dialogue.setText(line.text).setAlpha(0);
-    this.progress.setText(String(this.lineIndex + 1).padStart(2, '0') + ' / ' + this.stage.dialogue.length);
-    const leftAlpha = this.leftCharacter.id === line.speaker ? 1 : 0.62;
-    const rightAlpha = this.rightCharacter.id === line.speaker ? 1 : 0.62;
-    this.leftSprite.setAlpha(leftAlpha);
-    this.rightSprite.setAlpha(rightAlpha);
-    this.leftPose.dom.setAlpha(leftAlpha);
-    this.rightPose.dom.setAlpha(rightAlpha);
+    this.progress.setText(String(this.lineIndex + 1).padStart(2, '0') + ' / ' + this.dialogueLines.length);
+    this.leftSprite.setAlpha(speakingLeft ? 1 : 0.62);
+    this.rightSprite.setAlpha(speakingLeft ? 0.62 : 1);
+    this.leftPose.dom.setAlpha(speakingLeft ? 1 : 0.62);
+    this.rightPose.dom.setAlpha(speakingLeft ? 0.62 : 1);
 
     this.tweens.add({
       targets: this.dialogue,
@@ -219,7 +222,7 @@ export class CinematicScene extends Phaser.Scene {
   #advance() {
     if (this.transitioning) return;
     this.lineIndex += 1;
-    if (this.lineIndex >= this.stage.dialogue.length) {
+    if (this.lineIndex >= this.dialogueLines.length) {
       this.#startMatch();
       return;
     }

@@ -1,6 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { PICKUP_TYPES } from '../../domain/entities/PowerUpPickup.js';
 import { contentWidth, getModalFrame, insetSize } from './uiLayout.js';
+import { getDialogueSpeakerPresentation } from '../../infrastructure/assets/combatDialogue.js';
 
 const BAR = { width: 176, height: 10, y: 16, margin: 12 };
 const TRANSFORM_BAR = { width: 176, height: 7, y: 250, margin: 12 };
@@ -21,11 +22,6 @@ const STATUS_LABELS = {
   [PICKUP_TYPES.HASTE]: 'RAPIDEZ',
   [PICKUP_TYPES.SHIELD]: 'ESCUDO',
 };
-const SPEAKERS = {
-  violet: { name: 'AXEM VIOLET', color: '#d9a9ff' },
-  orange: { name: 'AXEM ORANGE', color: '#ffc17e' },
-};
-
 /** Interfaz compacta del combate: vida, marcador, potenciadores y resultado. */
 export class HudView {
   constructor(scene, fighters) {
@@ -217,8 +213,15 @@ export class HudView {
   #renderResultLine() {
     const line = this.resultLines[this.resultLineIndex];
     if (!line) return;
-    const speaker = SPEAKERS[line.speaker];
-    this.resultSpeaker.setText(speaker?.name ?? '').setColor(speaker?.color ?? '#f1ecdf');
+    const speakingLeft = line.speaker === 'left';
+    const character = this.fighters[speakingLeft ? 0 : 1];
+    const opponent = this.fighters[speakingLeft ? 1 : 0];
+    const speaker = getDialogueSpeakerPresentation(
+      character,
+      line.speaker,
+      opponent,
+    );
+    this.resultSpeaker.setText(speaker.name).setColor(speaker.color);
     this.resultDialogue.setText(line.text);
     this.resultPrompt.setText('ENTER / ESPACIO: SIGUIENTE LÍNEA');
   }

@@ -683,8 +683,8 @@ export function getPreFightDialogue(leftSelection, rightSelection, stageId, rand
   const stageVariants = STAGE_DIALOGUE[stageId] ?? UNKNOWN_STAGE_DIALOGUE;
   const stageConversation = chooseVariant(stageVariants, random);
   return Object.freeze([
-    ...resolveSpeakers(introduction, firstSide),
     ...resolveSpeakers(stageConversation, firstSide),
+    ...resolveSpeakers(introduction, firstSide),
   ]);
 }
 
