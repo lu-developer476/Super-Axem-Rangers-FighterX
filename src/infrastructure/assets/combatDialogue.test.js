@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STAGES as AVAILABLE_STAGES } from './stageAssetManifest.js';
 import {
   getAuthoredMatchupCount,
   getAuthoredStageDialogueCount,
@@ -9,19 +10,6 @@ import {
 
 const CHARACTERS = ['orange', 'violet', 'red', 'pink', 'white']
   .map((id) => ({ id, gender: id === 'violet' ? 'female' : 'male' }));
-
-const STAGES = [
-  'combat-bridge',
-  'combat-destroyed-city',
-  'combat-highway',
-  'combat-lava-crater',
-  'combat-lost-city',
-  'combat-lost-town',
-  'combat-town-exit',
-  'caves',
-  'practice-zone',
-  'sunrise',
-];
 
 describe('Diálogos de enfrentamientos Axem', () => {
   it('contiene las 15 combinaciones únicas de las cinco identidades, incluidos los espejos', () => {
@@ -61,16 +49,19 @@ describe('Diálogos de enfrentamientos Axem', () => {
     );
   });
 
-  it('incluye una conversación contextual distinta para cada mapa de combate y entrenamiento', () => {
-    expect(getAuthoredStageDialogueCount()).toBe(STAGES.length);
-    for (const stage of STAGES) {
-      const lines = getPreFightDialogue({ id: 'pink' }, { id: 'red' }, stage, () => 0);
+  it('incluye una conversación contextual distinta para cada escenario descubierto por el proyecto', () => {
+    expect(AVAILABLE_STAGES.length).toBeGreaterThan(0);
+    expect(getAuthoredStageDialogueCount()).toBe(AVAILABLE_STAGES.length);
+    const uniqueStageScripts = new Set();
+
+    for (const stage of AVAILABLE_STAGES) {
+      const lines = getPreFightDialogue({ id: 'pink' }, { id: 'red' }, stage.id, () => 0);
       expect(lines).toHaveLength(7);
       expect(lines.slice(0, 3).map((line) => line.speaker)).toEqual(['left', 'right', 'left']);
+      uniqueStageScripts.add(lines.slice(0, 3).map((line) => line.text).join('|'));
     }
-    const bridge = getPreFightDialogue({ id: 'orange' }, { id: 'violet' }, 'combat-bridge', () => 0);
-    const lava = getPreFightDialogue({ id: 'orange' }, { id: 'violet' }, 'combat-lava-crater', () => 0);
-    expect(bridge.slice(0, 3).map((line) => line.text)).not.toEqual(lava.slice(0, 3).map((line) => line.text));
+
+    expect(uniqueStageScripts.size).toBe(AVAILABLE_STAGES.length);
   });
 
   it('rechaza escenarios nuevos hasta que tengan una conversación propia', () => {
