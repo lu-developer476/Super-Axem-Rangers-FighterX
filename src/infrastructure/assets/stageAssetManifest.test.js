@@ -79,6 +79,14 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
     }
   });
 
+  it('no muestra etiquetas administrativas en los escenarios de mapa', () => {
+    for (const asset of STAGE_MAP_ASSETS) {
+      const stage = getStage(asset.id);
+      expect(stage.location).toBe(null);
+      expect(stage.tagline).toBe(null);
+    }
+  });
+
   it('asocia cada mapa con su imagen y cada tileset con su fondo procedural', () => {
     for (const asset of STAGE_MAP_ASSETS) {
       const stage = getStage(asset.id);
