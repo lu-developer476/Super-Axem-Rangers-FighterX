@@ -17,6 +17,7 @@ class RaceBaseState extends FlxState
     public var paused:Bool = false;
     public var status:FlxText;
     public var detail:FlxText;
+    var controlsHint:String = "";
     var backgroundA:FlxSprite;
     var backgroundB:FlxSprite;
     var backgroundWidth:Float = 480;
@@ -145,8 +146,9 @@ class RaceBaseState extends FlxState
 
     public function addHeader(title:String, controls:String):Void
     {
+        controlsHint = controls;
         status = addLabel(8, 7, 464, title, 10, FlxColor.WHITE);
-        detail = addLabel(8, 20, 464, controls, 7, FlxColor.fromRGB(210, 220, 232));
+        detail = addLabel(8, 20, 464, controlsHint, 7, FlxColor.fromRGB(210, 220, 232));
     }
 
     public function commonInput():Bool
@@ -159,7 +161,7 @@ class RaceBaseState extends FlxState
         if (FlxG.keys.justPressed.P)
         {
             paused = !paused;
-            detail.text = paused ? "PAUSA · P PARA CONTINUAR · ESC PARA SALIR" : "P PAUSA · ESC MENÚ";
+            detail.text = paused ? "PAUSA · P PARA CONTINUAR · ESC PARA SALIR" : controlsHint;
             if (FlxG.sound.music != null)
             {
                 if (paused) FlxG.sound.music.pause();

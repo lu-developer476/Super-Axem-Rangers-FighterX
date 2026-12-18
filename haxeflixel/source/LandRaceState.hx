@@ -14,10 +14,10 @@ typedef RaceBombPickup = {
 
 class LandRaceState extends RaceBaseState
 {
-    static final DISTANCES:Array<Int> = [750000, 2500000];
+    static final DISTANCES:Array<Int> = [18000, 42000];
     static inline var MAX_STAMINA:Float = 100;
     static inline var MAX_LIVES:Int = 3;
-    static inline var BOMB_SPACING:Float = 12000;
+    static inline var BOMB_SPACING:Float = 4200;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
     // Escalas de profundidad; el suelo se calcula según el mapa activo.
     static inline var FAR_RUNNER_SCALE:Float = 0.30;
@@ -28,7 +28,7 @@ class LandRaceState extends RaceBaseState
     var rivalModes:Map<String, RaceGifSprite>;
     var mapAssets:Array<String> = [];
     var mapIndex:Int = 0;
-    var finishDistance:Float = 750000;
+    var finishDistance:Float = DISTANCES[0];
     var distanceIndex:Int = 0;
     var playerDistance:Float = 0;
     var rivalDistance:Float = 0;
@@ -60,7 +60,7 @@ class LandRaceState extends RaceBaseState
         updateSelectionLabels();
         playerModes = createRunnerModes(true, PLAYER_START_X, runnerTopY(0));
         rivalModes = createRunnerModes(false, PLAYER_START_X, runnerTopY(1));
-        progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
+        progressLabel = addLabel(8, 38, 200, "0 / " + Std.int(DISTANCES[0] / 1000) + " KM", 7, FlxColor.WHITE);
         livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
         addLabel(12, 244, 88, "RESISTENCIA", 6, FlxColor.CYAN);
         var staminaBack = new FlxSprite(16, 258);
@@ -71,7 +71,7 @@ class LandRaceState extends RaceBaseState
         add(staminaFill);
         resultLabel = addLabel(48, 118, 384, "", 12, FlxColor.YELLOW);
 
-        var bombCount:Int = Std.int(Math.ceil(2500000 / BOMB_SPACING)) + 1;
+        var bombCount:Int = Std.int(Math.ceil(DISTANCES[1] / BOMB_SPACING)) + 1;
         for (index in 0...bombCount)
             addBomb(1100 + index * BOMB_SPACING);
     }
@@ -110,6 +110,8 @@ class LandRaceState extends RaceBaseState
             {
                 bomb.active = false;
                 bomb.sprite.setVisible(false);
+                // Saltar o rodar permite atravesar una bomba sin perder una vida.
+                if (playerActionMs > 0) continue;
                 lives = Std.int(Math.max(0, lives - 1));
                 livesLabel.text = "VIDAS: " + lives;
                 if (lives <= 0)
@@ -227,7 +229,11 @@ class LandRaceState extends RaceBaseState
             if (isActive && visualAction == "jump" && playerActionDurationMs > 0)
             {
                 var progress = Math.max(0, Math.min(1, 1 - playerActionMs / playerActionDurationMs));
-                sprite.y = y; // Mantiene el anclaje al nivel del suelo durante la acción.
+                sprite.y = y - Math.sin(progress * Math.PI) * 24;
+            }
+            else if (isActive && visualAction == "roll")
+            {
+                sprite.y = y + 8;
             }
             // ↓ activa el dash/rodada, pero el GIF conserva su orientación nativa.
             sprite.sync();
@@ -283,41 +289,43 @@ class LandRaceState extends RaceBaseState
             return;
         }
 
+        // Limita los pasos de simulación para evitar saltos grandes tras caídas de FPS.
+        var frame = Math.min(Math.max(elapsed, 0), 0.05);
         var run = FlxG.keys.pressed.RIGHT;
         var retreat = FlxG.keys.pressed.LEFT && !run;
         var dash = FlxG.keys.pressed.D && stamina > 0;
         if (run) playerFacing = 1;
         else if (retreat) playerFacing = -1;
         // Movimiento horizontal independiente de salto y dash.
-        if (run) playerPositionX += 115 * elapsed;
-        if (retreat) playerPositionX -= 115 * elapsed;
+        if (run) playerPositionX += 115 * frame;
+        if (retreat) playerPositionX -= 115 * frame;
         playerPositionX = clamp(playerPositionX, 38, 432);
         var playerSpeed:Float;
 
         if (dash)
         {
             playerSpeed = 248;
-            stamina = Math.max(0, stamina - 42 * elapsed);
+            stamina = Math.max(0, stamina - 42 * frame);
         }
         else if (retreat)
         {
             playerSpeed = 88;
-            stamina = Math.min(MAX_STAMINA, stamina + 21 * elapsed);
+            stamina = Math.min(MAX_STAMINA, stamina + 21 * frame);
         }
         else if (run)
         {
             playerSpeed = 190;
-            stamina = Math.min(MAX_STAMINA, stamina + 12 * elapsed);
+            stamina = Math.min(MAX_STAMINA, stamina + 12 * frame);
         }
         else
         {
             playerSpeed = 143;
-            stamina = Math.min(MAX_STAMINA, stamina + 21 * elapsed);
+            stamina = Math.min(MAX_STAMINA, stamina + 21 * frame);
         }
 
         var rivalSpeed = 164 + Math.sin(playerDistance / 510) * 5;
-        playerDistance = Math.min(finishDistance, playerDistance + playerSpeed * elapsed);
-        rivalDistance = Math.min(finishDistance, rivalDistance + rivalSpeed * elapsed);
+        playerDistance = Math.min(finishDistance, playerDistance + playerSpeed * frame);
+        rivalDistance = Math.min(finishDistance, rivalDistance + rivalSpeed * frame);
         scrollBackground(playerDistance, 0.14);
         var playerMode = dash ? "dash" : (run && !retreat ? "run" : "walk");
 
@@ -331,7 +339,7 @@ class LandRaceState extends RaceBaseState
         }
         if (playerActionMs > 0)
         {
-            playerActionMs = Math.max(0, playerActionMs - elapsed * 1000);
+            playerActionMs = Math.max(0, playerActionMs - frame * 1000);
             if (playerActionMs > 0) playerMode = playerActionMode;
             else
             {
@@ -350,7 +358,7 @@ class LandRaceState extends RaceBaseState
             432
         );
         syncRunnerModes(playerModes, playerMode, playerX, runnerTopY(0), playerActionMode, playerFacing, 1);
-        rivalAnimationPhase = (rivalAnimationPhase + elapsed) % 6.0;
+        rivalAnimationPhase = (rivalAnimationPhase + frame) % 6.0;
         var rivalMode = rivalAnimationPhase < 4.2 ? "run"
             : (rivalAnimationPhase < 4.7 ? "idle"
             : (rivalAnimationPhase < 5.5 ? "dash" : "jump"));

@@ -35,7 +35,7 @@ class AxemRaceState extends RaceBaseState
     static inline var BIKE_SCALE:Float = 0.56;
     static inline var FAR_LANE_SCALE:Float = 0.42;
     static inline var MAX_LIVES:Int = 3;
-    static final DISTANCES:Array<Int> = [750000, 2500000];
+    static final DISTANCES:Array<Int> = [18000, 42000];
 
     var player:RaceGifSprite;
     // Orange conserva siempre su GIF horizontal original al cambiar de carril.
@@ -79,7 +79,7 @@ class AxemRaceState extends RaceBaseState
     var opponentLaneTimer:Float = 2200;
     var playerOffset:Float = 0;
     var distanceIndex:Int = 0;
-    var finishDistance:Float = 750000;
+    var finishDistance:Float = DISTANCES[0];
     var countdown:Float = 3;
     var speed:Float = PLAYER_BASE_SPEED;
     var pickupEffect:Float = 0;
@@ -99,7 +99,7 @@ class AxemRaceState extends RaceBaseState
         FlxG.sound.playMusic(Assets.getMusic("assets/audio/axem-race.wav"));
         addHeader("CARRERA AXEM", "A ACELERAR · B FRENAR · S DISPARAR / MANTENER S: ESPECIAL · ↑ SUBIR / ↓ BAJAR · ←/→ DESPLAZAMIENTO LATERAL · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
-        progressLabel = addLabel(8, 38, 200, "0 / 750 KM", 7, FlxColor.WHITE);
+        progressLabel = addLabel(8, 38, 200, "0 / " + Std.int(DISTANCES[0] / 1000) + " KM", 7, FlxColor.WHITE);
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, 0,
@@ -142,7 +142,7 @@ class AxemRaceState extends RaceBaseState
         add(opponentHealthFill);
 
         // Cada objeto tiene un comportamiento propio: vida, ralentización o daño.
-        var cycles:Int = Std.int(Math.ceil(2500000 / 34000)) + 1;
+        var cycles:Int = Std.int(Math.ceil(DISTANCES[1] / 34000)) + 1;
         for (cycle in 0...cycles)
         {
             var offset:Float = cycle * 34000;
@@ -269,23 +269,25 @@ class AxemRaceState extends RaceBaseState
             return;
         }
 
-        raceTimeMs += elapsed * 1000;
-        var frame = Math.min(elapsed, 0.05);
+        // Todos los sistemas usan el mismo delta limitado para evitar teletransportes
+        // y temporizadores que se consuman de golpe cuando el navegador pierde FPS.
+        var frame = Math.min(Math.max(elapsed, 0), 0.05);
+        raceTimeMs += frame * 1000;
         var accelerate = FlxG.keys.pressed.A;
         var brake = FlxG.keys.pressed.B;
         var steering = (FlxG.keys.pressed.RIGHT ? 1 : 0) - (FlxG.keys.pressed.LEFT ? 1 : 0);
 
         if (FlxG.keys.justPressed.UP) changeLane(-1);
         if (FlxG.keys.justPressed.DOWN) changeLane(1);
-        playerLaneSwitchMs = Math.max(0, playerLaneSwitchMs - elapsed * 1000);
+        playerLaneSwitchMs = Math.max(0, playerLaneSwitchMs - frame * 1000);
         if (playerLaneSwitchMs == 0) playerLane = playerTargetLane;
 
-        pickupEffectMs = Math.max(0, pickupEffectMs - elapsed * 1000);
+        pickupEffectMs = Math.max(0, pickupEffectMs - frame * 1000);
         if (pickupEffectMs == 0) pickupEffect = 0;
         var targetSpeed = clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0)
             + pickupEffect, 85, 310);
         speed += (targetSpeed - speed) * Math.min(1, frame * 3.2);
-        playerOffset = clamp(playerOffset + steering * LATERAL_SPEED * elapsed, -150, 170);
+        playerOffset = clamp(playerOffset + steering * LATERAL_SPEED * frame, -150, 170);
         // El desplazamiento lateral no altera la orientación del GIF de Orange.
         player.angle = 0;
         playerDistance += speed * frame;
@@ -308,7 +310,7 @@ class AxemRaceState extends RaceBaseState
         player.scaleY = playerDepthScale;
         player.sync();
 
-        updateShooting(elapsed, playerX);
+        updateShooting(frame, playerX);
 
         var opponentX = clamp(
             PLAYER_X + (opponentDistance - playerDistance) * TRACK_SCALE,
@@ -316,10 +318,11 @@ class AxemRaceState extends RaceBaseState
             470
         );
         updateOpponentLane(frame, opponentX);
-        updateOpponentShooting(elapsed);
+        updateOpponentShooting(frame);
         updateProjectiles(frame);
-        updateRacerCollisions(elapsed, playerX, opponentX);
+        updateRacerCollisions(frame, playerX, opponentX);
         updateHealthBars();
+        if (finished) return;
 
         updatePickups(playerX);
         if (finished) return;
@@ -397,7 +400,7 @@ class AxemRaceState extends RaceBaseState
             var projectile = projectiles[index];
             projectile.sprite.x += projectile.velocityX * elapsed;
             projectile.sprite.y += projectile.velocityY * elapsed;
-            var targetX = projectile.fromPlayer ? opponentRenderX : PLAYER_X + playerOffset;
+            var targetX = projectile.fromPlayer ? opponentRenderX : player.x;
             var targetY = projectile.fromPlayer ? opponentRenderY : player.y;
             if (Math.abs(projectile.sprite.x - targetX) < 30
                 && Math.abs(projectile.sprite.y - targetY) < 28)
@@ -412,7 +415,10 @@ class AxemRaceState extends RaceBaseState
                 continue;
             }
             projectile.sprite.sync();
-            if (projectile.sprite.x > 500
+            var outsideHorizontalBounds = projectile.velocityX < 0
+                ? projectile.sprite.x < -50
+                : projectile.sprite.x > 500;
+            if (outsideHorizontalBounds
                 || projectile.sprite.y < -40
                 || projectile.sprite.y > 310)
             {
@@ -627,6 +633,7 @@ class AxemRaceState extends RaceBaseState
     {
         for (projectile in projectiles) projectile.sprite.destroy();
         projectiles = [];
+        for (pickup in pickups) pickup.sprite.setVisible(false);
         if (lives <= 0)
         {
             status.text = "¡TE QUEDASTE SIN VIDAS!";

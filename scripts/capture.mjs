@@ -302,18 +302,6 @@ const gameHold = async (frame, key, ms) => {
   await wait(ms);
   await page.keyboard.up(key);
 };
-const expectPlayerLaneAnimation = async (frame, viewId, filename) => {
-  const image = frame.locator('#axem-gif-overlay img[data-race-view="' + viewId + '"]');
-  const state = await image.evaluate((element) => ({
-    source: element.getAttribute('src'),
-    display: element.style.display,
-  }));
-  if (state.display !== 'block' || !state.source?.endsWith(filename)) {
-    throw new Error('La flecha no activó el GIF esperado: '
-      + viewId + ' / ' + filename + ' (src=' + state.source + ', display=' + state.display + ').');
-  }
-};
-
 const startRaceFromMenu = async (land) => {
   const mode = land ? 'land' : 'axem';
   await page.goto(url);
@@ -347,7 +335,7 @@ const startRaceFromMenu = async (land) => {
   );
 
   const ready = await page.evaluate(() => window.__axemMinigameReady);
-  const expectedMaps = land ? 2 : 3;
+  const expectedMaps = 2;
   if (ready.mapCount !== expectedMaps) {
     throw new Error('HaxeFlixel inició ' + mode + ' con ' + ready.mapCount
       + ' mapas; se esperaban ' + expectedMaps + '.');
@@ -379,23 +367,40 @@ await shot('30-carrera-terrestre-en-juego');
 await gameTap(landFrame, 'Escape');
 await page.waitForSelector('iframe[title]', { state: 'detached', timeout: 5_000 });
 
-// Carrera Axem: aceleración, freno, disparo/carga, salto y dirección lateral.
+// Carrera Axem: aceleración, freno, disparo/carga y cambios reales de carril.
 const axemFrame = await startRaceFromMenu(false);
 await shot('31-carrera-axem-selector');
 await gameTap(axemFrame, 'ArrowRight'); // Cambiar distancia antes de iniciar
 await startRace(axemFrame, 'axem');
+const orangeBike = axemFrame.locator('#axem-gif-overlay img[data-race-view="player-base"]');
+const initialOrangeState = await orangeBike.evaluate((element) => ({
+  source: element.getAttribute('src'),
+  top: element.style.top,
+}));
+if (!initialOrangeState.source?.endsWith('axem-orange-bike.gif')) {
+  throw new Error('El jugador de Carrera Axem no está usando la moto original de Axem Orange.');
+}
 await gameHold(axemFrame, 'a', 650); // Acelerar
-await gameTap(axemFrame, 'ArrowDown'); // Bajar: reproducir GIF de moto bajando
-await wait(60);
-await expectPlayerLaneAnimation(axemFrame, 'player-down', 'axem-red-bike-down.gif');
-await shot('33-carrera-axem-bajar-moto');
-await wait(400);
-await gameTap(axemFrame, 'ArrowUp'); // Subir: reproducir GIF de moto subiendo
-await wait(60);
-await expectPlayerLaneAnimation(axemFrame, 'player-up', 'axem-red-bike-up.gif');
-await shot('34-carrera-axem-subir-moto');
-await wait(400);
-await gameTap(axemFrame, 'Space'); // Saltar
+await gameTap(axemFrame, 'ArrowDown'); // Bajar al carril cercano
+await wait(450);
+const lowerLaneState = await orangeBike.evaluate((element) => ({
+  source: element.getAttribute('src'),
+  top: element.style.top,
+}));
+if (lowerLaneState.top === initialOrangeState.top) {
+  throw new Error('La flecha ↓ no cambió la posición de Axem Orange al carril inferior.');
+}
+if (!lowerLaneState.source?.endsWith('axem-orange-bike.gif')) {
+  throw new Error('El cambio de carril sustituyó incorrectamente el GIF de Axem Orange.');
+}
+await shot('33-carrera-axem-carril-inferior');
+await gameTap(axemFrame, 'ArrowUp'); // Volver al carril superior
+await wait(450);
+const upperLaneState = await orangeBike.evaluate((element) => element.style.top);
+if (upperLaneState !== initialOrangeState.top) {
+  throw new Error('La flecha ↑ no devolvió a Axem Orange al carril superior.');
+}
+await shot('34-carrera-axem-carril-superior');
 await gameHold(axemFrame, 's', 260); // Cargar disparo especial
 await gameTap(axemFrame, 'ArrowLeft'); // Desplazamiento lateral
 await gameHold(axemFrame, 'b', 250); // Frenar

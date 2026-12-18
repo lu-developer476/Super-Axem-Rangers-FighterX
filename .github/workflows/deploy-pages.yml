@@ -64,6 +64,21 @@ jobs:
           test -s dist/site.webmanifest
           test -f dist/.nojekyll
 
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Probar navegación y minijuegos en Chromium
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/axem-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          npm run capture -- http://127.0.0.1:4173/
+
       - name: Subir artefacto de GitHub Pages
         uses: actions/upload-pages-artifact@v4
         with:
