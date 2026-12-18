@@ -251,7 +251,7 @@ const focusGameFrame = async (mode) => {
   await canvasLocator.waitFor({ state: 'visible', timeout: 20_000 });
 
   const frame = page.frames().find((candidate) =>
-    candidate.url().includes('/minigames/index.html?mode=' + mode)
+    candidate.url().includes('/games/races/index.html?mode=' + mode)
   );
   if (!frame) throw new Error('El iframe se mostró, pero no abrió el documento HaxeFlixel de ' + mode + '.');
 

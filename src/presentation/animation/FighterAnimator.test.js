@@ -6,6 +6,7 @@ function createAnimator() {
   const sprite = {
     stop: vi.fn(),
     setOrigin: vi.fn(),
+    setTexture: vi.fn(),
     setVisible: vi.fn(),
   };
   const animations = { exists: vi.fn(() => true) };
@@ -46,7 +47,8 @@ describe('FighterAnimator con GIF originales', () => {
       expect(animator.currentGif).toBe(fighterGifFor('orange', action, false));
     }
 
-    expect(sprite.setVisible).toHaveBeenCalledWith(false);
+    expect(sprite.setVisible).toHaveBeenCalledWith(true);
+    expect(sprite.setTexture).toHaveBeenLastCalledWith('ranger-male-orange');
     expect(sprite.stop).toHaveBeenCalled();
   });
 

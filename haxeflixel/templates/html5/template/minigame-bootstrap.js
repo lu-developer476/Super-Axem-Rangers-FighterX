@@ -81,11 +81,18 @@
 
   var startMinigame = function () {
     var attempts = 0;
-    var maxAttempts = 160;
+    var maxAttempts = 200;
     var embedWhenReady = function () {
-      if (typeof lime !== "undefined" && typeof lime.embed === "function") {
+      var limeRuntime = window.lime;
+      if (limeRuntime && typeof limeRuntime.embed === "function") {
+        if (!container) {
+          console.error("HaxeFlixel no encontró el contenedor #openfl-content.");
+          return;
+        }
         try {
-          lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+          // index.js se carga de forma síncrona en el <head>; el contenedor ya
+          // existe aquí. No depender del evento window.load ni de fuentes remotas.
+          limeRuntime.embed("index", container, 480, 270, { parameters: {} });
           focusGameCanvas();
         } catch (error) {
           console.error("No se pudo iniciar el minijuego HaxeFlixel:", error);
@@ -94,13 +101,12 @@
       }
       attempts += 1;
       if (attempts >= maxAttempts) {
-        console.error("HaxeFlixel no publicó lime.embed después de cargar index.js.");
+        console.error("HaxeFlixel no publicó window.lime.embed después de cargar index.js.");
         return;
       }
       window.setTimeout(embedWhenReady, 25);
     };
     embedWhenReady();
   };
-  if (document.readyState === "complete") startMinigame();
-  else window.addEventListener("load", startMinigame, { once: true });
+  startMinigame();
 }());
