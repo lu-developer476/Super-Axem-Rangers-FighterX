@@ -10,7 +10,7 @@
   "scripts": {
     "build:haxe": "node scripts/build-haxeflixel.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/publish-haxeflixel.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "capture": "node scripts/capture.mjs",

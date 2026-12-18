@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECT = path.join(ROOT, 'haxeflixel');
 const OUTPUT = path.join(PROJECT, 'export', 'html5', 'bin');
-const PUBLIC_OUTPUT = path.join(ROOT, 'public', 'arcade', 'races');
 const SOURCE_ROOT = path.join(ROOT, 'art', 'source');
 
 // Lime cambia estos sellos en cada compilación aunque el contenido sea idéntico.
@@ -17,27 +16,27 @@ const STABLE_ASSET_CACHE_VERSION = 386018;
 // Las fuentes siempre salen de art/source y conservan la subcarpeta propietaria.
 // El nombre de destino solo adapta la URL que consume el runtime HTML5.
 const RACE_GIF_ASSETS = [
-  { source: 'sprites/results/male/axem-orange/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
-  { source: 'minigames/effects/bike/unpiloted-bike.gif', destination: 'unpiloted-bike.gif' },
-  { source: 'minigames/effects/bike/unpiloted-bike_x4.gif', destination: 'unpiloted-bike_x4.gif' },
-  { source: 'minigames/effects/bike/bike-shoot.gif', destination: 'bike-shoot.gif' },
-  { source: 'minigames/effects/bike/bike-special-shoot.gif', destination: 'bike-special-shoot.gif' },
-  { source: 'combat/pickups/bomb.png', destination: 'bomb.png' },
-  { source: 'sprites/references/axem-red/axem-red-bike.gif', destination: 'axem-red-bike.gif' },
-  { source: 'sprites/references/axem-red/axem-red-bike-up.gif', destination: 'axem-red-bike-up.gif' },
-  { source: 'sprites/references/axem-red/axem-red-bike-down.gif', destination: 'axem-red-bike-down.gif' },
-  { source: 'sprites/references/axem-red/super-red/super-red-bike.gif', destination: 'super-red-bike.gif' },
-  { source: 'sprites/results/male/axem-white/axem-white-bike.gif', destination: 'axem-white-bike.gif' },
-  { source: 'sprites/results/male/axem-white/axem-white-bike-down.gif', destination: 'axem-white-bike-down.gif' },
-  { source: 'sprites/results/male/axem-orange/axem-orange-idle.gif', destination: 'axem-orange-idle.gif' },
-  { source: 'sprites/results/male/axem-orange/axem-orange-run.gif', destination: 'axem-orange-run.gif' },
-  { source: 'sprites/results/male/axem-orange/axem-orange-dash.gif', destination: 'axem-orange-dash.gif' },
-  { source: 'sprites/results/male/axem-orange/axem-orange-jump.gif', destination: 'axem-orange-jump.gif' },
-  { source: 'sprites/references/axem-red/axem-red-aura-channelling-idle.gif', destination: 'axem-red-idle.gif' },
-  { source: 'sprites/references/axem-red/axem-red-aura-channelling-run.gif', destination: 'axem-red-run.gif' },
-  { source: 'sprites/references/axem-red/axem-red-aura-channelling-dash.gif', destination: 'axem-red-dash.gif' },
-  { source: 'sprites/references/axem-red/axem-red-aura-channelling-jump.gif', destination: 'axem-red-jump.gif' },
-];
+  'sprites/results/male/axem-orange/axem-orange-bike.gif',
+  'minigames/effects/bike/unpiloted-bike.gif',
+  'minigames/effects/bike/unpiloted-bike_x4.gif',
+  'minigames/effects/bike/bike-shoot.gif',
+  'minigames/effects/bike/bike-special-shoot.gif',
+  'combat/pickups/bomb.png',
+  'sprites/references/axem-red/axem-red-bike.gif',
+  'sprites/references/axem-red/axem-red-bike-up.gif',
+  'sprites/references/axem-red/axem-red-bike-down.gif',
+  'sprites/references/axem-red/super-red/super-red-bike.gif',
+  'sprites/results/male/axem-white/axem-white-bike.gif',
+  'sprites/results/male/axem-white/axem-white-bike-down.gif',
+  'sprites/results/male/axem-orange/axem-orange-idle.gif',
+  'sprites/results/male/axem-orange/axem-orange-run.gif',
+  'sprites/results/male/axem-orange/axem-orange-dash.gif',
+  'sprites/results/male/axem-orange/axem-orange-jump.gif',
+  'sprites/references/axem-red/axem-red-aura-channelling-idle.gif',
+  'sprites/references/axem-red/axem-red-aura-channelling-run.gif',
+  'sprites/references/axem-red/axem-red-aura-channelling-dash.gif',
+  'sprites/references/axem-red/axem-red-aura-channelling-jump.gif',
+]
 
 const BOOTSTRAP = [
   '(function () {',
@@ -124,7 +123,7 @@ async function prepareCspCompatibleHtml() {
     '  <link rel="preconnect" href="https://fonts.googleapis.com">',
     '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">',
-    '  <link rel="icon" type="image/gif" href="./favicon.gif">',
+    '  <link rel="icon" type="image/gif" href="/favicon.gif">',
     '</head>',
   ].join(String.fromCharCode(10)));
   // Sustituye completamente el CSS generado por Lime. Su plantilla global
@@ -191,12 +190,12 @@ async function prepareCspCompatibleHtml() {
 
 
 async function verifyRaceAssetSources() {
-  for (const asset of RACE_GIF_ASSETS) {
-    const sourcePath = path.join(SOURCE_ROOT, asset.source);
+  for (const source of RACE_GIF_ASSETS) {
+    const sourcePath = path.join(SOURCE_ROOT, source);
     try {
       await fs.access(sourcePath);
     } catch {
-      throw new Error('No existe el recurso fuente en art/source/' + asset.source);
+      throw new Error('No existe el recurso fuente en art/source/' + source);
     }
   }
 }
@@ -238,19 +237,12 @@ async function main() {
 
   await normalizeGeneratedBundle();
   await prepareCspCompatibleHtml();
-  await fs.rm(PUBLIC_OUTPUT, { recursive: true, force: true });
-  await fs.mkdir(PUBLIC_OUTPUT, { recursive: true });
-  await fs.cp(OUTPUT, PUBLIC_OUTPUT, { recursive: true });
-  await fs.copyFile(path.join(SOURCE_ROOT, 'favicon.gif'), path.join(PUBLIC_OUTPUT, 'favicon.gif'));
-  const raceAssetsOutput = path.join(PUBLIC_OUTPUT, 'assets', 'races');
-  await fs.mkdir(raceAssetsOutput, { recursive: true });
-  for (const asset of RACE_GIF_ASSETS) {
-    await fs.copyFile(
-      path.join(SOURCE_ROOT, asset.source),
-      path.join(raceAssetsOutput, asset.destination),
-    );
-  }
-  console.log('HaxeFlixel compilado; mapas, animaciones GIF y favicon copiados a public/arcade/races/.');
+  // Lime conserva el bundle HTML5 en su salida estándar; los sprites se cargan
+  // directamente desde art/source/sprites/ y no se duplican bajo public/.
+  await fs.rm(path.join(OUTPUT, 'assets', 'races'), { recursive: true, force: true });
+  await fs.rm(path.join(OUTPUT, 'favicon.gif'), { force: true });
+  await fs.rm(path.join(OUTPUT, 'favicon.png'), { force: true });
+  console.log('HaxeFlixel compilado en haxeflixel/export/html5/bin; sin copias de sprites en public/.');
 }
 
 main().catch((error) => {

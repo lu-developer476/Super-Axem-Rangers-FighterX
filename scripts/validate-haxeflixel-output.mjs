@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUTPUT = path.join(ROOT, 'public', 'minigames');
+const OUTPUT = path.join(ROOT, 'dist', 'games', 'races');
 const ENTRY = path.join(OUTPUT, 'index.html');
 const BOOTSTRAP = path.join(OUTPUT, 'minigame-bootstrap.js');
 
@@ -16,7 +16,7 @@ async function main() {
     throw new Error('El archivo de entrada HTML5 está vacío o no es un archivo.');
   }
   if (!bootstrap.isFile() || bootstrap.size === 0) {
-    throw new Error('Falta public/minigames/minigame-bootstrap.js.');
+    throw new Error('Falta dist/games/races/minigame-bootstrap.js.');
   }
 
   const html = await fs.readFile(ENTRY, 'utf8');
@@ -33,7 +33,7 @@ async function main() {
 
 main().catch((error) => {
   console.error(
-    'No está disponible un build HTML5 de HaxeFlixel válido para Vercel. ' +
+    'No está disponible un build HTML5 de HaxeFlixel válido en dist/games/races. ' +
     'Ejecutá "npm run build:haxe" antes de desplegar.'
   );
   console.error(error);

@@ -1,6 +1,6 @@
 # Axem FighterX
 
-Juego de pelea retro hecho con **Phaser 3** y **Vite**, publicado en **GitHub Pages**.
+Juego de pelea retro hecho con **Phaser 3**, **HaxeFlixel** y **Vite**.
 
 
 ## Languages & stack
@@ -16,7 +16,7 @@ npm install
 npm run dev             # inicia Vite
 npm test                # ejecuta Vitest
 npm run validate:assets # inspecciona PNG/GIF versionados, sin escribir archivos
-npm run build           # compila la aplicación Phaser/Vite
+npm run build           # compila la aplicación y prepara el runtime HTML5
 npm run build:haxe      # compila HaxeFlixel con recursos ya versionados
 npm run preview         # sirve dist/ localmente
 ```
@@ -100,7 +100,7 @@ Los dos minijuegos se ejecutan en **HaxeFlixel compilado a HTML5**. Phaser conse
 
 En ambos minijuegos, durante la selección se usan ↑/↓ para cambiar de mapa, ←/→ para alternar entre 750 km y 2500 km, y ENTER para comenzar. Durante Carrera Axem: A acelera, B frena, S dispara (toque breve) o carga el disparo especial (mantener presionado), ESPACIO salta, ↑/↓ cambian de carril y ←/→ mueven lateralmente; P pausa y ESC vuelve al menú. Durante Carrera Terrestre: → corre, ← camina/frena, ↑ salta, ↓ rueda y D activa el dash; P pausa, R reinicia al terminar y ESC vuelve al menú. El dash es una animación sin armas y consume resistencia; el salto y la rodada usan respaldos visuales con las tiras PNG existentes, sin agregar recursos ni dependencias.
 
-Se necesita Haxe, Haxelib, Lime, OpenFL y HaxeFlixel. El proyecto está en `haxeflixel/`; `npm run build:haxe` compila el HTML5 en `public/minigames/` a partir de recursos que ya están versionados. No existe un paso previo que convierta GIF ni genere hojas de sprites.
+Se necesita Haxe, Haxelib, Lime, OpenFL y HaxeFlixel. El proyecto está en `haxeflixel/`; `npm run build:haxe` compila el HTML5 en `haxeflixel/export/html5/bin/`. `npm run build` incorpora ese runtime a `dist/games/races/` y sirve los GIF de personajes desde sus rutas fuente bajo `art/source/sprites/`.
 
 ## Combate
 
@@ -124,21 +124,9 @@ El juego reproduce la tira de carrera versionada y usa el artwork estático como
 
 No hay comando de regeneración de sprites. Los tests, la validación y el build no escriben ni normalizan archivos PNG/GIF fuente.
 
-## Publicación en GitHub Pages
+## Build y publicación
 
-El sitio se publica desde la rama `main` mediante GitHub Actions. La URL pública del proyecto es:
-
-`https://lu-developer476.github.io/Super-Axem-Rangers-FighterX/`
-
-El workflow `.github/workflows/deploy-pages.yml` instala dependencias, compila Vite y publica el contenido de `dist/` con el mecanismo oficial de GitHub Pages. También puede ejecutarse manualmente desde la pestaña **Actions**.
-
-`vite.config.js` conserva `base: './'` para que los archivos se resuelvan correctamente dentro del subdirectorio del repositorio. Los minijuegos ya compilados en `public/minigames/` forman parte del mismo artefacto; sus iframes, GIF, mapas, audio y manifiestos utilizan rutas relativas. El archivo `.nojekyll` evita que Jekyll omita recursos publicados.
-
-En **Settings → Pages → Build and deployment**, la fuente debe ser **GitHub Actions**. Después de la primera configuración, cada push a `main` genera una nueva publicación.
-
-## GitHub Actions
-
-El workflow de Pages publica el sitio después de compilarlo. Un job independiente ejecuta `npm run validate:assets` y `npm test` para informar problemas de recursos o regresiones sin bloquear la publicación del sitio mientras continúa el desarrollo.
+La salida compilada de HaxeFlixel se conserva en `haxeflixel/export/html5/bin/`. Vite publica el runtime dentro de `dist/games/races/`; los GIF de personajes mantienen una sola fuente en `art/source/sprites/` y se sirven conservando esa jerarquía dentro del artefacto de build. Los archivos generados se mantienen fuera de `public/`.
 
 ## Movimiento y efectos visuales ampliados
 

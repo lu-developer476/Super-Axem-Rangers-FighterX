@@ -80,7 +80,7 @@ class LandRaceState extends RaceBaseState
     function addBomb(distance:Float):Void
     {
         var sprite = new RaceGifSprite(
-            "assets/races/bomb.png",
+            "/art/source/combat/pickups/bomb.png",
             0,
             0,
             32,
@@ -144,7 +144,7 @@ class LandRaceState extends RaceBaseState
 
     function createRunnerModes(isPlayer:Bool, x:Float, y:Float):Map<String, RaceGifSprite>
     {
-        var prefix = isPlayer ? "axem-orange-" : "axem-red-";
+        var prefix = isPlayer ? "axem-orange-" : "axem-red-aura-channelling-";
         var actions = isPlayer
             ? ["idle", "run", "dash", "jump"]
             : ["idle", "run", "dash", "jump"];
@@ -152,7 +152,9 @@ class LandRaceState extends RaceBaseState
         var scale = runnerDepthScale(isPlayer ? 0 : 1);
         for (action in actions)
         {
-            var assetPath = "assets/races/" + prefix + action + ".gif";
+            var assetPath = isPlayer
+                ? "/art/source/sprites/results/male/axem-orange/" + prefix + action + ".gif"
+                : "/art/source/sprites/references/axem-red/" + prefix + action + ".gif";
             var sprite = new RaceGifSprite(
                 assetPath,
                 x,

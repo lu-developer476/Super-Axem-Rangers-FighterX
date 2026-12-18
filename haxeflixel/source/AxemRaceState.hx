@@ -103,19 +103,19 @@ class AxemRaceState extends RaceBaseState
         addProgressBar(8, 52, 150, FlxColor.fromRGB(255, 174, 82));
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
-        player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, 0,
+        player = new RaceGifSprite("/art/source/sprites/results/male/axem-orange/axem-orange-bike.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "player-base");
-        opponent = new RaceGifSprite("assets/races/axem-red-bike.gif", PLAYER_X, 0,
+        opponent = new RaceGifSprite("/art/source/sprites/references/axem-red/axem-red-bike.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, true, "opponent-base");
-        opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif", PLAYER_X, 0,
+        opponentUp = new RaceGifSprite("/art/source/sprites/references/axem-red/axem-red-bike-up.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-up");
-        opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif", PLAYER_X, 0,
+        opponentDown = new RaceGifSprite("/art/source/sprites/references/axem-red/axem-red-bike-down.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-down");
-        opponentWhite = new RaceGifSprite("assets/races/axem-white-bike.gif", PLAYER_X, 0,
+        opponentWhite = new RaceGifSprite("/art/source/sprites/results/male/axem-white/axem-white-bike.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-white");
-        opponentWhiteDown = new RaceGifSprite("assets/races/axem-white-bike-down.gif", PLAYER_X, 0,
+        opponentWhiteDown = new RaceGifSprite("/art/source/sprites/results/male/axem-white/axem-white-bike-down.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-white-down");
-        opponentSuper = new RaceGifSprite("assets/races/super-red-bike.gif", PLAYER_X, 0,
+        opponentSuper = new RaceGifSprite("/art/source/sprites/references/axem-red/super-red/super-red-bike.gif", PLAYER_X, 0,
             BIKE_FRAME_WIDTH, BIKE_FRAME_HEIGHT, BIKE_SCALE, BIKE_SCALE, false, "opponent-super");
         positionBikesForSelection();
 
@@ -182,8 +182,8 @@ class AxemRaceState extends RaceBaseState
     {
         var isBomb = kind == "bomb";
         var pickupAsset = kind == "heal" || kind == "bike"
-            ? "assets/races/unpiloted-bike.gif"
-            : (kind == "slow" ? "assets/races/unpiloted-bike_x4.gif" : "assets/races/bomb.png");
+            ? "/art/source/minigames/effects/bike/unpiloted-bike.gif"
+            : (kind == "slow" ? "/art/source/minigames/effects/bike/unpiloted-bike_x4.gif" : "/art/source/combat/pickups/bomb.png");
         var pickup = new RaceGifSprite(
             pickupAsset,
             0,
@@ -370,8 +370,8 @@ class AxemRaceState extends RaceBaseState
     function launchProjectile(special:Bool, playerX:Float):Void
     {
         var source = special
-            ? "assets/races/bike-special-shoot.gif"
-            : "assets/races/bike-shoot.gif";
+            ? "/art/source/minigames/effects/bike/bike-special-shoot.gif"
+            : "/art/source/minigames/effects/bike/bike-shoot.gif";
         var scale = special ? 0.34 : 0.30;
         var startX = playerX + 42;
         var startY = player.y + 8;
@@ -592,7 +592,7 @@ class AxemRaceState extends RaceBaseState
         if (opponentShotCooldown > 0) return;
         opponentShotCooldown = 1.8 + Math.abs(Math.sin(raceTimeMs / 510)) * 1.1;
         var shot = new RaceGifSprite(
-            "assets/races/bike-shoot.gif",
+            "/art/source/minigames/effects/bike/bike-shoot.gif",
             opponentRenderX - 42,
             opponentRenderY + 8,
             150,
