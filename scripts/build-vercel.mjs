@@ -36,7 +36,7 @@ async function findEntry(root, name, maxDepth = 5, directoriesOnly = false) {
     const entries = await fs.readdir(current.directory, { withFileTypes: true });
     for (const entry of entries) {
       const candidate = path.join(current.directory, entry.name);
-      if (entry.name === name && (directoriesOnly ? entry.isDirectory() : entry.isFile())) {
+      if (entry.name === name && (directoriesOnly ? entry.isDirectory() : (entry.isFile() || entry.isSymbolicLink()))) {
         return candidate;
       }
       if (entry.isDirectory() && current.depth < maxDepth) {
