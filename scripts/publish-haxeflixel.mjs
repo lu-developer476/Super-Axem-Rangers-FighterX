@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -37,7 +38,53 @@ async function assertFile(filename, label) {
   }
 }
 
+async function prepareBrowserFavicon() {
+  const sourcePath = path.join(ROOT, 'public', 'favicon.gif');
+  const outputPath = path.join(DIST, 'favicon.gif');
+  await assertFile(sourcePath, 'Falta el favicon GIF original');
+
+  const sourceMetadata = await sharp(sourcePath, { animated: true, failOn: 'error' }).metadata();
+  const sourceFrames = sourceMetadata.pages ?? 1;
+  const sourceFrameHeight = sourceMetadata.pageHeight ?? sourceMetadata.height;
+  if (sourceMetadata.format !== 'gif' ||
+      !Number.isInteger(sourceMetadata.width) ||
+      !Number.isInteger(sourceFrameHeight) ||
+      sourceMetadata.width < 1 ||
+      sourceFrameHeight < 1) {
+    throw new Error('public/favicon.gif no contiene un GIF válido.');
+  }
+
+  // Conserva todos los cuadros del GIF original, pero entrega un icono cuadrado
+  // pequeño que los navegadores pueden decodificar como favicon sin reescalar
+  // una imagen de gran tamaño en cada pestaña.
+  await sharp(sourcePath, { animated: true, failOn: 'error' })
+    .resize({
+      width: 64,
+      height: 64,
+      fit: 'contain',
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .gif()
+    .toFile(outputPath);
+
+  const faviconMetadata = await sharp(outputPath, { animated: true, failOn: 'error' }).metadata();
+  const faviconFrames = faviconMetadata.pages ?? 1;
+  const faviconFrameHeight = faviconMetadata.pageHeight ?? faviconMetadata.height;
+  const faviconStat = await fs.stat(outputPath);
+  if (faviconMetadata.format !== 'gif' ||
+      faviconMetadata.width !== 64 ||
+      faviconFrameHeight !== 64 ||
+      faviconFrames !== sourceFrames ||
+      faviconStat.size === 0) {
+    throw new Error('El favicon GIF optimizado no conserva el formato, tamaño o cantidad de cuadros esperados.');
+  }
+
+  console.log('Favicon GIF publicado y validado: 64x64, ' + faviconFrames + ' cuadros, ' + faviconStat.size + ' bytes.');
+}
+
 async function main() {
+  await prepareBrowserFavicon();
+
   for (const relativePath of [
     'index.html',
     'index.js',
