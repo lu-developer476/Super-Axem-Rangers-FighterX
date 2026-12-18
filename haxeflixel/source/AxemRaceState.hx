@@ -32,10 +32,10 @@ class AxemRaceState extends RaceBaseState
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
     // Ambas motos comparten caja lógica y escala por profundidad.
-    static inline var BIKE_SCALE:Float = 0.56;
-    static inline var FAR_LANE_SCALE:Float = 0.42;
+    static inline var BIKE_SCALE:Float = 0.60;
+    static inline var FAR_LANE_SCALE:Float = 0.46;
     static inline var MAX_LIVES:Int = 3;
-    static final DISTANCES:Array<Int> = [18000, 42000];
+    static final DISTANCES:Array<Int> = [20000, 50000];
 
     var player:RaceGifSprite;
     // Orange conserva siempre su GIF horizontal original al cambiar de carril.
@@ -100,6 +100,7 @@ class AxemRaceState extends RaceBaseState
         addHeader("CARRERA AXEM", "A ACELERAR · B FRENAR · S DISPARAR / MANTENER S: ESPECIAL · ↑ SUBIR / ↓ BAJAR · ←/→ DESPLAZAMIENTO LATERAL · P PAUSA · ESC MENÚ");
         updateSelectionLabels();
         progressLabel = addLabel(8, 38, 200, "0 / " + Std.int(DISTANCES[0] / 1000) + " KM", 7, FlxColor.WHITE);
+        addProgressBar(8, 52, 150, FlxColor.fromRGB(255, 174, 82));
         resultLabel = addLabel(50, 118, 380, "", 12, FlxColor.YELLOW);
 
         player = new RaceGifSprite("assets/races/axem-orange-bike.gif", PLAYER_X, 0,
@@ -327,6 +328,7 @@ class AxemRaceState extends RaceBaseState
         updatePickups(playerX);
         if (finished) return;
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";
+        updateProgressBar(playerDistance, finishDistance);
 
         if (playerDistance >= finishDistance || opponentDistance >= finishDistance)
         {

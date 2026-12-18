@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "description": "Juego de pelea retro con Phaser, desplegable en Vercel",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build:haxe": "node scripts/build-haxeflixel.mjs",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

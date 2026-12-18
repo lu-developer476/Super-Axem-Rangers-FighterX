@@ -14,14 +14,14 @@ typedef RaceBombPickup = {
 
 class LandRaceState extends RaceBaseState
 {
-    static final DISTANCES:Array<Int> = [18000, 42000];
+    static final DISTANCES:Array<Int> = [20000, 50000];
     static inline var MAX_STAMINA:Float = 100;
     static inline var MAX_LIVES:Int = 3;
-    static inline var BOMB_SPACING:Float = 4200;
+    static inline var BOMB_SPACING:Float = 5000;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
     // Escalas de profundidad; el suelo se calcula según el mapa activo.
-    static inline var FAR_RUNNER_SCALE:Float = 0.30;
-    static inline var NEAR_RUNNER_SCALE:Float = 0.36;
+    static inline var FAR_RUNNER_SCALE:Float = 0.34;
+    static inline var NEAR_RUNNER_SCALE:Float = 0.40;
     static inline var TRACK_SCALE:Float = 0.14;
 
     var playerModes:Map<String, RaceGifSprite>;
@@ -61,6 +61,7 @@ class LandRaceState extends RaceBaseState
         playerModes = createRunnerModes(true, PLAYER_START_X, runnerTopY(0));
         rivalModes = createRunnerModes(false, PLAYER_START_X, runnerTopY(1));
         progressLabel = addLabel(8, 38, 200, "0 / " + Std.int(DISTANCES[0] / 1000) + " KM", 7, FlxColor.WHITE);
+        addProgressBar(8, 52, 150, FlxColor.fromRGB(77, 214, 235));
         livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
         addLabel(12, 244, 88, "RESISTENCIA", 6, FlxColor.CYAN);
         var staminaBack = new FlxSprite(16, 258);
@@ -368,6 +369,7 @@ class LandRaceState extends RaceBaseState
         staminaFill.scale.x = Math.max(0.01, stamina / MAX_STAMINA);
         staminaFill.updateHitbox();
         progressLabel.text = Math.round(playerDistance / 100) / 10 + " / " + Math.round(finishDistance / 1000) + " KM";
+        updateProgressBar(playerDistance, finishDistance);
 
         if (playerDistance >= finishDistance || rivalDistance >= finishDistance)
         {

@@ -278,8 +278,8 @@ const focusGameFrame = async (mode) => {
       Math.abs(minigameCanvasLayout.width / minigameCanvasLayout.height - 16 / 9) > 0.01) {
     throw new Error('El canvas del minijuego no conserva su proporción 16:9.');
   }
-  if (minigameCanvasLayout.imageRendering !== 'auto') {
-    throw new Error('El CSS sigue pixelando el texto del minijuego: ' + minigameCanvasLayout.imageRendering);
+  if (minigameCanvasLayout.imageRendering !== 'crisp-edges') {
+    throw new Error('El canvas del minijuego perdió el renderizado nítido previsto: ' + minigameCanvasLayout.imageRendering);
   }
   const minigameFontFamilies = await frame.evaluate(() =>
     Array.from(document.fonts).map((font) => font.family.replaceAll('"', ''))

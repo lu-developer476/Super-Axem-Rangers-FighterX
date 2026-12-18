@@ -29,25 +29,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar Haxe
-        uses: krdlab/setup-haxe@v2
-        with:
-          haxe-version: 4.3.7
-
-      - name: Instalar dependencias de HaxeFlixel
-        run: |
-          haxelib install lime --quiet
-          haxelib install openfl --quiet
-          haxelib install flixel --quiet
-
       - name: Instalar dependencias de Node
         run: npm ci
 
-      - name: Compilar los dos minijuegos HaxeFlixel
-        run: npm run build:haxe
-
-      - name: Compilar la aplicación Phaser
-        run: npm run build
+      - name: Compilar minijuegos y aplicación con el build de Vercel
+        run: npm run build:vercel
 
       - name: Verificar artefacto de publicación
         run: |

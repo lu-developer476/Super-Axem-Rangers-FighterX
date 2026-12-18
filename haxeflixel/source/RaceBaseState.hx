@@ -21,6 +21,12 @@ class RaceBaseState extends FlxState
     var backgroundA:FlxSprite;
     var backgroundB:FlxSprite;
     var backgroundWidth:Float = 480;
+    var backgroundAssetPath:String = "";
+    var backgroundCategory:String = "";
+    var laneMarkerOffset:Float = 0;
+    var laneMarkers:Array<FlxSprite> = [];
+    var progressBarTrack:FlxSprite = null;
+    var progressBarFill:FlxSprite = null;
 
     override public function create():Void
     {
@@ -104,6 +110,45 @@ class RaceBaseState extends FlxState
         backgroundB.y = verticalOffset;
         backgroundA.x = 0;
         backgroundB.x = backgroundWidth;
+
+        backgroundAssetPath = assetPath;
+        backgroundCategory = StringTools.startsWith(assetPath, "assets/maps/minigames/racing/")
+            ? "racing"
+            : "terrestrial";
+        if (laneMarkers.length == 0)
+        {
+            var markerColor = backgroundCategory == "racing"
+                ? FlxColor.fromRGB(255, 174, 82)
+                : FlxColor.fromRGB(78, 214, 235);
+            for (lane in 0...2)
+            {
+                for (_ in 0...12)
+                {
+                    var marker = new FlxSprite(0, 0);
+                    marker.makeGraphic(lane == 0 ? 10 : 18, lane == 0 ? 1 : 2, markerColor);
+                    marker.alpha = lane == 0 ? 0.28 : 0.44;
+                    marker.antialiasing = false;
+                    marker.scrollFactor.set(0, 0);
+                    laneMarkers.push(marker);
+                    add(marker);
+                }
+            }
+        }
+        updateLaneMarkers();
+    }
+
+    function updateLaneMarkers():Void
+    {
+        if (backgroundAssetPath == "" || laneMarkers.length == 0) return;
+        for (index in 0...laneMarkers.length)
+        {
+            var lane = Std.int(index / 12);
+            var markerIndex = index % 12;
+            var marker = laneMarkers[index];
+            marker.x = markerIndex * 44 - laneMarkerOffset - 8;
+            marker.y = laneGroundLine(backgroundCategory, backgroundAssetPath, lane)
+                - (lane == 0 ? 5 : 8);
+        }
     }
 
     public function scrollBackground(distance:Float, factor:Float = 0.14):Void
@@ -111,6 +156,31 @@ class RaceBaseState extends FlxState
         var offset = (distance * factor) % backgroundWidth;
         backgroundA.x = -offset;
         backgroundB.x = backgroundWidth - offset;
+        laneMarkerOffset = (distance * factor * 2.6) % 44;
+        updateLaneMarkers();
+    }
+
+    /** Indicador horizontal común para ambas carreras. */
+    public function addProgressBar(x:Float, y:Float, width:Int, color:FlxColor):Void
+    {
+        progressBarTrack = new FlxSprite(x, y);
+        progressBarTrack.makeGraphic(width, 4, FlxColor.fromRGB(13, 18, 30));
+        progressBarTrack.alpha = 0.92;
+        progressBarTrack.scrollFactor.set(0, 0);
+        add(progressBarTrack);
+
+        progressBarFill = new FlxSprite(x, y + 1);
+        progressBarFill.makeGraphic(width, 2, color);
+        progressBarFill.origin.set(0, 0);
+        progressBarFill.scrollFactor.set(0, 0);
+        add(progressBarFill);
+    }
+
+    public function updateProgressBar(current:Float, total:Float):Void
+    {
+        if (progressBarFill == null || total <= 0) return;
+        progressBarFill.scale.x = clamp(current / total, 0, 1);
+        progressBarFill.updateHitbox();
     }
 
     public function addLabel(x:Float, y:Float, width:Float, value:String, size:Int = 8, color:FlxColor = FlxColor.WHITE):FlxText
