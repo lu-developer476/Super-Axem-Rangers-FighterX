@@ -1,28 +1,9 @@
 import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationData.js';
-import { maleAnimationKey, spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 import { GifOverlay } from '../views/GifOverlay.js';
 import { flashOnlyPose } from './proceduralPoses.js';
 import { COMBAT_FRAME_SEQUENCES } from '../../generated/combatAnimationFrames.js';
 import { combatAnimationTimingFor } from './combatAnimationTiming.js';
-
-const LEGACY_ACTION_BY_STATE = Object.freeze({
-  idle: 'idle',
-  walk: 'run',
-  dash: 'dash',
-  dodge: 'roll',
-  block: 'guard',
-  'block-hit': 'hurt-combo',
-  attack: 'attack',
-  'special-attack': 'charge',
-  'charge-ki': 'charge',
-  hurt: 'hurt-combo',
-  land: 'jump',
-  teleport: 'teleport',
-  victory: 'ko',
-  defeated: 'defeated',
-  ko: 'ko',
-});
 
 function actionFor(state, fighter) {
   if (state === 'victory') return 'victory';
@@ -149,8 +130,6 @@ export class FighterAnimator {
     this.animationSequence = null;
     this.sprite.stop();
     this.sprite.setVisible?.(false);
-    const transformedTexture = spriteKeyFor(this.rangerId, this.gender, fighter.transformed);
-    this.sprite.setTexture(transformedTexture || this.fallbackTexture);
     this.sprite.setOrigin(0.5, 1);
 
     let source = null;

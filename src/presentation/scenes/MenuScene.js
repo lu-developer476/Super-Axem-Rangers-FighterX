@@ -1095,7 +1095,7 @@ export class MenuScene extends Phaser.Scene {
       ['TÉCNICAS', 'F TELETRANSPORTE · V CARGAR KI · T TRANSFORMAR'],
       ['PAUSA', 'P PAUSAR · ESC VOLVER AL MENÚ'],
     ];
-    const centers = [151, 174, 197, 220, 243, 266];
+    const centers = [145, 163, 181, 199, 217, 235];
     rows.forEach(([label, detail], index) => {
       const y = centers[index];
       const card = this.add.rectangle(GAME_WIDTH / 2, this.#mapPanelY(y), 374, 19, 0x211a32, 0.96)
@@ -1112,7 +1112,7 @@ export class MenuScene extends Phaser.Scene {
         fixedWidth: 250,
       });
     });
-    this.#addButton('VOLVER', 283, () => this.#showHome(), { width: 150, height: 15 });
+    this.#addButton('VOLVER', 250, () => this.#showHome(), { width: 150, height: 15 });
   }
 
   #showCredits() {
