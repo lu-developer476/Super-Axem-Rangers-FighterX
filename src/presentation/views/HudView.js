@@ -101,7 +101,7 @@ export class HudView {
       fontSize: '9px',
       color: '#f1ecdf',
       align: 'center',
-      wordWrap: { width: contentWidth(MODAL_SIZE.width), useAdvancedWrap: true },
+      wordWrap: { width: contentWidth(resultFrame.width), useAdvancedWrap: true },
       maxLines: 2,
     }, 0.5).setDepth(10_003).setVisible(false);
     this.resultPrompt = text(GAME_WIDTH / 2, 218, 'ENTER / ESPACIO · CONTINUAR DIÁLOGO', {
