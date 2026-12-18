@@ -2,8 +2,6 @@ import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationD
 import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 import { GifOverlay } from '../views/GifOverlay.js';
 import { flashOnlyPose } from './proceduralPoses.js';
-import { COMBAT_FRAME_SEQUENCES } from '../../generated/combatAnimationFrames.js';
-import { combatAnimationTimingFor } from './combatAnimationTiming.js';
 
 function actionFor(state, fighter) {
   if (state === 'victory') return 'victory';
@@ -48,8 +46,6 @@ export class FighterAnimator {
     this.lastFighter = null;
     this.currentGif = null;
     this.currentAction = 'idle';
-    this.animationSequence = null;
-    this.animationElapsedMs = 0;
   }
 
   get spriteFacing() {
@@ -57,7 +53,7 @@ export class FighterAnimator {
   }
 
   get frameHeight() {
-    return this.animationSequence?.frameHeight ?? 100;
+    return 100;
   }
 
   update(fighter, deltaMs = 0) {
@@ -66,8 +62,6 @@ export class FighterAnimator {
     const action = actionFor(visualState, fighter);
     const signature = [visualState, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex].join(':');
     if (signature !== this.state) this.#enter(visualState, fighter, action);
-    else this.animationElapsedMs += Math.max(0, Number(deltaMs) || 0);
-    this.#updateSequenceFrame();
     return flashOnlyPose(visualState, this.forcedState ? fighter.elapsedMs : fighter.stateTimeMs);
   }
 
@@ -96,8 +90,6 @@ export class FighterAnimator {
     this.forcedState = null;
     this.state = null;
     this.currentGif = null;
-    this.animationSequence = null;
-    this.animationElapsedMs = 0;
     this.overlay?.setSource(null);
     this.sprite.setVisible?.(false);
     this.sprite.stop();
@@ -107,27 +99,9 @@ export class FighterAnimator {
     this.overlay?.destroy();
   }
 
-  #updateSequenceFrame() {
-    if (!this.overlay || !this.animationSequence) return;
-    const elapsed = this.animationElapsedMs;
-    const timing = combatAnimationTimingFor(this.currentAction, this.state);
-    const progress = timing.loop
-      ? (elapsed % timing.durationMs) / timing.durationMs
-      : Math.min(1, elapsed / timing.durationMs);
-    const frame = timing.loop
-      ? Math.floor(progress * this.animationSequence.frameCount)
-      : Math.min(
-        this.animationSequence.frameCount - 1,
-        Math.floor(progress * this.animationSequence.frameCount),
-      );
-    this.overlay.setFrame(frame);
-  }
-
   #enter(state, fighter, action) {
     this.state = [state, action, fighter.transformed ? 'super' : 'base', fighter.attackComboIndex].join(':');
     this.currentAction = state === 'special-attack' ? 'special-attack' : action;
-    this.animationElapsedMs = 0;
-    this.animationSequence = null;
     this.sprite.stop();
     this.sprite.setVisible?.(false);
     this.sprite.setOrigin(0.5, 1);
@@ -145,14 +119,10 @@ export class FighterAnimator {
     source ??= fighterGifFor(this.rangerId, 'idle', fighter.transformed);
 
     this.currentGif = source;
-    this.animationSequence = source ? (COMBAT_FRAME_SEQUENCES.get(source) ?? null) : null;
     if (this.overlay) {
-      if (this.animationSequence) {
-        this.overlay.setSequence(this.animationSequence);
-        this.overlay.setFrame(0);
-      } else {
-        this.overlay.setSource(source);
-      }
+      // Renderiza el GIF original directamente: evita depender de atlas PNG
+      // generados y conserva la animación nativa de cada personaje.
+      this.overlay.setSource(source);
       this.sprite.setVisible?.(false);
       return;
     }

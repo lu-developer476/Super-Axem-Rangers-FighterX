@@ -80,20 +80,27 @@
   if (container) observer.observe(container, { childList: true, subtree: true });
 
   var startMinigame = function () {
-    var fontReady = document.fonts && document.fonts.load
-      ? Promise.race([
-          document.fonts.load('8px "Press Start 2P"').then(function () { return document.fonts.ready; }),
-          new Promise(function (resolve) { window.setTimeout(resolve, 900); })
-        ])
-      : Promise.resolve();
-    fontReady.catch(function () {}).then(function () {
+    var attempts = 0;
+    var maxAttempts = 160;
+    var embedWhenReady = function () {
       if (typeof lime !== "undefined" && typeof lime.embed === "function") {
-        lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
-        focusGameCanvas();
-      } else {
-        console.error("HaxeFlixel no está disponible: no se pudo inicializar Lime.");
+        try {
+          lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+          focusGameCanvas();
+        } catch (error) {
+          console.error("No se pudo iniciar el minijuego HaxeFlixel:", error);
+        }
+        return;
       }
-    });
+      attempts += 1;
+      if (attempts >= maxAttempts) {
+        console.error("HaxeFlixel no publicó lime.embed después de cargar index.js.");
+        return;
+      }
+      window.setTimeout(embedWhenReady, 25);
+    };
+    embedWhenReady();
   };
-  startMinigame();
+  if (document.readyState === "complete") startMinigame();
+  else window.addEventListener("load", startMinigame, { once: true });
 }());

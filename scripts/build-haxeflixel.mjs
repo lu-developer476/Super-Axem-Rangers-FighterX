@@ -239,7 +239,8 @@ async function prepareCspCompatibleHtml() {
     '  <script type="text/javascript" src="./minigame-bootstrap.js"></script>\n</body>',
   );
   await fs.writeFile(htmlPath, html);
-  await fs.writeFile(path.join(OUTPUT, 'minigame-bootstrap.js'), BOOTSTRAP);
+  const bootstrapTemplate = await fs.readFile(path.join(PROJECT, 'templates', 'html5', 'template', 'minigame-bootstrap.js'), 'utf8');
+  await fs.writeFile(path.join(OUTPUT, 'minigame-bootstrap.js'), bootstrapTemplate);
 }
 
 
