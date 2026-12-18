@@ -47,6 +47,11 @@ export class GifOverlay {
     this.sequence = null;
     this.frameIndex = -1;
     this.currentSheetUrl = null;
+    this.ready = false;
+    this.visibleRequested = false;
+    this.loadRevision = 0;
+    this.onReady = null;
+    this.onError = null;
     this.dom = scene.add.dom(0, 0, container)
       .setOrigin(originX, originY)
       .setDepth(depth)
@@ -55,12 +60,14 @@ export class GifOverlay {
 
   setSource(source) {
     const nextSource = source ?? null;
-    if (this.source === nextSource) {
+    if (this.source === nextSource && (this.ready || !nextSource)) {
       if (!nextSource) this.dom.setVisible(false);
       return;
     }
+
     this.source = nextSource;
     this.sequence = null;
+    this.frameIndex = -1;
     this.currentSheetUrl = null;
     this.container.style.backgroundImage = 'none';
     this.container.style.backgroundSize = '';
@@ -68,12 +75,18 @@ export class GifOverlay {
     this.container.style.width = this.width + 'px';
     this.container.style.height = this.height + 'px';
     this.image.style.display = 'block';
-    if (this.source) {
-      this.image.src = this.source;
-    } else {
+
+    if (!nextSource) {
+      this.loadRevision += 1;
+      this.ready = false;
+      this.image.onload = null;
+      this.image.onerror = null;
       this.image.removeAttribute('src');
       this.dom.setVisible(false);
+      return;
     }
+
+    this.#loadSource(nextSource);
   }
 
   setSequence(sequence) {
@@ -86,12 +99,14 @@ export class GifOverlay {
     this.sequence = sequence;
     this.frameIndex = -1;
     this.currentSheetUrl = null;
-    this.image.removeAttribute('src');
     this.image.style.display = 'none';
     this.container.style.width = sequence.frameWidth + 'px';
     this.container.style.height = sequence.frameHeight + 'px';
-    this.dom.setVisible(true);
+    this.container.style.backgroundImage = 'none';
+    this.container.style.backgroundSize = '';
+    this.container.style.backgroundPosition = '';
     this.setFrame(0);
+    this.#loadSource(sequence.sheets[0].url);
   }
 
   setFrame(index) {
@@ -130,8 +145,29 @@ export class GifOverlay {
     this.dom.setScale(scale);
     this.dom.setAlpha(alpha);
     if (depth !== undefined) this.dom.setDepth(depth);
+    this.visibleRequested = Boolean(visible && this.source);
     this.container.style.transform = flipX ? 'scaleX(-1)' : 'none';
-    this.dom.setVisible(Boolean(visible && this.source));
+    this.dom.setVisible(Boolean(this.visibleRequested && this.ready));
+  }
+
+  #loadSource(source) {
+    const revision = ++this.loadRevision;
+    this.ready = false;
+    this.dom.setVisible(false);
+    this.image.onload = () => {
+      if (revision !== this.loadRevision) return;
+      this.ready = true;
+      this.onReady?.(source);
+      this.dom.setVisible(this.visibleRequested);
+    };
+    this.image.onerror = () => {
+      if (revision !== this.loadRevision) return;
+      this.ready = false;
+      this.dom.setVisible(false);
+      this.onError?.(source);
+    };
+    this.image.removeAttribute('src');
+    this.image.src = source;
   }
 
   destroy() {

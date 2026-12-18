@@ -56,6 +56,12 @@ export class FighterAnimator {
     this.animations = animations;
     this.scene = scene ?? sprite.scene ?? null;
     this.overlay = this.scene ? new GifOverlay(this.scene, { width: 150, height: 100, depth: 101 }) : null;
+    if (this.overlay) {
+      this.overlay.onReady = () => {
+        if (this.currentGif && this.overlay.ready) this.sprite.setVisible?.(false);
+      };
+      this.overlay.onError = () => this.sprite.setVisible?.(true);
+    }
     this.state = null;
     this.forcedState = null;
     this.lastFighter = null;
@@ -142,6 +148,7 @@ export class FighterAnimator {
     this.animationElapsedMs = 0;
     this.animationSequence = null;
     this.sprite.stop();
+    this.sprite.setVisible?.(true);
     const transformedTexture = spriteKeyFor(this.rangerId, this.gender, fighter.transformed);
     this.sprite.setTexture(transformedTexture || this.fallbackTexture);
     this.sprite.setOrigin(0.5, 1);
@@ -167,7 +174,7 @@ export class FighterAnimator {
       } else {
         this.overlay.setSource(source);
       }
-      this.sprite.setVisible?.(!source);
+      if (source && this.overlay.ready) this.sprite.setVisible?.(false);
       if (source) return;
     }
     if (!this.overlay && source) {

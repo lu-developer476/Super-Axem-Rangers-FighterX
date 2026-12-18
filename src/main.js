@@ -5,13 +5,6 @@ import { MenuScene } from './presentation/scenes/MenuScene.js';
 import { CinematicScene } from './presentation/scenes/CinematicScene.js';
 import { FightScene } from './presentation/scenes/FightScene.js';
 import { HaxeMinigameScene } from './presentation/scenes/HaxeMinigameScene.js';
-import faviconUrl from '../art/source/favicon.gif?url';
-
-const favicon = document.createElement('link');
-favicon.rel = 'icon';
-favicon.type = 'image/gif';
-favicon.href = faviconUrl;
-document.head.appendChild(favicon);
 
 const startGame = async () => {
   // Phaser rasteriza sus textos en canvas: esperar a la fuente evita capturar el fallback.
