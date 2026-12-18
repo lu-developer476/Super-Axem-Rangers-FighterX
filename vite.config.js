@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Rutas relativas: funciona en la raíz (Vercel) y en subdirectorios (GitHub Pages).
-  base: './',
+  // La aplicación se publica desde la raíz del dominio.
+  base: '/',
   build: {
     outDir: 'dist',
     // Los sprites se importan desde art/source: se emiten siempre como archivos, nunca en base64.

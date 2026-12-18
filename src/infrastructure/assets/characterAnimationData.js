@@ -2,8 +2,8 @@ import { RANGER_IDS } from '../../domain/rangers/rangerCatalog.js';
 
 // Un único estándar de tamaño para los cinco Rangers. La orientación nativa
 // solo cambia para Red; profundidad y altura se aplican después en FighterView.
-const DISPLAY_HEIGHT = 83;
-const RENDER_SCALE = 0.82;
+const DISPLAY_HEIGHT = 104;
+const RENDER_SCALE = 0.92;
 const characterData = (facing = 1) => Object.freeze({
   spriteFacing: Object.freeze({ male: facing, female: facing }),
   displayHeight: DISPLAY_HEIGHT,

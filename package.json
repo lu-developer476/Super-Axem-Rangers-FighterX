@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Juego de pelea retro con Phaser, desplegable en Vercel",
+  "description": "Juego arcade de combate retro con Phaser y minijuegos HaxeFlixel",
   "engines": {
     "node": ">=22"
   },

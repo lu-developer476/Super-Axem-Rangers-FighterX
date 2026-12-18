@@ -32,8 +32,8 @@ class AxemRaceState extends RaceBaseState
     static inline var BIKE_FRAME_WIDTH:Float = 150;
     static inline var BIKE_FRAME_HEIGHT:Float = 100;
     // Ambas motos comparten caja lógica y escala por profundidad.
-    static inline var BIKE_SCALE:Float = 0.60;
-    static inline var FAR_LANE_SCALE:Float = 0.46;
+    static inline var BIKE_SCALE:Float = 0.72;
+    static inline var FAR_LANE_SCALE:Float = 0.56;
     static inline var MAX_LIVES:Int = 3;
     static final DISTANCES:Array<Int> = [20000, 50000];
 
@@ -127,18 +127,18 @@ class AxemRaceState extends RaceBaseState
         opponentDown.flipX = false;
 
         livesLabel = addLabel(360, 38, 112, "VIDAS: " + lives, 6, FlxColor.WHITE);
-        addLabel(8, 54, 92, "NARANJA", 5, FlxColor.CYAN);
-        opponentNameLabel = addLabel(250, 54, 92, "ROJO", 5, FlxColor.RED);
-        var playerHealthBack = new FlxSprite(8, 64);
+        addLabel(8, 238, 92, "NARANJA", 5, FlxColor.fromRGB(255, 153, 48));
+        opponentNameLabel = addLabel(250, 238, 92, "ROJO", 5, FlxColor.RED);
+        var playerHealthBack = new FlxSprite(8, 248);
         playerHealthBack.makeGraphic(96, 7, FlxColor.fromRGB(35, 35, 35));
         add(playerHealthBack);
-        playerHealthFill = new FlxSprite(9, 65);
-        playerHealthFill.makeGraphic(94, 5, FlxColor.LIME);
+        playerHealthFill = new FlxSprite(9, 249);
+        playerHealthFill.makeGraphic(94, 5, FlxColor.fromRGB(255, 137, 32));
         add(playerHealthFill);
-        var opponentHealthBack = new FlxSprite(250, 64);
+        var opponentHealthBack = new FlxSprite(250, 248);
         opponentHealthBack.makeGraphic(96, 7, FlxColor.fromRGB(35, 35, 35));
         add(opponentHealthBack);
-        opponentHealthFill = new FlxSprite(251, 65);
+        opponentHealthFill = new FlxSprite(251, 249);
         opponentHealthFill.makeGraphic(94, 5, FlxColor.RED);
         add(opponentHealthFill);
 

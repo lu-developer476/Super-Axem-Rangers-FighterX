@@ -20,8 +20,8 @@ class LandRaceState extends RaceBaseState
     static inline var BOMB_SPACING:Float = 5000;
     static inline var PLAYER_START_X:Float = RaceBaseState.START_LINE_X;
     // Escalas de profundidad; el suelo se calcula según el mapa activo.
-    static inline var FAR_RUNNER_SCALE:Float = 0.34;
-    static inline var NEAR_RUNNER_SCALE:Float = 0.40;
+    static inline var FAR_RUNNER_SCALE:Float = 0.48;
+    static inline var NEAR_RUNNER_SCALE:Float = 0.58;
     static inline var TRACK_SCALE:Float = 0.14;
 
     var playerModes:Map<String, RaceGifSprite>;
