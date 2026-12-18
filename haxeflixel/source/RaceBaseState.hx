@@ -244,7 +244,7 @@ class RaceBaseState extends FlxState
     public function exitToMenu():Void
     {
         #if html5
-        Browser.window.parent.postMessage({ type: "axem-minigame-exit" }, "*");
+        Browser.window.parent.postMessage({ type: "axem-minigame-exit" }, Browser.window.location.origin);
         #else
         FlxG.switchState(new AxemRaceState());
         #end
@@ -258,7 +258,7 @@ class RaceBaseState extends FlxState
             type: "axem-minigame-ready",
             mode: mode,
             mapCount: mapCount
-        }, "*");
+        }, Browser.window.location.origin);
         #end
     }
 
@@ -269,7 +269,7 @@ class RaceBaseState extends FlxState
         Browser.window.parent.postMessage({
             type: "axem-minigame-started",
             mode: mode
-        }, "*");
+        }, Browser.window.location.origin);
         #end
     }
 

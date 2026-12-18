@@ -32,6 +32,7 @@ export class HaxeMinigameScene extends Phaser.Scene {
     this.frame.title = this.mode === 'land' ? 'Carrera terrestre' : 'Carrera Axem';
     this.frame.src = new URL(`${import.meta.env.BASE_URL}minigames/index.html?mode=${this.mode}`, window.location.href).toString();
     this.frame.allow = 'autoplay; fullscreen';
+    this.frame.referrerPolicy = 'strict-origin-when-cross-origin';
     this.frame.setAttribute('allowfullscreen', '');
     Object.assign(this.frame.style, {
       position: 'absolute',
@@ -50,7 +51,11 @@ export class HaxeMinigameScene extends Phaser.Scene {
     gameRoot.appendChild(this.host);
 
     this.handleMessage = (event) => {
-      if (event.source === this.frame?.contentWindow && event.data?.type === 'axem-minigame-exit') {
+      if (
+        event.origin === window.location.origin &&
+        event.source === this.frame?.contentWindow &&
+        event.data?.type === 'axem-minigame-exit'
+      ) {
         this.scene.start('MenuScene');
       }
     };
