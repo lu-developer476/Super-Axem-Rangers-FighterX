@@ -24,24 +24,26 @@ async function validateGif(filename, label, expectedSize = null) {
   return metadata;
 }
 
-function validateHtmlFavicon(filename, label) {
-  const html = filename;
-  const iconTags = [...html.matchAll(/<link\b[^>]*>/gi)]
+function getAttribute(tag, name) {
+  const match = tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, 'i'));
+  return match?.[1] ?? null;
+}
+
+function validateHtmlFavicon(html, label) {
+  const iconTags = [...html.matchAll(/<link\\b[^>]*>/gi)]
     .map(([tag]) => tag)
-    .filter((tag) => /\brel\s*=\s*["'](?:icon|shortcut icon)["']/i.test(tag));
+    .filter((tag) => ['icon', 'shortcut icon'].includes(getAttribute(tag, 'rel')?.toLowerCase()));
 
   assert.equal(iconTags.length, 2, label + ': debe declarar exactamente icon y shortcut icon.');
   for (const rel of ['icon', 'shortcut icon']) {
-    const tag = iconTags.find((candidate) =>
-      new RegExp('\\brel\\s*=\\s*["\\']' + rel.replace(' ', '\\s+') + '["\\']', 'i').test(candidate)
-    );
+    const tag = iconTags.find((candidate) => getAttribute(candidate, 'rel')?.toLowerCase() === rel);
     assert.ok(tag, label + ': falta rel=' + rel + '.');
-    assert.match(tag, /\btype\s*=\s*["']image\/gif["']/i, label + ': el icono debe declarar MIME image/gif.');
-    assert.match(tag, /\bsizes\s*=\s*["']any["']/i, label + ': falta sizes=any.');
-    assert.match(tag, new RegExp('\\bhref\\s*=\\s*["\\']/favicon\\.gif' + CACHE_SUFFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\\']', 'i'),
+    assert.equal(getAttribute(tag, 'type'), 'image/gif', label + ': el icono debe declarar MIME image/gif.');
+    assert.equal(getAttribute(tag, 'sizes'), 'any', label + ': falta sizes=any.');
+    assert.equal(getAttribute(tag, 'href'), `/favicon.gif${CACHE_SUFFIX}`,
       label + ': la pestaña debe cargar /favicon.gif.');
   }
-  assert.doesNotMatch(html, /rel\s*=\s*["'](?:shortcut )?icon["'][^>]*favicon\.(?:ico|png)/i,
+  assert.doesNotMatch(html, /rel\\s*=\\s*["'](?:shortcut )?icon["'][^>]*favicon\\.(?:ico|png)/i,
     label + ': no debe declarar otro favicon.');
 }
 
