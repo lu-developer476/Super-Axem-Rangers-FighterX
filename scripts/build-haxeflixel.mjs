@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECT = path.join(ROOT, 'haxeflixel');
 const OUTPUT = path.join(PROJECT, 'export', 'html5', 'bin');
-const PUBLIC_OUTPUT = path.join(ROOT, 'public', 'minigames');
+const PUBLIC_OUTPUT = path.join(ROOT, 'public', 'arcade', 'races');
 const SOURCE_ROOT = path.join(ROOT, 'art', 'source');
 
 // Lime cambia estos sellos en cada compilación aunque el contenido sea idéntico.
@@ -250,7 +250,7 @@ async function main() {
       path.join(raceAssetsOutput, asset.destination),
     );
   }
-  console.log('HaxeFlixel compilado; mapas, animaciones GIF y favicon copiados a public/minigames/.');
+  console.log('HaxeFlixel compilado; mapas, animaciones GIF y favicon copiados a public/arcade/races/.');
 }
 
 main().catch((error) => {
