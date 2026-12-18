@@ -6,10 +6,18 @@ import {
 } from './combatGifManifest.js';
 
 describe('GIF auténticos de combate y cinemáticas', () => {
-  it('asigna un GIF de battle-pose existente a cada Ranger jugable', () => {
-    expect(cinematicPoseGifFor('orange')).toContain('axem-orange-battle-pose.gif');
-    expect(cinematicPoseGifFor('white')).toContain('axem-white-battle-pose.gif');
-    expect(cinematicPoseGifFor('red')).toContain('axem-red-aura-battle-channelling-pose.gif');
+  it('usa idle en reposo y levitate para Pink y Violet durante las cinemáticas', () => {
+    for (const rangerId of ['orange', 'white', 'red']) {
+      expect(cinematicPoseGifFor(rangerId)).toBe(fighterGifFor(rangerId, 'idle'));
+    }
+    expect(cinematicPoseGifFor('pink')).toBe(fighterGifFor('pink', 'levitate'));
+    expect(cinematicPoseGifFor('violet')).toBe(fighterGifFor('violet', 'levitate'));
+    expect(fighterGifFor('pink', 'levitate')).toContain('axem-pink-idle.gif');
+    expect(fighterGifFor('violet', 'levitate')).toContain('axem-violet-idle.gif');
+  });
+
+  it('mantiene el GIF de levitación específico de Red', () => {
+    expect(fighterGifFor('red', 'levitate')).toContain('axem-red-levitate.gif');
   });
 
   it('selecciona GIF de movimiento para cada personaje y sus estados', () => {
