@@ -30,7 +30,7 @@ function getAttribute(tag, name) {
 }
 
 function validateHtmlFavicon(html, label) {
-  const iconTags = [...html.matchAll(/<link\\b[^>]*>/gi)]
+  const iconTags = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(([tag]) => tag)
     .filter((tag) => ['icon', 'shortcut icon'].includes(getAttribute(tag, 'rel')?.toLowerCase()));
 
@@ -43,7 +43,7 @@ function validateHtmlFavicon(html, label) {
     assert.equal(getAttribute(tag, 'href'), `/favicon.gif${CACHE_SUFFIX}`,
       label + ': la pestaña debe cargar /favicon.gif.');
   }
-  assert.doesNotMatch(html, /rel\\s*=\\s*["'](?:shortcut )?icon["'][^>]*favicon\\.(?:ico|png)/i,
+  assert.doesNotMatch(html, /rel\s*=\\s*["'](?:shortcut )?icon["'][^>]*favicon\.(?:ico|png)/i,
     label + ': no debe declarar otro favicon.');
 }
 
