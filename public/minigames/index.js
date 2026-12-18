@@ -4751,6 +4751,7 @@ flixel_FlxState.prototype = $extend(flixel_group_FlxTypedContainer.prototype,{
 var RaceBaseState = function() {
 	this.progressBarFill = null;
 	this.progressBarTrack = null;
+	this.laneRails = [];
 	this.laneMarkers = [];
 	this.laneMarkerOffset = 0;
 	this.backgroundCategory = "";
@@ -4886,23 +4887,51 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 				color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
 				markerColor = color;
 			}
+			var rail = new flixel_FlxSprite(0,0);
+			rail.makeGraphic(480,1,markerColor);
+			rail.set_alpha(0.18);
+			rail.set_antialiasing(false);
+			rail.scrollFactor.set(0,0);
+			this.laneRails.push(rail);
+			this.add(rail);
+			var rail = new flixel_FlxSprite(0,0);
+			rail.makeGraphic(480,1,markerColor);
+			rail.set_alpha(0.09);
+			rail.set_antialiasing(false);
+			rail.scrollFactor.set(0,0);
+			this.laneRails.push(rail);
+			this.add(rail);
 			var _g = 0;
-			while(_g < 12) {
+			while(_g < 14) {
 				var _ = _g++;
 				var marker = new flixel_FlxSprite(0,0);
-				marker.makeGraphic(10,1,markerColor);
-				marker.set_alpha(0.28);
+				marker.makeGraphic(12,1,markerColor);
+				marker.set_alpha(0.34);
 				marker.set_antialiasing(false);
 				marker.scrollFactor.set(0,0);
 				this.laneMarkers.push(marker);
 				this.add(marker);
 			}
+			var rail = new flixel_FlxSprite(0,0);
+			rail.makeGraphic(480,1,markerColor);
+			rail.set_alpha(0.18);
+			rail.set_antialiasing(false);
+			rail.scrollFactor.set(0,0);
+			this.laneRails.push(rail);
+			this.add(rail);
+			var rail = new flixel_FlxSprite(0,0);
+			rail.makeGraphic(480,1,markerColor);
+			rail.set_alpha(0.09);
+			rail.set_antialiasing(false);
+			rail.scrollFactor.set(0,0);
+			this.laneRails.push(rail);
+			this.add(rail);
 			var _g = 0;
-			while(_g < 12) {
+			while(_g < 14) {
 				var _ = _g++;
 				var marker = new flixel_FlxSprite(0,0);
-				marker.makeGraphic(18,2,markerColor);
-				marker.set_alpha(0.44);
+				marker.makeGraphic(20,2,markerColor);
+				marker.set_alpha(0.52);
 				marker.set_antialiasing(false);
 				marker.scrollFactor.set(0,0);
 				this.laneMarkers.push(marker);
@@ -4916,13 +4945,23 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 			return;
 		}
 		var _g = 0;
+		var _g1 = this.laneRails.length;
+		while(_g < _g1) {
+			var index = _g++;
+			var lane = index / 2 | 0;
+			var railIndex = index % 2;
+			var rail = this.laneRails[index];
+			rail.set_x(0);
+			rail.set_y(this.laneGroundLine(this.backgroundCategory,this.backgroundAssetPath,lane) - (railIndex == 0 ? 12 : 7));
+		}
+		var _g = 0;
 		var _g1 = this.laneMarkers.length;
 		while(_g < _g1) {
 			var index = _g++;
-			var lane = index / 12 | 0;
-			var markerIndex = index % 12;
+			var lane = index / 14 | 0;
+			var markerIndex = index % 14;
 			var marker = this.laneMarkers[index];
-			marker.set_x(markerIndex * 44 - this.laneMarkerOffset - 8);
+			marker.set_x(markerIndex * 38 - this.laneMarkerOffset - 8);
 			marker.set_y(this.laneGroundLine(this.backgroundCategory,this.backgroundAssetPath,lane) - (lane == 0 ? 5 : 8));
 		}
 	}
@@ -4933,11 +4972,16 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 		var offset = distance * factor % this.backgroundWidth;
 		this.backgroundA.set_x(-offset);
 		this.backgroundB.set_x(this.backgroundWidth - offset);
-		this.laneMarkerOffset = distance * factor * 2.6 % 44;
+		this.laneMarkerOffset = distance * factor * 2.6 % 38;
 		this.updateLaneMarkers();
 	}
 	,addProgressBar: function(x,y,width,color) {
-		this.progressBarTrack = new flixel_FlxSprite(x,y);
+		var glow = new flixel_FlxSprite(x - 2,y - 2);
+		glow.makeGraphic(width + 4,8,color);
+		glow.set_alpha(0.16);
+		glow.scrollFactor.set(0,0);
+		this.add(glow);
+		this.progressBarTrack = new flixel_FlxSprite(x,y - 1);
 		var tmp = this.progressBarTrack;
 		var color1 = flixel_util_FlxColor._new();
 		var Alpha = 255;
@@ -4945,15 +4989,15 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 			Alpha = 255;
 		}
 		color1 &= -16711681;
-		color1 |= 851968;
+		color1 |= 458752;
 		color1 &= -65281;
-		color1 |= 4608;
+		color1 |= 3072;
 		color1 &= -256;
-		color1 |= 30;
+		color1 |= 23;
 		color1 &= 16777215;
 		color1 |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
-		tmp.makeGraphic(width,4,color1);
-		this.progressBarTrack.set_alpha(0.92);
+		tmp.makeGraphic(width,6,color1);
+		this.progressBarTrack.set_alpha(0.96);
 		this.progressBarTrack.scrollFactor.set(0,0);
 		this.add(this.progressBarTrack);
 		this.progressBarFill = new flixel_FlxSprite(x,y + 1);
@@ -5010,6 +5054,71 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 	}
 	,addHeader: function(title,controls) {
 		this.controlsHint = controls;
+		var accent;
+		if(this.backgroundCategory == "racing") {
+			var color = flixel_util_FlxColor._new();
+			var Alpha = 255;
+			if(Alpha == null) {
+				Alpha = 255;
+			}
+			color &= -16711681;
+			color |= 16711680;
+			color &= -65281;
+			color |= 42240;
+			color &= -256;
+			color |= 91;
+			color &= 16777215;
+			color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+			accent = color;
+		} else {
+			var color = flixel_util_FlxColor._new();
+			var Alpha = 255;
+			if(Alpha == null) {
+				Alpha = 255;
+			}
+			color &= -16711681;
+			color |= 5111808;
+			color &= -65281;
+			color |= 54784;
+			color &= -256;
+			color |= 235;
+			color &= 16777215;
+			color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+			accent = color;
+		}
+		var panel = new flixel_FlxSprite(0,0);
+		var color = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color &= -16711681;
+		color |= 262144;
+		color &= -65281;
+		color |= 2304;
+		color &= -256;
+		color |= 19;
+		color &= 16777215;
+		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		panel.makeGraphic(480,35,color);
+		panel.set_alpha(0.84);
+		panel.scrollFactor.set(0,0);
+		this.add(panel);
+		var accentBar = new flixel_FlxSprite(7,8);
+		accentBar.makeGraphic(3,19,accent);
+		accentBar.set_alpha(0.95);
+		accentBar.scrollFactor.set(0,0);
+		this.add(accentBar);
+		var topEdge = new flixel_FlxSprite(0,0);
+		topEdge.makeGraphic(480,1,accent);
+		topEdge.set_alpha(0.72);
+		topEdge.scrollFactor.set(0,0);
+		this.add(topEdge);
+		var bottomEdge = new flixel_FlxSprite(0,34);
+		bottomEdge.makeGraphic(480,1,accent);
+		bottomEdge.set_alpha(0.52);
+		bottomEdge.scrollFactor.set(0,0);
+		this.add(bottomEdge);
 		this.status = this.addLabel(8,7,464,title,10,-1);
 		var tmp = this.controlsHint;
 		var color = flixel_util_FlxColor._new();
@@ -6002,7 +6111,7 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 			var action = actions[_g];
 			++_g;
 			var assetPath = "assets/races/" + prefix + action + ".gif";
-			var sprite = new RaceGifSprite(assetPath,x,y,150,100,scale,scale,action == "idle");
+			var sprite = new RaceGifSprite(assetPath,x,y,150,100,scale,scale,action == "idle","runner-" + (isPlayer ? "player-" : "rival-") + action);
 			result.h[action] = sprite;
 		}
 		return result;
@@ -6069,13 +6178,17 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 			sprite.setVisible(isActive);
 			sprite.x = x;
 			sprite.y = y;
+			sprite.shadowOffsetY = 0;
 			sprite.angle = 0;
 			sprite.flipX = facing != nativeFacing;
 			if(isActive && visualAction == "jump" && this.playerActionDurationMs > 0) {
 				var progress = Math.max(0,Math.min(1,1 - this.playerActionMs / this.playerActionDurationMs));
-				sprite.y = y - Math.sin(progress * Math.PI) * 24;
+				var lift = Math.sin(progress * Math.PI) * 24;
+				sprite.y = y - lift;
+				sprite.shadowOffsetY = -lift;
 			} else if(isActive && visualAction == "roll") {
 				sprite.y = y + 8;
+				sprite.shadowOffsetY = 8;
 			}
 			sprite.sync();
 		}
@@ -6270,7 +6383,7 @@ ManifestResources.init = function(config) {
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$nokiafc22_$ttf);
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$monsterrat_$ttf);
 	var bundle;
-	var data = "{\"name\":null,\"assets\":\"aoy4:sizei8220y4:typey5:MUSICy2:idy26:flixel%2Fsounds%2Fbeep.mp3y9:pathGroupaR4y26:flixel%2Fsounds%2Fbeep.ogghy7:preloadtgoR0i39706R1R2R3y28:flixel%2Fsounds%2Fflixel.mp3R5aR8y28:flixel%2Fsounds%2Fflixel.ogghR7tgoR0i33629R1y5:SOUNDR3R9R5aR8R9hgoR0i6840R1R10R3R6R5aR4R6hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y57:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fship-access.pngR0i136363R1R19R3R21R7tgoR17y52:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fsubway.pngR0i85630R1R19R3R22R7tgoR17y47:assets%2Fmaps%2Fminigames%2Fracing%2Fcastle.pngR0i17903R1R19R3R23R7tgoR17y46:assets%2Fmaps%2Fminigames%2Fracing%2Ftrain.pngR0i30548R1R19R3R24R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR25hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR26hR7tgoR17y25:assets%2Fraces%2Fbomb.pngR0i65737R1R19R3R27R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
+	var data = "{\"name\":null,\"assets\":\"aoy4:sizei39706y4:typey5:MUSICy2:idy28:flixel%2Fsounds%2Fflixel.mp3y9:pathGroupaR4y28:flixel%2Fsounds%2Fflixel.ogghy7:preloadtgoR0i8220R1R2R3y26:flixel%2Fsounds%2Fbeep.mp3R5aR8y26:flixel%2Fsounds%2Fbeep.ogghR7tgoR0i33629R1y5:SOUNDR3R6R5aR4R6hgoR0i6840R1R10R3R9R5aR8R9hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y57:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fship-access.pngR0i136363R1R19R3R21R7tgoR17y52:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fsubway.pngR0i85630R1R19R3R22R7tgoR17y47:assets%2Fmaps%2Fminigames%2Fracing%2Fcastle.pngR0i17903R1R19R3R23R7tgoR17y46:assets%2Fmaps%2Fminigames%2Fracing%2Ftrain.pngR0i30548R1R19R3R24R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR25hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR26hR7tgoR17y25:assets%2Fraces%2Fbomb.pngR0i65737R1R19R3R27R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
 	var manifest = lime_utils_AssetManifest.parse(data,ManifestResources.rootPath);
 	var library = lime_utils_AssetLibrary.fromManifest(manifest);
 	lime_utils_Assets.registerLibrary("default",library);
@@ -6620,6 +6733,7 @@ var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,
 	if(frameWidth == null) {
 		frameWidth = 150;
 	}
+	this.shadowOffsetY = 0;
 	this.visible = true;
 	this.flipX = false;
 	this.angle = 0;
@@ -6633,6 +6747,18 @@ var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,
 	this.visible = visible;
 	RaceGifSprite.ensureLayer();
 	if(RaceGifSprite.layer != null) {
+		var hasGroundShadow = StringTools.startsWith(viewId,"player-") || StringTools.startsWith(viewId,"opponent-") || StringTools.startsWith(viewId,"runner-");
+		if(hasGroundShadow) {
+			this.shadowElement = window.document.createElement("div");
+			this.shadowElement.style.position = "absolute";
+			this.shadowElement.style.background = "rgba(0, 0, 0, 0.62)";
+			this.shadowElement.style.borderRadius = "50%";
+			this.shadowElement.style.filter = "blur(1.4px)";
+			this.shadowElement.style.pointerEvents = "none";
+			this.shadowElement.style.userSelect = "none";
+			this.shadowElement.style.willChange = "left, top, width, height";
+			RaceGifSprite.layer.appendChild(this.shadowElement);
+		}
 		this.element = window.document.createElement("img");
 		this.element.setAttribute("alt","");
 		this.element.setAttribute("draggable","false");
@@ -6646,7 +6772,7 @@ var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,
 		this.element.style.width = "0";
 		this.element.style.height = "0";
 		this.element.style.objectFit = "fill";
-		this.element.style.filter = "none";
+		this.element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.88)) saturate(1.08) contrast(1.04)";
 		this.element.style.imageRendering = "crisp-edges";
 		this.element.style.pointerEvents = "none";
 		this.element.style.userSelect = "none";
@@ -6716,11 +6842,26 @@ RaceGifSprite.prototype = {
 		}
 		this.element.style.transform = transform == "" ? "none" : transform;
 		this.element.style.display = this.visible ? "block" : "none";
+		if(this.shadowElement != null) {
+			var shadowWidth = this.frameWidth * this.scaleX * 0.64;
+			var shadowHeight = Math.max(2,5 * this.scaleY);
+			var shadowLeft = this.x + this.frameWidth * this.scaleX * 0.18;
+			var shadowTop = this.y + this.frameHeight * this.scaleY - this.shadowOffsetY * this.scaleY - shadowHeight * 0.5;
+			this.shadowElement.style.left = Std.string(shadowLeft / 480 * 100) + "%";
+			this.shadowElement.style.top = Std.string(shadowTop / 270 * 100) + "%";
+			this.shadowElement.style.width = Std.string(shadowWidth / 480 * 100) + "%";
+			this.shadowElement.style.height = Std.string(shadowHeight / 270 * 100) + "%";
+			this.shadowElement.style.display = this.visible ? "block" : "none";
+		}
 	}
 	,destroy: function() {
+		if(this.shadowElement != null && this.shadowElement.parentNode != null) {
+			this.shadowElement.parentNode.removeChild(this.shadowElement);
+		}
 		if(this.element != null && this.element.parentNode != null) {
 			this.element.parentNode.removeChild(this.element);
 		}
+		this.shadowElement = null;
 		this.element = null;
 	}
 	,__class__: RaceGifSprite
