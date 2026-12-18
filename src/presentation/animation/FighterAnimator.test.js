@@ -1,52 +1,76 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FighterAnimator } from './FighterAnimator.js';
+import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 
 function createAnimator() {
-  const sprite = { play: vi.fn(), stop: vi.fn(), setTexture: vi.fn(), setOrigin: vi.fn() };
+  const sprite = {
+    stop: vi.fn(),
+    setOrigin: vi.fn(),
+    setVisible: vi.fn(),
+  };
   const animations = { exists: vi.fn(() => true) };
-  return { animator: new FighterAnimator(sprite, 'orange', 'male', 'ranger-male-orange', animations), sprite, animations };
+  return {
+    animator: new FighterAnimator(sprite, 'orange', 'male', null, animations),
+    sprite,
+    animations,
+  };
 }
-const fighter = (state, extra = {}) => ({ state, stateTimeMs: 50, elapsedMs: 50, position: { z: 0 }, powerUps: {}, ...extra });
 
-describe('FighterAnimator con secuencias de Axem Red recoloreadas', () => {
-  it('reproduce las tiras de sprites asociadas a los estados', () => {
+const fighter = (state, extra = {}) => ({
+  id: 'orange',
+  state,
+  stateTimeMs: 50,
+  elapsedMs: 50,
+  position: { z: 0 },
+  attackComboIndex: 1,
+  transformed: false,
+  ...extra,
+});
+
+describe('FighterAnimator con GIF originales', () => {
+  it('selecciona el GIF correspondiente a cada estado sin recurrir a sprites PNG', () => {
     const { animator, sprite } = createAnimator();
     const states = [
-      ['idle', 'axem-orange-idle'], ['walk', 'axem-orange-run'], ['dash', 'axem-orange-dash'],
-      ['attack', 'axem-orange-attack'], ['special-attack', 'axem-orange-charge'],
-      ['block', 'axem-orange-guard'], ['hurt', 'axem-orange-hurt-combo'],
-      ['teleport', 'axem-orange-teleport'], ['ko', 'axem-orange-ko'],
+      ['idle', 'idle'],
+      ['walk', 'run'],
+      ['dash', 'dash'],
+      ['attack', 'attack-01'],
+      ['special-attack', 'charge'],
+      ['block', 'block'],
+      ['hurt', 'hit'],
+      ['teleport', 'teleport'],
     ];
-    animator.update(fighter('walk'));
-    expect(sprite.setOrigin).toHaveBeenLastCalledWith(0.5, 1);
-    // La llamada inicial comprueba la orientación vertical del estado walk;
-    // la secuencia de estados se verifica desde un registro limpio.
-    sprite.play.mockClear();
-    for (const [state] of states) animator.update(fighter(state));
-    expect(sprite.play.mock.calls.map(([key]) => key)).toEqual(states.map(([, key]) => key));
-    expect(sprite.setTexture).toHaveBeenCalledWith('ranger-male-orange');
-    expect(sprite.setOrigin).toHaveBeenLastCalledWith(0.5, expect.any(Number));
+
+    for (const [state, action] of states) {
+      animator.update(fighter(state));
+      expect(animator.currentGif).toBe(fighterGifFor('orange', action, false));
+    }
+
+    expect(sprite.setVisible).toHaveBeenCalledWith(false);
+    expect(sprite.stop).toHaveBeenCalled();
   });
-  it('usa defeated.gif cuando el personaje dispone de una animación específica de derrota', () => {
-    const { animator, sprite } = createAnimator();
+
+  it('usa el GIF específico de derrota', () => {
+    const { animator } = createAnimator();
     animator.update(fighter('idle'));
     animator.showDefeated();
-    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-defeated', true);
+    expect(animator.currentGif).toBe(resultGifFor('orange', 'defeated'));
   });
-  it('no reproduce animaciones no cargadas', () => {
-    const { animator, sprite, animations } = createAnimator();
-    animations.exists.mockReturnValue(false);
-    animator.update(fighter('idle'));
-    expect(sprite.play).not.toHaveBeenCalled();
-  });
-  it('fuerza la animación de victoria y vuelve al reposo', () => {
-    const { animator, sprite } = createAnimator();
+
+  it('fuerza el GIF de victoria y vuelve a seleccionar el GIF de reposo', () => {
+    const { animator } = createAnimator();
     animator.update(fighter('idle'));
     animator.showVictory();
-    animator.update(fighter('idle', { elapsedMs: 120 }));
-    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-ko', true);
+    expect(animator.currentGif).toBe(resultGifFor('orange', 'victory'));
+
     animator.clearForcedState();
     animator.update(fighter('idle'));
-    expect(sprite.play).toHaveBeenLastCalledWith('axem-orange-idle', true);
+    expect(animator.currentGif).toBe(fighterGifFor('orange', 'idle', false));
+  });
+
+  it('selecciona la variante transformada cuando está disponible', () => {
+    const { animator } = createAnimator();
+    animator.update(fighter('idle', { transformed: true }));
+    expect(animator.currentGif).toBe(fighterGifFor('orange', 'idle', true));
   });
 });
