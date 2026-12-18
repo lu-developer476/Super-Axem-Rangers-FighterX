@@ -15,6 +15,25 @@ export const UI_SPACING = Object.freeze({
   menuButtonRowGap: 10,
 });
 
+// Un único marco para todos los modales del juego (480 × 270).
+export const MODAL_SIZE = Object.freeze({
+  width: 430,
+  height: 214,
+});
+
+export const getModalFrame = (gameWidth, gameHeight) => {
+  const bottom = gameHeight - UI_SPACING.modalFooterReserve;
+  const top = bottom - MODAL_SIZE.height;
+  return Object.freeze({
+    x: gameWidth / 2,
+    y: (top + bottom) / 2,
+    top,
+    bottom,
+    width: MODAL_SIZE.width,
+    height: MODAL_SIZE.height,
+  });
+};
+
 // Geometría propia del tutorial: incluye las seis filas y el botón VOLVER dentro
 // del mismo rango de mapeo, sin que el clamp mande ambos al borde inferior.
 export const TUTORIAL_MODAL_LAYOUT = Object.freeze({

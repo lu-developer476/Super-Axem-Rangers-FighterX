@@ -6,7 +6,7 @@ import { AI_ONLY_RANGER_VARIANTS, PLAYER_SELECTABLE_RANGERS, genderForRanger } f
 import { COMBAT_MODES, VERSUS_MODES, getCombatMode, getVersusMode } from '../../domain/match/matchModes.js';
 import { menuSpriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
 import { playMenuMusic } from '../../infrastructure/audio/GameMusic.js';
-import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from '../views/uiLayout.js';
+import { contentWidth, getModalFrame, getStackedButtonPositions, insetSize, mapPanelY, MODAL_SIZE, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from '../views/uiLayout.js';
 import { configureGameViewport } from '../views/viewport.js';
 
 
@@ -73,7 +73,7 @@ export class MenuScene extends Phaser.Scene {
     this.selectedIndex = 0;
     this.matchSetup = {};
     this.characterSlot = 0;
-    this.panelWidth = 282;
+    this.panelWidth = MODAL_SIZE.width;
     this.stagePage = 0;
   }
 
@@ -182,19 +182,16 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5, 1).setScale(150 / artwork.height).setDepth(1);
     this.ui.add(orange);
   }
-  #beginPage(title, width = 282, height = 120) {
+  #beginPage(title) {
     this.#clearTrainingPickerKeyboard();
     this.trainingColorPicker = null;
     this.ui.removeAll(true);
     this.buttons = [];
     this.selectedIndex = 0;
-    this.panelWidth = width;
 
-    // Todos los paneles reservan una franja inferior libre y se ajustan al alto real.
-    const safeBottom = GAME_HEIGHT - UI_SPACING.modalFooterReserve;
-    const panelY = Math.min(171, safeBottom - height / 2);
-    const panelTop = panelY - height / 2;
-    const panelBottom = panelY + height / 2;
+    const frame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
+    const { x: panelX, y: panelY, top: panelTop, bottom: panelBottom, width, height } = frame;
+    this.panelWidth = width;
     this.panelLayout = {
       sourceTop: 122,
       sourceBottom: 239,
@@ -205,16 +202,16 @@ export class MenuScene extends Phaser.Scene {
     const isHome = this.page === 'home';
     this.titleArt?.setVisible(isHome);
     const shadow = this.add.rectangle(
-      GAME_WIDTH / 2 + 3, panelY + 3, width, height, 0x06040b, isHome ? 0.16 : 0.92,
+      panelX + 3, panelY + 3, width, height, 0x06040b, isHome ? 0.16 : 0.92,
     );
     const panel = this.add.rectangle(
-      GAME_WIDTH / 2, panelY, width, height, isHome ? 0x000000 : 0x100d1e, isHome ? 1 : 0.98,
+      panelX, panelY, width, height, isHome ? 0x000000 : 0x100d1e, isHome ? 1 : 0.98,
     ).setStrokeStyle(isHome ? 0 : 1, 0x9277a8, isHome ? 0 : 0.95);
     const inset = this.add.rectangle(
-      GAME_WIDTH / 2, panelY, insetSize(width), insetSize(height), 0x000000, 0,
+      panelX, panelY, insetSize(width), insetSize(height), 0x000000, 0,
     ).setStrokeStyle(isHome ? 0 : 1, 0x3a2c50, isHome ? 0 : 0.9);
     const accent = this.add.rectangle(
-      GAME_WIDTH / 2,
+      panelX,
       panelTop + UI_SPACING.modalHeaderRuleInset,
       width - 24,
       1,
@@ -224,7 +221,7 @@ export class MenuScene extends Phaser.Scene {
     this.ui.add([shadow, panel, inset, accent]);
 
     if (title) {
-      this.#addText(title, GAME_WIDTH / 2, 122, {
+      this.#addText(title, panelX, 122, {
         fontSize: this.page === 'credits' ? '8px' : '12px',
         color: '#f7cf83',
         letterSpacing: 1,
@@ -238,48 +235,48 @@ export class MenuScene extends Phaser.Scene {
     this.ui.removeAll(true);
     this.buttons = [];
     this.selectedIndex = 0;
-    this.panelWidth = 380;
 
-    const veil = this.add.rectangle(GAME_WIDTH / 2, 135, GAME_WIDTH, 270, 0x000000, 0.84)
-      .setInteractive();
-    const panelY = 160;
-    const panelHeight = 146;
-    const panelTop = panelY - panelHeight / 2;
-    const panelBottom = panelY + panelHeight / 2;
+    const frame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
+    const { x: panelX, y: panelY, top: panelTop, bottom: panelBottom, width, height } = frame;
+    this.panelWidth = width;
     this.panelLayout = {
-      sourceTop: 130,
-      sourceBottom: 220,
+      sourceTop: 122,
+      sourceBottom: 266,
       targetTop: panelTop + UI_SPACING.modalTopInset,
       targetBottom: panelBottom - UI_SPACING.modalBottomInset - 9,
+      headerRuleY: panelTop + UI_SPACING.modalHeaderRuleInset,
     };
-    const shadow = this.add.rectangle(GAME_WIDTH / 2 + 3, panelY + 3, this.panelWidth, panelHeight, 0x06040b, 0.95);
-    const panel = this.add.rectangle(GAME_WIDTH / 2, panelY, this.panelWidth, panelHeight, 0x100d1e, 0.99)
+
+    const veil = this.add.rectangle(panelX, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.84)
+      .setInteractive();
+    const shadow = this.add.rectangle(panelX + 3, panelY + 3, width, height, 0x06040b, 0.95);
+    const panel = this.add.rectangle(panelX, panelY, width, height, 0x100d1e, 0.99)
       .setStrokeStyle(1, 0xd3a66d, 0.96);
     const inset = this.add.rectangle(
-      GAME_WIDTH / 2,
+      panelX,
       panelY,
-      insetSize(this.panelWidth),
-      insetSize(panelHeight),
+      insetSize(width),
+      insetSize(height),
       0x000000,
       0,
     ).setStrokeStyle(1, 0x4b385c, 0.92);
     const accent = this.add.rectangle(
-      GAME_WIDTH / 2,
+      panelX,
       panelTop + UI_SPACING.modalHeaderRuleInset,
-      this.panelWidth - 24,
+      width - 24,
       1,
       0xd3a66d,
       0.82,
     );
     this.ui.add([veil, shadow, panel, inset, accent]);
 
-    this.#addText(title, GAME_WIDTH / 2, 130, {
+    this.#addText(title, panelX, 130, {
       fontSize: '12px',
       color: '#f7cf83',
       letterSpacing: 1,
     });
     const mode = getVersusMode(this.matchSetup.versusMode);
-    this.#addText(mode.slotLabels[this.characterSlot] ?? 'PERSONAJE', GAME_WIDTH / 2, 149, {
+    this.#addText(mode.slotLabels[this.characterSlot] ?? 'PERSONAJE', panelX, 149, {
       fontSize: '7px',
       color: '#b7a9cb',
     });
@@ -635,7 +632,7 @@ export class MenuScene extends Phaser.Scene {
       this.#addButton('AXEM ' + rangerLabel, 173 + index * 18, () => {
         this.#selectCharacter(rangerId);
       }, {
-        width: 154,
+        width: 230,
         x: GAME_WIDTH / 2,
         fontSize: '7px',
       });

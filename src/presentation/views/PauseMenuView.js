@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
 import { RACE_DISTANCE_OPTIONS } from '../../domain/race/raceCourseRules.js';
-import { contentWidth, insetSize, mapPanelY, UI_SPACING } from './uiLayout.js';
+import { contentWidth, getModalFrame, insetSize, mapPanelY, MODAL_SIZE, UI_SPACING } from './uiLayout.js';
 
 /** Menú superpuesto con paneles y botones de ancho coherente. */
 export class PauseMenuView {
@@ -23,7 +23,7 @@ export class PauseMenuView {
     this.selectedIndex = 0;
     this.showingControls = false;
     this.showingDistanceSelection = false;
-    this.panelWidth = 344;
+    this.panelWidth = MODAL_SIZE.width;
     this.container = scene.add.container(0, 0)
       .setScrollFactor(0)
       .setDepth(30_000)
@@ -33,17 +33,17 @@ export class PauseMenuView {
   showMenu() {
     this.showingControls = false;
     this.showingDistanceSelection = false;
-    this.#beginPanel('PAUSA', 170);
-    this.#addButton('CONTINUAR', 116, this.onResume);
-    this.#addButton(this.minigameControls ? 'CONTROLES' : 'TUTORIAL', 151, () => this.showControls());
-    this.#addButton('VOLVER AL MENÚ', 186, this.onReturnToMenu);
+    this.#beginPanel('PAUSA');
+    this.#addButton('CONTINUAR', 102, this.onResume);
+    this.#addButton(this.minigameControls ? 'CONTROLES' : 'TUTORIAL', 159, () => this.showControls());
+    this.#addButton('VOLVER AL MENÚ', 216, this.onReturnToMenu);
     this.container.setVisible(true);
   }
 
   showDistanceSelection() {
     this.showingControls = false;
     this.showingDistanceSelection = true;
-    this.#beginPanel('DISTANCIA TOTAL', 238);
+    this.#beginPanel('DISTANCIA TOTAL');
     this.#addText('ELEGÍ EL RECORRIDO', 96, {
       fontSize: '8px',
       color: '#e7def5',
@@ -61,7 +61,7 @@ export class PauseMenuView {
     this.showingControls = true;
     if (this.minigameControls) {
       const compact = this.minigameControls.length > 5;
-      this.#beginPanel(this.controlsTitle, 238);
+      this.#beginPanel(this.controlsTitle);
       const firstY = compact ? 103 : 110;
       const lineGap = compact ? 15 : 22;
       this.minigameControls.forEach((line, index) => {
@@ -74,7 +74,7 @@ export class PauseMenuView {
       this.container.setVisible(true);
       return;
     }
-    this.#beginPanel('TUTORIAL', 238);
+    this.#beginPanel('TUTORIAL');
     const instructions = [
       'MOVIMIENTO · FLECHAS ← → · PROFUNDIDAD ↑ ↓',
       'VUELO · Q SUBIR · E BAJAR · C LEVITAR',
@@ -107,26 +107,22 @@ export class PauseMenuView {
     this.buttons[this.selectedIndex]?.action();
   }
 
-  #beginPanel(title, requestedHeight) {
+  #beginPanel(title) {
     this.container.removeAll(true);
     this.buttons = [];
     this.selectedIndex = 0;
 
-    const panelTopLimit = UI_SPACING.modalTopInset;
-    const panelBottomLimit = GAME_HEIGHT - UI_SPACING.modalFooterReserve;
-    const height = Math.min(requestedHeight, panelBottomLimit - panelTopLimit);
-    const panelY = (panelTopLimit + panelBottomLimit) / 2;
-    const panelTop = panelY - height / 2;
-    const panelBottom = panelY + height / 2;
-
-    const shade = this.scene.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.96)
+    const frame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
+    const { x: panelX, y: panelY, top: panelTop, bottom: panelBottom, width, height } = frame;
+    this.panelWidth = width;
+    const shade = this.scene.add.rectangle(panelX, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.96)
       .setInteractive();
-    const shadow = this.scene.add.rectangle(GAME_WIDTH / 2 + 3, panelY + 3, this.panelWidth, height, 0x06040b, 0.96);
-    const panel = this.scene.add.rectangle(GAME_WIDTH / 2, panelY, this.panelWidth, height, 0x100d1e, 0.99)
+    const shadow = this.scene.add.rectangle(panelX + 3, panelY + 3, width, height, 0x06040b, 0.96);
+    const panel = this.scene.add.rectangle(panelX, panelY, width, height, 0x100d1e, 0.99)
       .setStrokeStyle(1, 0xd3a66d, 0.96);
-    const inset = this.scene.add.rectangle(GAME_WIDTH / 2, panelY, insetSize(this.panelWidth), insetSize(height), 0x000000, 0)
+    const inset = this.scene.add.rectangle(panelX, panelY, insetSize(width), insetSize(height), 0x000000, 0)
       .setStrokeStyle(1, 0x4b385c, 0.92);
-    const heading = this.scene.add.text(GAME_WIDTH / 2, panelTop + UI_SPACING.modalTopInset, title, {
+    const heading = this.scene.add.text(panelX, panelTop + UI_SPACING.modalTopInset, title, {
       fontFamily: 'Arial, sans-serif',
       fontStyle: 'normal',
       fontSize: '12px',
@@ -136,9 +132,9 @@ export class PauseMenuView {
     }).setOrigin(0.5);
 
     const headerRule = this.scene.add.rectangle(
-      GAME_WIDTH / 2,
+      panelX,
       panelTop + UI_SPACING.modalHeaderRuleInset,
-      contentWidth(this.panelWidth),
+      contentWidth(width),
       1,
       0xd3a66d,
       0.72,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentWidth, getStackedButtonPositions, insetSize, mapPanelY, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from './uiLayout.js';
+import { contentWidth, getModalFrame, getStackedButtonPositions, insetSize, mapPanelY, MODAL_SIZE, TUTORIAL_MODAL_LAYOUT, UI_SPACING } from './uiLayout.js';
 
 describe('Espaciado compartido de interfaces', () => {
   it('aplica el mismo marco interior a paneles de cualquier tamaño', () => {
@@ -11,6 +11,19 @@ describe('Espaciado compartido de interfaces', () => {
     expect(contentWidth(330)).toBe(318);
     expect(contentWidth(210, UI_SPACING.buttonTextGutter)).toBe(198);
     expect(contentWidth(10, 12)).toBe(0);
+  });
+
+  it('usa exactamente las mismas dimensiones y coordenadas para todos los modales', () => {
+    const frame = getModalFrame(480, 270);
+    expect(MODAL_SIZE).toEqual({ width: 430, height: 214 });
+    expect(frame).toEqual({
+      x: 240,
+      y: 133,
+      top: 26,
+      bottom: 240,
+      width: 430,
+      height: 214,
+    });
   });
 
   it('reserva el borde superior e inferior de todo modal', () => {
