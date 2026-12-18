@@ -161,7 +161,8 @@ class LandRaceState extends RaceBaseState
                 100,
                 scale,
                 scale,
-                action == "idle"
+                action == "idle",
+                "runner-" + (isPlayer ? "player-" : "rival-") + action
             );
             result.set(action, sprite);
         }
@@ -224,17 +225,21 @@ class LandRaceState extends RaceBaseState
             sprite.setVisible(isActive);
             sprite.x = x;
             sprite.y = y;
+            sprite.shadowOffsetY = 0;
             sprite.angle = 0;
             sprite.flipX = facing != nativeFacing;
 
             if (isActive && visualAction == "jump" && playerActionDurationMs > 0)
             {
                 var progress = Math.max(0, Math.min(1, 1 - playerActionMs / playerActionDurationMs));
-                sprite.y = y - Math.sin(progress * Math.PI) * 24;
+                var lift = Math.sin(progress * Math.PI) * 24;
+                sprite.y = y - lift;
+                sprite.shadowOffsetY = -lift;
             }
             else if (isActive && visualAction == "roll")
             {
                 sprite.y = y + 8;
+                sprite.shadowOffsetY = 8;
             }
             // ↓ activa el dash/rodada, pero el GIF conserva su orientación nativa.
             sprite.sync();

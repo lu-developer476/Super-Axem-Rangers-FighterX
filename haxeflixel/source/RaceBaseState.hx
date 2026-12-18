@@ -25,6 +25,7 @@ class RaceBaseState extends FlxState
     var backgroundCategory:String = "";
     var laneMarkerOffset:Float = 0;
     var laneMarkers:Array<FlxSprite> = [];
+    var laneRails:Array<FlxSprite> = [];
     var progressBarTrack:FlxSprite = null;
     var progressBarFill:FlxSprite = null;
 
@@ -122,11 +123,24 @@ class RaceBaseState extends FlxState
                 : FlxColor.fromRGB(78, 214, 235);
             for (lane in 0...2)
             {
-                for (_ in 0...12)
+                // Dos guías discretas por carril separan el suelo del fondo y
+                // hacen más legible la profundidad sin tapar el arte del mapa.
+                for (railIndex in 0...2)
+                {
+                    var rail = new FlxSprite(0, 0);
+                    rail.makeGraphic(480, 1, markerColor);
+                    rail.alpha = railIndex == 0 ? 0.18 : 0.09;
+                    rail.antialiasing = false;
+                    rail.scrollFactor.set(0, 0);
+                    laneRails.push(rail);
+                    add(rail);
+                }
+
+                for (_ in 0...14)
                 {
                     var marker = new FlxSprite(0, 0);
-                    marker.makeGraphic(lane == 0 ? 10 : 18, lane == 0 ? 1 : 2, markerColor);
-                    marker.alpha = lane == 0 ? 0.28 : 0.44;
+                    marker.makeGraphic(lane == 0 ? 12 : 20, lane == 0 ? 1 : 2, markerColor);
+                    marker.alpha = lane == 0 ? 0.34 : 0.52;
                     marker.antialiasing = false;
                     marker.scrollFactor.set(0, 0);
                     laneMarkers.push(marker);
@@ -140,12 +154,21 @@ class RaceBaseState extends FlxState
     function updateLaneMarkers():Void
     {
         if (backgroundAssetPath == "" || laneMarkers.length == 0) return;
+        for (index in 0...laneRails.length)
+        {
+            var lane = Std.int(index / 2);
+            var railIndex = index % 2;
+            var rail = laneRails[index];
+            rail.x = 0;
+            rail.y = laneGroundLine(backgroundCategory, backgroundAssetPath, lane)
+                - (railIndex == 0 ? 12 : 7);
+        }
         for (index in 0...laneMarkers.length)
         {
-            var lane = Std.int(index / 12);
-            var markerIndex = index % 12;
+            var lane = Std.int(index / 14);
+            var markerIndex = index % 14;
             var marker = laneMarkers[index];
-            marker.x = markerIndex * 44 - laneMarkerOffset - 8;
+            marker.x = markerIndex * 38 - laneMarkerOffset - 8;
             marker.y = laneGroundLine(backgroundCategory, backgroundAssetPath, lane)
                 - (lane == 0 ? 5 : 8);
         }
@@ -156,16 +179,22 @@ class RaceBaseState extends FlxState
         var offset = (distance * factor) % backgroundWidth;
         backgroundA.x = -offset;
         backgroundB.x = backgroundWidth - offset;
-        laneMarkerOffset = (distance * factor * 2.6) % 44;
+        laneMarkerOffset = (distance * factor * 2.6) % 38;
         updateLaneMarkers();
     }
 
     /** Indicador horizontal común para ambas carreras. */
     public function addProgressBar(x:Float, y:Float, width:Int, color:FlxColor):Void
     {
-        progressBarTrack = new FlxSprite(x, y);
-        progressBarTrack.makeGraphic(width, 4, FlxColor.fromRGB(13, 18, 30));
-        progressBarTrack.alpha = 0.92;
+        var glow = new FlxSprite(x - 2, y - 2);
+        glow.makeGraphic(width + 4, 8, color);
+        glow.alpha = 0.16;
+        glow.scrollFactor.set(0, 0);
+        add(glow);
+
+        progressBarTrack = new FlxSprite(x, y - 1);
+        progressBarTrack.makeGraphic(width, 6, FlxColor.fromRGB(7, 12, 23));
+        progressBarTrack.alpha = 0.96;
         progressBarTrack.scrollFactor.set(0, 0);
         add(progressBarTrack);
 
@@ -217,6 +246,34 @@ class RaceBaseState extends FlxState
     public function addHeader(title:String, controls:String):Void
     {
         controlsHint = controls;
+
+        var accent = backgroundCategory == "racing"
+            ? FlxColor.fromRGB(255, 165, 91)
+            : FlxColor.fromRGB(78, 214, 235);
+        var panel = new FlxSprite(0, 0);
+        panel.makeGraphic(480, 35, FlxColor.fromRGB(4, 9, 19));
+        panel.alpha = 0.84;
+        panel.scrollFactor.set(0, 0);
+        add(panel);
+
+        var accentBar = new FlxSprite(7, 8);
+        accentBar.makeGraphic(3, 19, accent);
+        accentBar.alpha = 0.95;
+        accentBar.scrollFactor.set(0, 0);
+        add(accentBar);
+
+        var topEdge = new FlxSprite(0, 0);
+        topEdge.makeGraphic(480, 1, accent);
+        topEdge.alpha = 0.72;
+        topEdge.scrollFactor.set(0, 0);
+        add(topEdge);
+
+        var bottomEdge = new FlxSprite(0, 34);
+        bottomEdge.makeGraphic(480, 1, accent);
+        bottomEdge.alpha = 0.52;
+        bottomEdge.scrollFactor.set(0, 0);
+        add(bottomEdge);
+
         status = addLabel(8, 7, 464, title, 10, FlxColor.WHITE);
         detail = addLabel(8, 20, 464, controlsHint, 7, FlxColor.fromRGB(210, 220, 232));
     }

@@ -25,6 +25,8 @@ class RaceGifSprite
     var frameWidth:Float;
     var frameHeight:Float;
     var element:Dynamic;
+    var shadowElement:Dynamic;
+    public var shadowOffsetY:Float = 0;
 
     public function new(
         assetPath:String,
@@ -51,6 +53,22 @@ class RaceGifSprite
         ensureLayer();
         if (layer != null)
         {
+            var hasGroundShadow = StringTools.startsWith(viewId, "player-")
+                || StringTools.startsWith(viewId, "opponent-")
+                || StringTools.startsWith(viewId, "runner-");
+            if (hasGroundShadow)
+            {
+                shadowElement = Browser.document.createElement("div");
+                shadowElement.style.position = "absolute";
+                shadowElement.style.background = "rgba(0, 0, 0, 0.62)";
+                shadowElement.style.borderRadius = "50%";
+                shadowElement.style.filter = "blur(1.4px)";
+                shadowElement.style.pointerEvents = "none";
+                shadowElement.style.userSelect = "none";
+                shadowElement.style.willChange = "left, top, width, height";
+                layer.appendChild(shadowElement);
+            }
+
             element = Browser.document.createElement("img");
             element.setAttribute("alt", "");
             element.setAttribute("draggable", "false");
@@ -62,7 +80,7 @@ class RaceGifSprite
             element.style.width = "0";
             element.style.height = "0";
             element.style.objectFit = "fill";
-            element.style.filter = "none";
+            element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.88)) saturate(1.08) contrast(1.04)";
             element.style.imageRendering = "crisp-edges";
             element.style.pointerEvents = "none";
             element.style.userSelect = "none";
@@ -144,14 +162,30 @@ class RaceGifSprite
         if (angle != 0) transform += " rotate(" + Std.string(angle) + "deg)";
         element.style.transform = transform == "" ? "none" : transform;
         element.style.display = visible ? "block" : "none";
+
+        if (shadowElement != null)
+        {
+            var shadowWidth = frameWidth * scaleX * 0.64;
+            var shadowHeight = Math.max(2, 5 * scaleY);
+            var shadowLeft = x + frameWidth * scaleX * 0.18;
+            var shadowTop = y + frameHeight * scaleY - shadowOffsetY * scaleY - shadowHeight * 0.5;
+            shadowElement.style.left = Std.string((shadowLeft / 480) * 100) + "%";
+            shadowElement.style.top = Std.string((shadowTop / 270) * 100) + "%";
+            shadowElement.style.width = Std.string((shadowWidth / 480) * 100) + "%";
+            shadowElement.style.height = Std.string((shadowHeight / 270) * 100) + "%";
+            shadowElement.style.display = visible ? "block" : "none";
+        }
         #end
     }
 
     public function destroy():Void
     {
         #if html5
+        if (shadowElement != null && shadowElement.parentNode != null)
+            shadowElement.parentNode.removeChild(shadowElement);
         if (element != null && element.parentNode != null)
             element.parentNode.removeChild(element);
+        shadowElement = null;
         element = null;
         #end
     }
