@@ -12,10 +12,32 @@
   }
 
   var container = document.getElementById("openfl-content");
-  var fontReady = document.fonts && document.fonts.load
-    ? document.fonts.load('8px "Press Start 2P"').then(function () { return document.fonts.ready; })
-    : Promise.resolve();
-  fontReady.catch(function () {}).then(function () {
-    lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+  var focusGameCanvas = function () {
+    var canvas = container && container.querySelector("canvas");
+    if (!canvas) return false;
+    canvas.setAttribute("tabindex", "0");
+    canvas.style.outline = "none";
+    if (!canvas.__axemFocusBound) {
+      canvas.__axemFocusBound = true;
+      canvas.addEventListener("pointerdown", function () { canvas.focus(); });
+      canvas.addEventListener("touchstart", function () { canvas.focus(); }, { passive: true });
+    }
+    canvas.focus();
+    return true;
+  };
+  var observer = new MutationObserver(function () {
+    if (focusGameCanvas()) observer.disconnect();
   });
+  if (container) observer.observe(container, { childList: true, subtree: true });
+
+  var startMinigame = function () {
+    var fontReady = document.fonts && document.fonts.load
+      ? document.fonts.load('8px "Press Start 2P"').then(function () { return document.fonts.ready; })
+      : Promise.resolve();
+    fontReady.catch(function () {}).then(function () {
+      lime.embed("index", "openfl-content", 480, 270, { parameters: {} });
+      focusGameCanvas();
+    });
+  };
+  startMinigame();
 }());

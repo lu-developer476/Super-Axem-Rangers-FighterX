@@ -4749,6 +4749,14 @@ flixel_FlxState.prototype = $extend(flixel_group_FlxTypedContainer.prototype,{
 	,__properties__: $extend(flixel_group_FlxTypedContainer.prototype.__properties__,{get_subStateClosed:"get_subStateClosed",get_subStateOpened:"get_subStateOpened",set_bgColor:"set_bgColor",get_bgColor:"get_bgColor"})
 });
 var RaceBaseState = function() {
+	this.progressBarFill = null;
+	this.progressBarTrack = null;
+	this.laneMarkers = [];
+	this.laneMarkerOffset = 0;
+	this.backgroundCategory = "";
+	this.backgroundAssetPath = "";
+	this.backgroundWidth = 480;
+	this.controlsHint = "";
 	this.paused = false;
 	flixel_FlxState.call(this);
 };
@@ -4758,29 +4766,208 @@ RaceBaseState.__super__ = flixel_FlxState;
 RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 	create: function() {
 		flixel_FlxState.prototype.create.call(this);
+		RaceGifSprite.resetLayer();
 		flixel_FlxG.mouse.set_visible(false);
 	}
+	,discoverMapAssets: function(category) {
+		var prefix = "assets/maps/minigames/" + category + "/";
+		var _g = [];
+		var _g1 = 0;
+		var _g2 = openfl_utils_Assets.list();
+		while(_g1 < _g2.length) {
+			var v = _g2[_g1];
+			++_g1;
+			var normalized = v.toLowerCase();
+			if(StringTools.startsWith(normalized,prefix) && (StringTools.endsWith(normalized,".png") || StringTools.endsWith(normalized,".webp") || StringTools.endsWith(normalized,".jpg") || StringTools.endsWith(normalized,".jpeg"))) {
+				_g.push(v);
+			}
+		}
+		var images = _g;
+		images.sort(function(left,right) {
+			return Reflect.compare(left.toLowerCase(),right.toLowerCase());
+		});
+		return images;
+	}
+	,laneGroundLine: function(category,assetPath,lane) {
+		var map = assetPath.toLowerCase();
+		if(category == "racing") {
+			if(map.indexOf("castle") >= 0) {
+				if(lane == 0) {
+					return 207;
+				} else {
+					return 244;
+				}
+			}
+			if(lane == 0) {
+				return 194;
+			} else {
+				return 238;
+			}
+		}
+		if(map.indexOf("subway") >= 0) {
+			if(lane == 0) {
+				return 178;
+			} else {
+				return 214;
+			}
+		}
+		if(lane == 0) {
+			return 215;
+		} else {
+			return 246;
+		}
+	}
+	,displayMapName: function(assetPath,category) {
+		var prefix = "assets/maps/minigames/" + category + "/";
+		var label = StringTools.startsWith(assetPath,prefix) ? HxOverrides.substr(assetPath,prefix.length,null) : assetPath;
+		var extensionIndex = label.lastIndexOf(".");
+		if(extensionIndex >= 0) {
+			label = HxOverrides.substr(label,0,extensionIndex);
+		}
+		label = StringTools.replace(label,"/"," · ");
+		label = StringTools.replace(label,"-"," ");
+		label = StringTools.replace(label,"_"," ");
+		return label.toUpperCase();
+	}
 	,addBackground: function(assetPath) {
-		this.backgroundA = new flixel_FlxSprite(0,0);
+		if(this.backgroundA == null) {
+			this.backgroundA = new flixel_FlxSprite(0,0);
+			this.backgroundB = new flixel_FlxSprite(flixel_FlxG.width,0);
+			this.add(this.backgroundA);
+			this.add(this.backgroundB);
+		}
 		this.backgroundA.loadGraphic(openfl_utils_Assets.getBitmapData(assetPath));
-		this.backgroundA.setGraphicSize(flixel_FlxG.width,flixel_FlxG.height);
-		this.backgroundA.updateHitbox();
-		this.backgroundA.set_antialiasing(false);
-		this.add(this.backgroundA);
-		this.backgroundB = new flixel_FlxSprite(flixel_FlxG.width,0);
 		this.backgroundB.loadGraphic(openfl_utils_Assets.getBitmapData(assetPath));
-		this.backgroundB.setGraphicSize(flixel_FlxG.width,flixel_FlxG.height);
+		var fitScale = Math.max(flixel_FlxG.width / this.backgroundA.get_width(),flixel_FlxG.height / this.backgroundA.get_height());
+		this.backgroundA.scale.set(fitScale,fitScale);
+		this.backgroundB.scale.set(fitScale,fitScale);
+		this.backgroundA.updateHitbox();
 		this.backgroundB.updateHitbox();
+		this.backgroundA.set_antialiasing(false);
 		this.backgroundB.set_antialiasing(false);
-		this.add(this.backgroundB);
+		this.backgroundWidth = this.backgroundA.get_width();
+		var verticalOffset = (flixel_FlxG.height - this.backgroundA.get_height()) * 0.5;
+		this.backgroundA.set_y(verticalOffset);
+		this.backgroundB.set_y(verticalOffset);
+		this.backgroundA.set_x(0);
+		this.backgroundB.set_x(this.backgroundWidth);
+		this.backgroundAssetPath = assetPath;
+		this.backgroundCategory = StringTools.startsWith(assetPath,"assets/maps/minigames/racing/") ? "racing" : "terrestrial";
+		if(this.laneMarkers.length == 0) {
+			var markerColor;
+			if(this.backgroundCategory == "racing") {
+				var color = flixel_util_FlxColor._new();
+				var Alpha = 255;
+				if(Alpha == null) {
+					Alpha = 255;
+				}
+				color &= -16711681;
+				color |= 16711680;
+				color &= -65281;
+				color |= 44544;
+				color &= -256;
+				color |= 82;
+				color &= 16777215;
+				color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+				markerColor = color;
+			} else {
+				var color = flixel_util_FlxColor._new();
+				var Alpha = 255;
+				if(Alpha == null) {
+					Alpha = 255;
+				}
+				color &= -16711681;
+				color |= 5111808;
+				color &= -65281;
+				color |= 54784;
+				color &= -256;
+				color |= 235;
+				color &= 16777215;
+				color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+				markerColor = color;
+			}
+			var _g = 0;
+			while(_g < 12) {
+				var _ = _g++;
+				var marker = new flixel_FlxSprite(0,0);
+				marker.makeGraphic(10,1,markerColor);
+				marker.set_alpha(0.28);
+				marker.set_antialiasing(false);
+				marker.scrollFactor.set(0,0);
+				this.laneMarkers.push(marker);
+				this.add(marker);
+			}
+			var _g = 0;
+			while(_g < 12) {
+				var _ = _g++;
+				var marker = new flixel_FlxSprite(0,0);
+				marker.makeGraphic(18,2,markerColor);
+				marker.set_alpha(0.44);
+				marker.set_antialiasing(false);
+				marker.scrollFactor.set(0,0);
+				this.laneMarkers.push(marker);
+				this.add(marker);
+			}
+		}
+		this.updateLaneMarkers();
+	}
+	,updateLaneMarkers: function() {
+		if(this.backgroundAssetPath == "" || this.laneMarkers.length == 0) {
+			return;
+		}
+		var _g = 0;
+		var _g1 = this.laneMarkers.length;
+		while(_g < _g1) {
+			var index = _g++;
+			var lane = index / 12 | 0;
+			var markerIndex = index % 12;
+			var marker = this.laneMarkers[index];
+			marker.set_x(markerIndex * 44 - this.laneMarkerOffset - 8);
+			marker.set_y(this.laneGroundLine(this.backgroundCategory,this.backgroundAssetPath,lane) - (lane == 0 ? 5 : 8));
+		}
 	}
 	,scrollBackground: function(distance,factor) {
 		if(factor == null) {
 			factor = 0.14;
 		}
-		var offset = distance * factor % flixel_FlxG.width;
+		var offset = distance * factor % this.backgroundWidth;
 		this.backgroundA.set_x(-offset);
-		this.backgroundB.set_x(flixel_FlxG.width - offset);
+		this.backgroundB.set_x(this.backgroundWidth - offset);
+		this.laneMarkerOffset = distance * factor * 2.6 % 44;
+		this.updateLaneMarkers();
+	}
+	,addProgressBar: function(x,y,width,color) {
+		this.progressBarTrack = new flixel_FlxSprite(x,y);
+		var tmp = this.progressBarTrack;
+		var color1 = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color1 &= -16711681;
+		color1 |= 851968;
+		color1 &= -65281;
+		color1 |= 4608;
+		color1 &= -256;
+		color1 |= 30;
+		color1 &= 16777215;
+		color1 |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		tmp.makeGraphic(width,4,color1);
+		this.progressBarTrack.set_alpha(0.92);
+		this.progressBarTrack.scrollFactor.set(0,0);
+		this.add(this.progressBarTrack);
+		this.progressBarFill = new flixel_FlxSprite(x,y + 1);
+		this.progressBarFill.makeGraphic(width,2,color);
+		this.progressBarFill.origin.set(0,0);
+		this.progressBarFill.scrollFactor.set(0,0);
+		this.add(this.progressBarFill);
+	}
+	,updateProgressBar: function(current,total) {
+		if(this.progressBarFill == null || total <= 0) {
+			return;
+		}
+		this.progressBarFill.scale.set_x(this.clamp(current / total,0,1));
+		this.progressBarFill.updateHitbox();
 	}
 	,addLabel: function(x,y,width,value,size,color) {
 		if(color == null) {
@@ -4789,14 +4976,42 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 		if(size == null) {
 			size = 8;
 		}
-		var label = new flixel_text_FlxText(x,y,width,value,size);
-		label.setFormat(null,size,color,"center");
+		var longestLine = 0;
+		var _g = 0;
+		var _g1 = value.split("\n");
+		while(_g < _g1.length) {
+			var line = _g1[_g];
+			++_g;
+			if(line.length > longestLine) {
+				longestLine = line.length;
+			}
+		}
+		var fittedSize = size;
+		while(fittedSize > 5 && longestLine * fittedSize * 0.78 > width - 12) --fittedSize;
+		var label = new flixel_text_FlxText(x,y,width,value,fittedSize,false);
+		var color1 = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color1 &= -16711681;
+		color1 |= 458752;
+		color1 &= -65281;
+		color1 |= 2304;
+		color1 &= -256;
+		color1 |= 18;
+		color1 &= 16777215;
+		color1 |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		label.setFormat("Press Start 2P",fittedSize,color,"center",flixel_text_FlxTextBorderStyle.OUTLINE,color1,false);
+		label.set_antialiasing(false);
 		label.scrollFactor.set(0,0);
 		this.add(label);
 		return label;
 	}
 	,addHeader: function(title,controls) {
+		this.controlsHint = controls;
 		this.status = this.addLabel(8,7,464,title,10,-1);
+		var tmp = this.controlsHint;
 		var color = flixel_util_FlxColor._new();
 		var Alpha = 255;
 		if(Alpha == null) {
@@ -4810,25 +5025,7 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 		color |= 232;
 		color &= 16777215;
 		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
-		this.detail = this.addLabel(8,20,464,controls,7,color);
-	}
-	,loadAnimatedSprite: function(assetPath,x,y,frameWidth,frameHeight,animationName,frameRate) {
-		var sprite = new flixel_FlxSprite(x,y);
-		sprite.loadGraphic(openfl_utils_Assets.getBitmapData(assetPath),true,frameWidth,frameHeight);
-		sprite.set_antialiasing(false);
-		var frames = [];
-		var _g = 0;
-		var _g1 = sprite.get_numFrames();
-		while(_g < _g1) {
-			var index = _g++;
-			frames.push(index);
-		}
-		if(frames.length > 0) {
-			sprite.animation.add(animationName,frames,frameRate,true);
-			sprite.animation.play(animationName);
-		}
-		this.add(sprite);
-		return sprite;
+		this.detail = this.addLabel(8,20,464,tmp,7,color);
 	}
 	,commonInput: function() {
 		var _this = flixel_FlxG.keys.justPressed;
@@ -4839,7 +5036,7 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 		var _this = flixel_FlxG.keys.justPressed;
 		if(_this.keyManager.checkStatusUnsafe(80,_this.status)) {
 			this.paused = !this.paused;
-			this.detail.set_text(this.paused ? "PAUSA · P PARA CONTINUAR · ESC PARA SALIR" : "P PAUSA · ESC MENÚ");
+			this.detail.set_text(this.paused ? "PAUSA · P PARA CONTINUAR · ESC PARA SALIR" : this.controlsHint);
 			if(flixel_FlxG.sound.music != null) {
 				if(this.paused) {
 					flixel_FlxG.sound.music.pause();
@@ -4853,6 +5050,12 @@ RaceBaseState.prototype = $extend(flixel_FlxState.prototype,{
 	,exitToMenu: function() {
 		window.parent.postMessage({ type : "axem-minigame-exit"},"*");
 	}
+	,notifyMinigameReady: function(mode,mapCount) {
+		window.parent.postMessage({ type : "axem-minigame-ready", mode : mode, mapCount : mapCount},"*");
+	}
+	,notifyMinigameStarted: function(mode) {
+		window.parent.postMessage({ type : "axem-minigame-started", mode : mode},"*");
+	}
 	,clamp: function(value,minimum,maximum) {
 		return Math.max(minimum,Math.min(maximum,value));
 	}
@@ -4864,19 +5067,39 @@ var AxemRaceState = function() {
 	this.started = false;
 	this.pickupEffectMs = 0;
 	this.pickupEffect = 0;
-	this.nitro = 100;
 	this.speed = 172;
 	this.countdown = 3;
-	this.finishDistance = 7000;
+	this.finishDistance = AxemRaceState.DISTANCES[0];
 	this.distanceIndex = 0;
 	this.playerOffset = 0;
+	this.opponentLaneTimer = 2200;
+	this.opponentLaneSwitchMs = 0;
+	this.opponentTargetLane = 1;
+	this.opponentFromLane = 1;
+	this.opponentLane = 1;
 	this.playerLaneSwitchMs = 0;
 	this.playerTargetLane = 0;
 	this.playerLane = 0;
 	this.raceTimeMs = 0;
 	this.opponentDistance = 0;
 	this.playerDistance = 0;
+	this.mapIndex = 0;
+	this.mapAssets = [];
+	this.redTransformed = false;
+	this.redBikeCount = 0;
+	this.opponentRenderY = 0;
+	this.opponentRenderX = 72;
+	this.opponentShotCooldown = 1.4;
+	this.collisionCooldown = 0;
+	this.opponentHealth = 100;
+	this.playerHealth = 100;
+	this.lives = 3;
 	this.pickups = [];
+	this.projectiles = [];
+	this.specialShotLaunched = false;
+	this.shootWasPressed = false;
+	this.shootHoldMs = 0;
+	this.opponentIsWhite = false;
 	RaceBaseState.call(this);
 };
 $hxClasses["AxemRaceState"] = AxemRaceState;
@@ -4885,7 +5108,11 @@ AxemRaceState.__super__ = RaceBaseState;
 AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 	create: function() {
 		RaceBaseState.prototype.create.call(this);
-		this.addBackground("assets/maps/castle.png");
+		this.mapAssets = this.discoverMapAssets("racing");
+		this.notifyMinigameReady("axem",this.mapAssets.length);
+		if(this.mapAssets.length > 0) {
+			this.addBackground(this.mapAssets[this.mapIndex]);
+		}
 		var _this = flixel_FlxG.sound;
 		var asset = openfl_utils_Assets.getMusic("assets/audio/axem-race.wav");
 		var _this1 = _this.recycleMusic(null).loadHelper(asset);
@@ -4904,39 +5131,111 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 		_this1.set_volume(volume);
 		_this1.loopUntil = -1;
 		_this1.init(looped,autoDestroy,null).play();
-		this.addHeader("CARRERA AXEM","D ACELERAR · A FRENAR · N NITRO · ↑/↓ CARRIL · ←/→ MOVER · P PAUSA · ESC MENÚ");
-		this.status.set_text("ELEGÍ LA DISTANCIA");
-		this.detail.set_text("↑/↓ CAMBIAR · ENTER COMENZAR · 7 KM / 25 KM");
-		this.progressLabel = this.addLabel(8,38,160,"0 / 7 KM",7,-1);
-		this.nitroLabel = this.addLabel(312,38,160,"NITRO 100%",7,-16711681);
+		this.addHeader("CARRERA AXEM","A ACELERAR · B FRENAR · S DISPARAR / MANTENER S: ESPECIAL · ↑ SUBIR / ↓ BAJAR · ←/→ DESPLAZAMIENTO LATERAL · P PAUSA · ESC MENÚ");
+		this.updateSelectionLabels();
+		this.progressLabel = this.addLabel(8,38,200,"0 / " + (AxemRaceState.DISTANCES[0] / 1000 | 0) + " KM",7,-1);
+		var color = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color &= -16711681;
+		color |= 16711680;
+		color &= -65281;
+		color |= 44544;
+		color &= -256;
+		color |= 82;
+		color &= 16777215;
+		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		this.addProgressBar(8,52,150,color);
 		this.resultLabel = this.addLabel(50,118,380,"",12,-256);
-		this.player = this.loadAnimatedSprite("assets/races/axem-orange-bike.png",126,AxemRaceState.LANE_Y[0],150,100,"bike",10);
-		this.opponent = this.loadAnimatedSprite("assets/races/axem-red-bike.png",126,AxemRaceState.LANE_Y[1],150,100,"bike",10);
-		this.player.scale.set(0.56,0.56);
-		this.opponent.scale.set(0.56,0.56);
-		this.player.updateHitbox();
-		this.opponent.updateHitbox();
-		var cycles = 9;
+		this.player = new RaceGifSprite("assets/races/axem-orange-bike.gif",72,0,150,100,0.60,0.60,true,"player-base");
+		this.opponent = new RaceGifSprite("assets/races/axem-red-bike.gif",72,0,150,100,0.60,0.60,true,"opponent-base");
+		this.opponentUp = new RaceGifSprite("assets/races/axem-red-bike-up.gif",72,0,150,100,0.60,0.60,false,"opponent-up");
+		this.opponentDown = new RaceGifSprite("assets/races/axem-red-bike-down.gif",72,0,150,100,0.60,0.60,false,"opponent-down");
+		this.opponentWhite = new RaceGifSprite("assets/races/axem-white-bike.gif",72,0,150,100,0.60,0.60,false,"opponent-white");
+		this.opponentWhiteDown = new RaceGifSprite("assets/races/axem-white-bike-down.gif",72,0,150,100,0.60,0.60,false,"opponent-white-down");
+		this.opponentSuper = new RaceGifSprite("assets/races/super-red-bike.gif",72,0,150,100,0.60,0.60,false,"opponent-super");
+		this.positionBikesForSelection();
+		this.player.flipX = false;
+		this.opponent.flipX = false;
+		this.opponentUp.flipX = false;
+		this.opponentDown.flipX = false;
+		this.livesLabel = this.addLabel(360,38,112,"VIDAS: " + this.lives,6,-1);
+		this.addLabel(8,54,92,"NARANJA",5,-16711681);
+		this.opponentNameLabel = this.addLabel(250,54,92,"ROJO",5,-65536);
+		var playerHealthBack = new flixel_FlxSprite(8,64);
+		var color = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color &= -16711681;
+		color |= 2293760;
+		color &= -65281;
+		color |= 8960;
+		color &= -256;
+		color |= 35;
+		color &= 16777215;
+		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		playerHealthBack.makeGraphic(96,7,color);
+		this.add(playerHealthBack);
+		this.playerHealthFill = new flixel_FlxSprite(9,65);
+		this.playerHealthFill.makeGraphic(94,5,-16711936);
+		this.add(this.playerHealthFill);
+		var opponentHealthBack = new flixel_FlxSprite(250,64);
+		var color = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color &= -16711681;
+		color |= 2293760;
+		color &= -65281;
+		color |= 8960;
+		color &= -256;
+		color |= 35;
+		color &= 16777215;
+		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		opponentHealthBack.makeGraphic(96,7,color);
+		this.add(opponentHealthBack);
+		this.opponentHealthFill = new flixel_FlxSprite(251,65);
+		this.opponentHealthFill.makeGraphic(94,5,-65536);
+		this.add(this.opponentHealthFill);
+		var cycles = (Math.ceil(AxemRaceState.DISTANCES[1] / 34000) | 0) + 1;
 		var _g = 0;
 		var _g1 = cycles;
 		while(_g < _g1) {
 			var cycle = _g++;
-			var offset = cycle * 3400;
-			this.addPickup(offset + 280,"boost",0);
-			this.addPickup(offset + 840,"slow",1);
-			this.addPickup(offset + 1380,"boost",1);
-			this.addPickup(offset + 1940,"boost",0);
+			var offset = cycle * 34000;
+			this.addPickup(offset + 840,"heal",1);
+			this.addPickup(offset + 1670,"bomb",0);
 			this.addPickup(offset + 2500,"slow",1);
-			this.addPickup(offset + 3100,"boost",1);
+			this.addPickup(offset + 3300,"bike",1);
 		}
 	}
+	,updateSelectionLabels: function() {
+		if(this.mapAssets.length == 0) {
+			this.status.set_text("SIN MAPAS EN MINIGAMES/RACING");
+			this.detail.set_text("AGREGÁ UNA IMAGEN A LA CARPETA PARA HABILITAR ESCENARIOS");
+			return;
+		}
+		var mapName = this.displayMapName(this.mapAssets[this.mapIndex],"racing");
+		this.status.set_text("MAPA: " + mapName + " (" + (this.mapIndex + 1) + "/" + this.mapAssets.length + ")");
+		this.detail.set_text("↑/↓ MAPA · C RIVAL ROJO/BLANCO · ←/→ DISTANCIA: " + Math.round(this.finishDistance / 1000) + " KM · ENTER COMENZAR");
+	}
+	,loadStaticSprite: function(assetPath,x,y) {
+		var sprite = new flixel_FlxSprite(x,y);
+		sprite.loadGraphic(openfl_utils_Assets.getBitmapData(assetPath));
+		sprite.set_antialiasing(false);
+		this.add(sprite);
+		return sprite;
+	}
 	,addPickup: function(distance,kind,lane) {
-		var pickup = new flixel_FlxSprite(0,0);
-		pickup.makeGraphic(18,18,kind == "boost" ? -19641 : -9380353);
-		pickup.updateHitbox();
-		pickup.set_antialiasing(false);
-		pickup.set_visible(false);
-		this.add(pickup);
+		var isBomb = kind == "bomb";
+		var pickupAsset = kind == "heal" || kind == "bike" ? "assets/races/unpiloted-bike.gif" : kind == "slow" ? "assets/races/unpiloted-bike_x4.gif" : "assets/races/bomb.png";
+		var pickup = new RaceGifSprite(pickupAsset,0,0,isBomb ? 32 : 150,isBomb ? 32 : 100,isBomb ? 0.64 : 0.24,isBomb ? 0.64 : 0.24,false,"race-pickup-" + Std.string(this.pickups.length));
+		pickup.visible = false;
 		this.pickups.push({ distance : distance, lane : lane, kind : kind, sprite : pickup, active : distance < this.finishDistance - 80});
 	}
 	,update: function(elapsed) {
@@ -4945,19 +5244,55 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 			return;
 		}
 		if(!this.started) {
+			var mapChanged = false;
+			var tmp;
+			if(this.mapAssets.length > 0) {
+				var _this = flixel_FlxG.keys.justPressed;
+				tmp = _this.keyManager.checkStatusUnsafe(38,_this.status);
+			} else {
+				tmp = false;
+			}
+			if(tmp) {
+				this.mapIndex = (this.mapIndex + this.mapAssets.length - 1) % this.mapAssets.length;
+				mapChanged = true;
+			} else {
+				var tmp;
+				if(this.mapAssets.length > 0) {
+					var _this = flixel_FlxG.keys.justPressed;
+					tmp = _this.keyManager.checkStatusUnsafe(40,_this.status);
+				} else {
+					tmp = false;
+				}
+				if(tmp) {
+					this.mapIndex = (this.mapIndex + 1) % this.mapAssets.length;
+					mapChanged = true;
+				}
+			}
 			var tmp;
 			var _this = flixel_FlxG.keys.justPressed;
-			if(!_this.keyManager.checkStatusUnsafe(38,_this.status)) {
+			if(!_this.keyManager.checkStatusUnsafe(37,_this.status)) {
 				var _this = flixel_FlxG.keys.justPressed;
-				tmp = _this.keyManager.checkStatusUnsafe(40,_this.status);
+				tmp = _this.keyManager.checkStatusUnsafe(39,_this.status);
 			} else {
 				tmp = true;
 			}
 			if(tmp) {
 				this.distanceIndex = 1 - this.distanceIndex;
 			}
+			var _this = flixel_FlxG.keys.justPressed;
+			if(_this.keyManager.checkStatusUnsafe(67,_this.status)) {
+				this.opponentIsWhite = !this.opponentIsWhite;
+				this.opponentNameLabel.set_text(this.opponentIsWhite ? "BLANCO" : "ROJO");
+				this.opponentNameLabel.set_color(this.opponentIsWhite ? -1 : -65536);
+				this.redTransformed = false;
+				this.redBikeCount = 0;
+				this.positionBikesForSelection();
+			}
 			this.finishDistance = AxemRaceState.DISTANCES[this.distanceIndex];
-			this.status.set_text("DISTANCIA: " + Math.round(this.finishDistance / 1000) + " KM");
+			if(mapChanged) {
+				this.addBackground(this.mapAssets[this.mapIndex]);
+				this.positionBikesForSelection();
+			}
 			var _g = 0;
 			var _g1 = this.pickups;
 			while(_g < _g1.length) {
@@ -4965,9 +5300,11 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 				++_g;
 				pickup.active = pickup.distance < this.finishDistance - 80;
 			}
+			this.updateSelectionLabels();
 			var _this = flixel_FlxG.keys.justPressed;
-			if(_this.keyManager.checkStatusUnsafe(13,_this.status)) {
+			if(_this.keyManager.checkStatusUnsafe(13,_this.status) && this.mapAssets.length > 0) {
 				this.started = true;
+				this.notifyMinigameStarted("axem");
 				this.countdown = 3;
 				this.status.set_text("3");
 				this.detail.set_text("PREPARADOS...");
@@ -4999,14 +5336,12 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 			this.status.set_text(this.countdown > 0 ? Std.string(Math.ceil(this.countdown)) : "¡YA!");
 			return;
 		}
-		this.raceTimeMs += elapsed * 1000;
-		var frame = Math.min(elapsed,0.05);
+		var frame = Math.min(Math.max(elapsed,0),0.05);
+		this.raceTimeMs += frame * 1000;
 		var _this = flixel_FlxG.keys.pressed;
-		var accelerate = _this.keyManager.checkStatusUnsafe(68,_this.status);
+		var accelerate = _this.keyManager.checkStatusUnsafe(65,_this.status);
 		var _this = flixel_FlxG.keys.pressed;
-		var brake = _this.keyManager.checkStatusUnsafe(65,_this.status);
-		var _this = flixel_FlxG.keys.pressed;
-		var boosting = _this.keyManager.checkStatusUnsafe(78,_this.status) && this.nitro > 0;
+		var brake = _this.keyManager.checkStatusUnsafe(66,_this.status);
 		var _this = flixel_FlxG.keys.pressed;
 		var steering = _this.keyManager.checkStatusUnsafe(39,_this.status) ? 1 : 0;
 		var _this = flixel_FlxG.keys.pressed;
@@ -5019,37 +5354,179 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 		if(_this.keyManager.checkStatusUnsafe(40,_this.status)) {
 			this.changeLane(1);
 		}
-		this.playerLaneSwitchMs = Math.max(0,this.playerLaneSwitchMs - elapsed * 1000);
+		this.playerLaneSwitchMs = Math.max(0,this.playerLaneSwitchMs - frame * 1000);
 		if(this.playerLaneSwitchMs == 0) {
 			this.playerLane = this.playerTargetLane;
 		}
-		this.nitro = this.clamp(this.nitro + (boosting ? -34 : 16) * frame,0,100);
-		this.pickupEffectMs = Math.max(0,this.pickupEffectMs - elapsed * 1000);
+		this.pickupEffectMs = Math.max(0,this.pickupEffectMs - frame * 1000);
 		if(this.pickupEffectMs == 0) {
 			this.pickupEffect = 0;
 		}
-		var targetSpeed = this.clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0) + (boosting ? 135 : 0) + this.pickupEffect,85,410);
+		var targetSpeed = this.clamp(172 + (accelerate ? 100 : 0) - (brake ? 70 : 0) + this.pickupEffect,85,310);
 		this.speed += (targetSpeed - this.speed) * Math.min(1,frame * 3.2);
-		this.playerOffset = this.clamp(this.playerOffset + steering1 * 280 * elapsed,-78,78);
+		this.playerOffset = this.clamp(this.playerOffset + steering1 * 280 * frame,-150,170);
+		this.player.angle = 0;
 		this.playerDistance += this.speed * frame;
 		this.opponentDistance += (196 + Math.sin(this.raceTimeMs / 390) * 15) * frame;
 		this.scrollBackground(this.playerDistance,0.14);
-		var playerX = this.clamp(126 + this.playerOffset,48,432);
-		this.player.set_x(playerX);
-		var laneProgress = this.playerLaneSwitchMs > 0 ? 1 - this.playerLaneSwitchMs / 145 : 1;
+		var playerX = this.clamp(72 + this.playerOffset,48,470);
+		this.player.x = playerX;
+		var laneProgress = this.playerLaneSwitchMs > 0 ? 1 - this.playerLaneSwitchMs / 380 : 1;
 		var fromLane = this.playerLaneSwitchMs > 0 ? 1 - this.playerTargetLane : this.playerLane;
-		this.player.set_y(AxemRaceState.LANE_Y[fromLane] + (AxemRaceState.LANE_Y[this.playerTargetLane] - AxemRaceState.LANE_Y[fromLane]) * laneProgress);
-		var opponentX = this.clamp(126 + (this.opponentDistance - this.playerDistance) * 0.14 + Math.sin(this.raceTimeMs / 520) * 28,48,432);
-		this.opponent.set_x(opponentX);
-		this.opponent.set_y(AxemRaceState.LANE_Y[1]);
+		var fromY = this.laneTopY(fromLane);
+		var targetY = this.laneTopY(this.playerTargetLane);
+		var laneY = fromY + (targetY - fromY) * laneProgress;
+		this.player.x = playerX;
+		this.player.y = laneY;
+		var depthProgress = this.clamp((laneY - this.laneTopY(0)) / (this.laneTopY(1) - this.laneTopY(0)),0,1);
+		var playerDepthScale = 0.46 + 0.139999999999999958 * depthProgress;
+		this.player.scaleX = playerDepthScale;
+		this.player.scaleY = playerDepthScale;
+		this.player.sync();
+		this.updateShooting(frame,playerX);
+		var opponentX = this.clamp(72 + (this.opponentDistance - this.playerDistance) * 0.14,48,470);
+		this.updateOpponentLane(frame,opponentX);
+		this.updateOpponentShooting(frame);
+		this.updateProjectiles(frame);
+		this.updateRacerCollisions(frame,playerX,opponentX);
+		this.updateHealthBars();
+		if(this.finished) {
+			return;
+		}
 		this.updatePickups(playerX);
+		if(this.finished) {
+			return;
+		}
 		this.progressLabel.set_text(Math.round(this.playerDistance / 100) / 10 + " / " + Math.round(this.finishDistance / 1000) + " KM");
-		this.nitroLabel.set_text("NITRO " + Math.round(this.nitro) + "%");
+		this.updateProgressBar(this.playerDistance,this.finishDistance);
 		if(this.playerDistance >= this.finishDistance || this.opponentDistance >= this.finishDistance) {
 			this.finished = true;
 			this.playerWon = this.playerDistance >= this.opponentDistance;
 			this.showResult();
 		}
+	}
+	,updateShooting: function(elapsed,playerX) {
+		var _this = flixel_FlxG.keys.pressed;
+		var pressed = _this.keyManager.checkStatusUnsafe(83,_this.status);
+		if(pressed) {
+			if(!this.shootWasPressed) {
+				this.shootWasPressed = true;
+				this.shootHoldMs = 0;
+				this.specialShotLaunched = false;
+			}
+			this.shootHoldMs += elapsed * 1000;
+			if(this.shootHoldMs >= 180 && !this.specialShotLaunched) {
+				this.launchProjectile(true,playerX);
+				this.specialShotLaunched = true;
+			}
+			return;
+		}
+		if(this.shootWasPressed) {
+			if(!this.specialShotLaunched) {
+				this.launchProjectile(false,playerX);
+			}
+			this.shootHoldMs = 0;
+			this.shootWasPressed = false;
+			this.specialShotLaunched = false;
+		}
+	}
+	,launchProjectile: function(special,playerX) {
+		var source = special ? "assets/races/bike-special-shoot.gif" : "assets/races/bike-shoot.gif";
+		var scale = special ? 0.34 : 0.30;
+		var startX = playerX + 42;
+		var startY = this.player.y + 8;
+		var projectile = new RaceGifSprite(source,startX,startY,150,100,scale,scale,true,special ? "special-projectile" : "projectile");
+		this.projectiles.push({ sprite : projectile, velocityX : 400, velocityY : 0, fromPlayer : true});
+	}
+	,updateProjectiles: function(elapsed) {
+		var index = this.projectiles.length - 1;
+		while(index >= 0) {
+			var projectile = this.projectiles[index];
+			projectile.sprite.x += projectile.velocityX * elapsed;
+			projectile.sprite.y += projectile.velocityY * elapsed;
+			var targetX = projectile.fromPlayer ? this.opponentRenderX : this.player.x;
+			var targetY = projectile.fromPlayer ? this.opponentRenderY : this.player.y;
+			if(Math.abs(projectile.sprite.x - targetX) < 30 && Math.abs(projectile.sprite.y - targetY) < 28) {
+				if(projectile.fromPlayer) {
+					this.opponentHealth = Math.max(0,this.opponentHealth - 18);
+				} else {
+					this.playerHealth = Math.max(0,this.playerHealth - 18);
+				}
+				projectile.sprite.destroy();
+				this.projectiles.splice(index,1);
+				--index;
+				continue;
+			}
+			projectile.sprite.sync();
+			var outsideHorizontalBounds = projectile.velocityX < 0 ? projectile.sprite.x < -50 : projectile.sprite.x > 500;
+			if(outsideHorizontalBounds || projectile.sprite.y < -40 || projectile.sprite.y > 310) {
+				projectile.sprite.destroy();
+				this.projectiles.splice(index,1);
+			}
+			--index;
+		}
+	}
+	,updateOpponentLane: function(frame,opponentX) {
+		if(this.opponentLaneSwitchMs <= 0) {
+			this.opponentLaneTimer -= frame * 1000;
+			if(this.opponentLaneTimer <= 0) {
+				this.opponentFromLane = this.opponentLane;
+				this.opponentTargetLane = 1 - this.opponentLane;
+				this.opponentLaneSwitchMs = 380;
+				this.opponentLaneTimer = 2700 + Math.abs(Math.sin(this.raceTimeMs / 730)) * 1300;
+			}
+		}
+		var opponentY = this.laneTopY(this.opponentLane);
+		var activeOpponent = this.opponentIsWhite ? this.opponentWhite : this.opponent;
+		if(this.opponentLaneSwitchMs > 0) {
+			var laneProgress = 1 - this.opponentLaneSwitchMs / 380;
+			opponentY = this.laneTopY(this.opponentFromLane) + (this.laneTopY(this.opponentTargetLane) - this.laneTopY(this.opponentFromLane)) * laneProgress;
+			activeOpponent = this.opponentTargetLane < this.opponentFromLane ? this.opponentIsWhite ? this.opponentWhite : this.opponentUp : this.opponentIsWhite ? this.opponentWhiteDown : this.opponentDown;
+			this.opponentLaneSwitchMs = Math.max(0,this.opponentLaneSwitchMs - frame * 1000);
+			if(this.opponentLaneSwitchMs == 0) {
+				this.opponentLane = this.opponentTargetLane;
+			}
+		}
+		var depthProgress = this.clamp((opponentY - this.laneTopY(0)) / (this.laneTopY(1) - this.laneTopY(0)),0,1);
+		var opponentDepthScale = 0.46 + 0.139999999999999958 * depthProgress;
+		this.opponentRenderX = opponentX;
+		this.opponentRenderY = opponentY;
+		if(this.redTransformed) {
+			this.opponent.setVisible(false);
+			this.opponentUp.setVisible(false);
+			this.opponentDown.setVisible(false);
+			this.opponentWhite.setVisible(false);
+			this.opponentWhiteDown.setVisible(false);
+			this.opponentSuper.setVisible(true);
+			this.opponentSuper.x = opponentX;
+			this.opponentSuper.y = opponentY;
+			this.opponentSuper.scaleX = opponentDepthScale;
+			this.opponentSuper.scaleY = opponentDepthScale;
+			this.opponentSuper.sync();
+		} else {
+			this.opponentSuper.setVisible(false);
+			this.opponent.setVisible(activeOpponent == this.opponent);
+			this.opponentUp.setVisible(activeOpponent == this.opponentUp);
+			this.opponentDown.setVisible(activeOpponent == this.opponentDown);
+			this.opponentWhite.setVisible(activeOpponent == this.opponentWhite);
+			this.opponentWhiteDown.setVisible(activeOpponent == this.opponentWhiteDown);
+			activeOpponent.x = opponentX;
+			activeOpponent.y = opponentY;
+			activeOpponent.scaleX = opponentDepthScale;
+			activeOpponent.scaleY = opponentDepthScale;
+			activeOpponent.sync();
+		}
+	}
+	,laneDepthScale: function(lane) {
+		if(lane == 0) {
+			return 0.46;
+		} else {
+			return 0.60;
+		}
+	}
+	,laneTopY: function(lane) {
+		var map = this.mapAssets.length > 0 ? this.mapAssets[this.mapIndex] : "";
+		return this.laneGroundLine("racing",map,lane) - 100 * this.laneDepthScale(lane);
 	}
 	,changeLane: function(direction) {
 		if(this.playerLaneSwitchMs > 0) {
@@ -5057,7 +5534,7 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 		}
 		this.playerTargetLane = this.clamp(this.playerLane + direction,0,1) | 0;
 		if(this.playerTargetLane != this.playerLane) {
-			this.playerLaneSwitchMs = 145;
+			this.playerLaneSwitchMs = 380;
 		}
 	}
 	,updatePickups: function(playerX) {
@@ -5066,23 +5543,126 @@ AxemRaceState.prototype = $extend(RaceBaseState.prototype,{
 		while(_g < _g1.length) {
 			var pickup = _g1[_g];
 			++_g;
-			var x = 126 + (pickup.distance - this.playerDistance) * 0.14;
-			pickup.sprite.set_x(x);
-			pickup.sprite.set_y(AxemRaceState.LANE_Y[pickup.lane] - 9);
-			pickup.sprite.set_visible(pickup.active && x > -34 && x < 514);
-			if(pickup.active && pickup.lane == this.playerLane && Math.abs(x - playerX) < 18) {
+			var x = 72 + (pickup.distance - this.playerDistance) * 0.14;
+			pickup.sprite.x = x;
+			var tmp = this.laneGroundLine("racing",this.mapAssets[this.mapIndex],pickup.lane);
+			pickup.sprite.y = tmp - (pickup.kind == "bomb" ? 24 : 48);
+			pickup.sprite.visible = pickup.active && x > -34 && x < 514;
+			pickup.sprite.sync();
+			var collisionWidth = pickup.kind == "bomb" ? 20 : 24;
+			if(pickup.active && pickup.kind == "bike" && !this.opponentIsWhite && pickup.lane == this.opponentLane && Math.abs(pickup.distance - this.opponentDistance) < 2400) {
 				pickup.active = false;
-				pickup.sprite.set_visible(false);
-				this.pickupEffect = pickup.kind == "boost" ? 105 : -75;
-				this.pickupEffectMs = 1900;
-				if(pickup.kind == "boost") {
-					this.nitro = this.clamp(this.nitro + 24,0,100);
+				pickup.sprite.setVisible(false);
+				this.redBikeCount++;
+				if(this.redBikeCount >= 5) {
+					this.redTransformed = true;
+				}
+				continue;
+			}
+			if(pickup.active && pickup.lane == this.playerLane && Math.abs(x - playerX) < collisionWidth) {
+				pickup.active = false;
+				pickup.sprite.setVisible(false);
+				switch(pickup.kind) {
+				case "bomb":
+					this.lives = Math.max(0,this.lives - 1) | 0;
+					break;
+				case "heal":
+					this.lives = Math.min(3,this.lives + 1) | 0;
+					break;
+				case "slow":
+					this.pickupEffect = -75;
+					this.pickupEffectMs = 1900;
+					break;
+				default:
+				}
+				this.livesLabel.set_text("VIDAS: " + this.lives);
+				if(this.lives <= 0) {
+					this.finished = true;
+					this.playerWon = false;
+					this.showResult();
+					return;
 				}
 			}
 		}
 	}
+	,positionBikesForSelection: function() {
+		this.player.x = 72;
+		this.player.y = this.laneTopY(0);
+		this.opponent.x = 72;
+		this.opponent.y = this.laneTopY(1);
+		this.opponentUp.x = 72;
+		this.opponentUp.y = this.laneTopY(1);
+		this.opponentDown.x = 72;
+		this.opponentDown.y = this.laneTopY(1);
+		this.opponentSuper.x = 72;
+		this.opponentSuper.y = this.laneTopY(1);
+		this.opponentWhite.x = 72;
+		this.opponentWhite.y = this.laneTopY(1);
+		this.opponentWhiteDown.x = 72;
+		this.opponentWhiteDown.y = this.laneTopY(1);
+		this.player.sync();
+		this.opponent.sync();
+		this.opponentUp.sync();
+		this.opponentDown.sync();
+		this.opponentWhite.sync();
+		this.opponentWhiteDown.sync();
+		this.opponentSuper.sync();
+	}
+	,updateOpponentShooting: function(elapsed) {
+		this.opponentShotCooldown -= elapsed;
+		if(this.opponentShotCooldown > 0) {
+			return;
+		}
+		this.opponentShotCooldown = 1.8 + Math.abs(Math.sin(this.raceTimeMs / 510)) * 1.1;
+		var shot = new RaceGifSprite("assets/races/bike-shoot.gif",this.opponentRenderX - 42,this.opponentRenderY + 8,150,100,0.30,0.30,true,"opponent-projectile");
+		this.projectiles.push({ sprite : shot, velocityX : -400, velocityY : 0, fromPlayer : false});
+	}
+	,updateRacerCollisions: function(elapsed,playerX,opponentX) {
+		this.collisionCooldown = Math.max(0,this.collisionCooldown - elapsed);
+		if(this.collisionCooldown > 0) {
+			return;
+		}
+		if(this.playerLane == this.opponentLane && Math.abs(playerX - opponentX) < 34) {
+			this.playerHealth = Math.max(0,this.playerHealth - 12);
+			this.opponentHealth = Math.max(0,this.opponentHealth - 12);
+			this.collisionCooldown = 0.8;
+		}
+	}
+	,updateHealthBars: function() {
+		this.playerHealthFill.scale.set_x(Math.max(0.01,this.playerHealth / 100));
+		this.playerHealthFill.updateHitbox();
+		this.opponentHealthFill.scale.set_x(Math.max(0.01,this.opponentHealth / 100));
+		this.opponentHealthFill.updateHitbox();
+		if(this.playerHealth <= 0 || this.opponentHealth <= 0) {
+			this.finished = true;
+			this.playerWon = this.playerHealth > this.opponentHealth;
+			this.showResult();
+		}
+	}
 	,showResult: function() {
-		this.status.set_text(this.playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA AXEM RED!");
+		var _g = 0;
+		var _g1 = this.projectiles;
+		while(_g < _g1.length) {
+			var projectile = _g1[_g];
+			++_g;
+			projectile.sprite.destroy();
+		}
+		this.projectiles = [];
+		var _g = 0;
+		var _g1 = this.pickups;
+		while(_g < _g1.length) {
+			var pickup = _g1[_g];
+			++_g;
+			pickup.sprite.setVisible(false);
+		}
+		if(this.lives <= 0) {
+			this.status.set_text("¡TE QUEDASTE SIN VIDAS!");
+			this.detail.set_text("R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ");
+			this.resultLabel.set_text("UNA BOMBA TE DEJÓ FUERA");
+			return;
+		}
+		var rivalName = this.opponentIsWhite ? "AXEM WHITE" : this.redTransformed ? "SÚPER RED" : "AXEM RED";
+		this.status.set_text(this.playerWon ? "¡GANASTE LA CARRERA!" : "¡GANA " + rivalName + "!");
 		this.detail.set_text("R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ");
 		this.resultLabel.set_text(this.playerWon ? "1.º · AXEM NARANJA" : "INTENTÁ OTRA VEZ");
 	}
@@ -5270,12 +5850,24 @@ Lambda.count = function(it,pred) {
 	return n;
 };
 var LandRaceState = function() {
+	this.rivalAnimationPhase = 0;
+	this.playerPositionX = 72;
+	this.playerFacing = 1;
+	this.playerActionDurationMs = 0;
+	this.playerActionMs = 0;
+	this.playerActionMode = "";
 	this.finished = false;
-	this.started = true;
+	this.started = false;
 	this.countdown = 3;
+	this.bombs = [];
+	this.lives = 3;
 	this.stamina = 100;
 	this.rivalDistance = 0;
 	this.playerDistance = 0;
+	this.distanceIndex = 0;
+	this.finishDistance = LandRaceState.DISTANCES[0];
+	this.mapIndex = 0;
+	this.mapAssets = [];
 	RaceBaseState.call(this);
 };
 $hxClasses["LandRaceState"] = LandRaceState;
@@ -5284,7 +5876,11 @@ LandRaceState.__super__ = RaceBaseState;
 LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 	create: function() {
 		RaceBaseState.prototype.create.call(this);
-		this.addBackground("assets/maps/desert.png");
+		this.mapAssets = this.discoverMapAssets("terrestrial");
+		this.notifyMinigameReady("land",this.mapAssets.length);
+		if(this.mapAssets.length > 0) {
+			this.addBackground(this.mapAssets[this.mapIndex]);
+		}
 		var _this = flixel_FlxG.sound;
 		var asset = openfl_utils_Assets.getMusic("assets/audio/land-race.wav");
 		var _this1 = _this.recycleMusic(null).loadHelper(asset);
@@ -5303,12 +5899,26 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 		_this1.set_volume(volume);
 		_this1.loopUntil = -1;
 		_this1.init(looped,autoDestroy,null).play();
-		this.addHeader("CARRERA TERRESTRE","D / → CORRER · A / ← FRENAR · P PAUSA · R REPETIR · ESC MENÚ");
-		this.status.set_text("3");
-		this.detail.set_text("PREPARADOS PARA 5 KM");
-		this.playerModes = this.createRunnerModes(true,110);
-		this.rivalModes = this.createRunnerModes(false,320);
-		this.progressLabel = this.addLabel(8,38,200,"0 / 5 KM",7,-1);
+		this.addHeader("CARRERA TERRESTRE","→ AVANZAR · ← RETROCEDER · ↑ SALTAR · ↓ RODAR · D DASH (CONSUME RESISTENCIA) · P PAUSA · ESC MENÚ");
+		this.updateSelectionLabels();
+		this.playerModes = this.createRunnerModes(true,72,this.runnerTopY(0));
+		this.rivalModes = this.createRunnerModes(false,72,this.runnerTopY(1));
+		this.progressLabel = this.addLabel(8,38,200,"0 / " + (LandRaceState.DISTANCES[0] / 1000 | 0) + " KM",7,-1);
+		var color = flixel_util_FlxColor._new();
+		var Alpha = 255;
+		if(Alpha == null) {
+			Alpha = 255;
+		}
+		color &= -16711681;
+		color |= 5046272;
+		color &= -65281;
+		color |= 54784;
+		color &= -256;
+		color |= 235;
+		color &= 16777215;
+		color |= (Alpha > 255 ? 255 : Alpha < 0 ? 0 : Alpha) << 24;
+		this.addProgressBar(8,52,150,color);
+		this.livesLabel = this.addLabel(360,38,112,"VIDAS: " + this.lives,6,-1);
 		this.addLabel(12,244,88,"RESISTENCIA",6,-16711681);
 		var staminaBack = new flixel_FlxSprite(16,258);
 		var color = flixel_util_FlxColor._new();
@@ -5330,24 +5940,120 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 		this.staminaFill.makeGraphic(92,3,-16711681);
 		this.add(this.staminaFill);
 		this.resultLabel = this.addLabel(48,118,384,"",12,-256);
-	}
-	,createRunnerModes: function(isPlayer,x) {
-		var prefix = isPlayer ? "axem-orange-" : "axem-red-";
-		var specs = isPlayer ? [{ mode : "idle", action : "idle", fps : 10},{ mode : "walk", action : "run", fps : 10},{ mode : "run", action : "run", fps : 10},{ mode : "dash", action : "dash", fps : 10}] : [{ mode : "idle", action : "idle", fps : 10},{ mode : "walk", action : "walk", fps : 10},{ mode : "run", action : "run", fps : 10},{ mode : "dash", action : "dash", fps : 10}];
-		var result = new haxe_ds_StringMap();
+		var bombCount = (Math.ceil(LandRaceState.DISTANCES[1] / 5000) | 0) + 1;
 		var _g = 0;
-		while(_g < specs.length) {
-			var spec = specs[_g];
+		var _g1 = bombCount;
+		while(_g < _g1) {
+			var index = _g++;
+			this.addBomb(1100 + index * 5000);
+		}
+	}
+	,addBomb: function(distance) {
+		var sprite = new RaceGifSprite("assets/races/bomb.png",0,0,32,32,0.64,0.64,false,"land-bomb-" + Std.string(this.bombs.length));
+		this.bombs.push({ distance : distance, sprite : sprite, active : distance < this.finishDistance - 80});
+	}
+	,updateBombs: function(playerX) {
+		var _g = 0;
+		var _g1 = this.bombs;
+		while(_g < _g1.length) {
+			var bomb = _g1[_g];
 			++_g;
-			var sprite = this.loadAnimatedSprite("assets/races/" + prefix + spec.action + ".png",x,166,150,100,spec.mode,spec.fps);
-			sprite.scale.set(isPlayer ? 0.56 : 0.54,isPlayer ? 0.56 : 0.54);
-			sprite.updateHitbox();
-			sprite.set_visible(spec.mode == "idle");
-			result.h[spec.mode] = sprite;
+			var x = 72 + (bomb.distance - this.playerDistance) * 0.14;
+			bomb.sprite.x = x;
+			var tmp = this.laneGroundLine("terrestrial",this.mapAssets[this.mapIndex],0);
+			bomb.sprite.y = tmp - 21;
+			bomb.sprite.visible = bomb.active && x > -34 && x < 514;
+			bomb.sprite.sync();
+			if(bomb.active && Math.abs(x - playerX) < 22) {
+				bomb.active = false;
+				bomb.sprite.setVisible(false);
+				if(this.playerActionMs > 0) {
+					continue;
+				}
+				this.lives = Math.max(0,this.lives - 1) | 0;
+				this.livesLabel.set_text("VIDAS: " + this.lives);
+				if(this.lives <= 0) {
+					this.finished = true;
+					this.status.set_text("¡TE QUEDASTE SIN VIDAS!");
+					this.detail.set_text("R PARA REPETIR · ENTER / ESC PARA VOLVER AL MENÚ");
+					this.resultLabel.set_text("UNA BOMBA TE DEJÓ FUERA");
+					return;
+				}
+			}
+		}
+	}
+	,updateSelectionLabels: function() {
+		if(this.mapAssets.length == 0) {
+			this.status.set_text("SIN MAPAS EN MINIGAMES/TERRESTRIAL");
+			this.detail.set_text("AGREGÁ UNA IMAGEN A LA CARPETA PARA HABILITAR ESCENARIOS");
+			return;
+		}
+		var mapName = this.displayMapName(this.mapAssets[this.mapIndex],"terrestrial");
+		this.status.set_text("MAPA: " + mapName + " (" + (this.mapIndex + 1) + "/" + this.mapAssets.length + ")");
+		this.detail.set_text("↑/↓ MAPA · ←/→ DISTANCIA: " + Math.round(this.finishDistance / 1000) + " KM · ENTER COMENZAR");
+	}
+	,createRunnerModes: function(isPlayer,x,y) {
+		var prefix = isPlayer ? "axem-orange-" : "axem-red-";
+		var actions = isPlayer ? ["idle","run","dash","jump"] : ["idle","run","dash","jump"];
+		var result = new haxe_ds_StringMap();
+		var scale = this.runnerDepthScale(isPlayer ? 0 : 1);
+		var _g = 0;
+		while(_g < actions.length) {
+			var action = actions[_g];
+			++_g;
+			var assetPath = "assets/races/" + prefix + action + ".gif";
+			var sprite = new RaceGifSprite(assetPath,x,y,150,100,scale,scale,action == "idle");
+			result.h[action] = sprite;
 		}
 		return result;
 	}
-	,syncRunnerModes: function(modes,activeMode,x,y) {
+	,runnerDepthScale: function(lane) {
+		if(lane == 0) {
+			return 0.34;
+		} else {
+			return 0.40;
+		}
+	}
+	,runnerTopY: function(lane) {
+		var map = this.mapAssets.length > 0 ? this.mapAssets[this.mapIndex] : "";
+		return this.laneGroundLine("terrestrial",map,lane) - 100 * this.runnerDepthScale(lane);
+	}
+	,resolvePlayerMode: function(requestedMode) {
+		if(Object.prototype.hasOwnProperty.call(this.playerModes.h,requestedMode)) {
+			return requestedMode;
+		}
+		if((requestedMode == "walk" || requestedMode == "jump") && Object.prototype.hasOwnProperty.call(this.playerModes.h,"run")) {
+			return "run";
+		}
+		if(requestedMode == "roll" && Object.prototype.hasOwnProperty.call(this.playerModes.h,"dash")) {
+			return "dash";
+		}
+		return "idle";
+	}
+	,beginPlayerAction: function(mode) {
+		var assetMode = mode;
+		if(!Object.prototype.hasOwnProperty.call(this.playerModes.h,assetMode)) {
+			assetMode = mode == "roll" ? "dash" : "run";
+		}
+		var sprite = this.playerModes.h[assetMode];
+		if(sprite == null) {
+			return;
+		}
+		sprite.restart();
+		this.playerActionMode = mode;
+		this.playerActionDurationMs = mode == "jump" ? 620 : 520;
+		this.playerActionMs = this.playerActionDurationMs;
+	}
+	,syncRunnerModes: function(modes,activeMode,x,y,visualAction,facing,nativeFacing) {
+		if(nativeFacing == null) {
+			nativeFacing = 1;
+		}
+		if(facing == null) {
+			facing = 1;
+		}
+		if(visualAction == null) {
+			visualAction = "";
+		}
 		var h = modes.h;
 		var mode_h = h;
 		var mode_keys = Object.keys(h);
@@ -5359,14 +6065,82 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 			if(sprite == null) {
 				continue;
 			}
-			sprite.set_visible(mode == activeMode);
-			sprite.set_x(x);
-			sprite.set_y(y);
+			var isActive = mode == activeMode;
+			sprite.setVisible(isActive);
+			sprite.x = x;
+			sprite.y = y;
+			sprite.angle = 0;
+			sprite.flipX = facing != nativeFacing;
+			if(isActive && visualAction == "jump" && this.playerActionDurationMs > 0) {
+				var progress = Math.max(0,Math.min(1,1 - this.playerActionMs / this.playerActionDurationMs));
+				sprite.y = y - Math.sin(progress * Math.PI) * 24;
+			} else if(isActive && visualAction == "roll") {
+				sprite.y = y + 8;
+			}
+			sprite.sync();
 		}
 	}
 	,update: function(elapsed) {
 		RaceBaseState.prototype.update.call(this,elapsed);
 		if(this.commonInput()) {
+			return;
+		}
+		if(!this.started) {
+			var mapChanged = false;
+			var tmp;
+			if(this.mapAssets.length > 0) {
+				var _this = flixel_FlxG.keys.justPressed;
+				tmp = _this.keyManager.checkStatusUnsafe(38,_this.status);
+			} else {
+				tmp = false;
+			}
+			if(tmp) {
+				this.mapIndex = (this.mapIndex + this.mapAssets.length - 1) % this.mapAssets.length;
+				mapChanged = true;
+			} else {
+				var tmp;
+				if(this.mapAssets.length > 0) {
+					var _this = flixel_FlxG.keys.justPressed;
+					tmp = _this.keyManager.checkStatusUnsafe(40,_this.status);
+				} else {
+					tmp = false;
+				}
+				if(tmp) {
+					this.mapIndex = (this.mapIndex + 1) % this.mapAssets.length;
+					mapChanged = true;
+				}
+			}
+			var tmp;
+			var _this = flixel_FlxG.keys.justPressed;
+			if(!_this.keyManager.checkStatusUnsafe(37,_this.status)) {
+				var _this = flixel_FlxG.keys.justPressed;
+				tmp = _this.keyManager.checkStatusUnsafe(39,_this.status);
+			} else {
+				tmp = true;
+			}
+			if(tmp) {
+				this.distanceIndex = 1 - this.distanceIndex;
+			}
+			this.finishDistance = LandRaceState.DISTANCES[this.distanceIndex];
+			if(mapChanged) {
+				this.addBackground(this.mapAssets[this.mapIndex]);
+			}
+			var _g = 0;
+			var _g1 = this.bombs;
+			while(_g < _g1.length) {
+				var bomb = _g1[_g];
+				++_g;
+				bomb.active = bomb.distance < this.finishDistance - 80;
+			}
+			this.updateSelectionLabels();
+			var _this = flixel_FlxG.keys.justPressed;
+			if(_this.keyManager.checkStatusUnsafe(13,_this.status) && this.mapAssets.length > 0) {
+				this.started = true;
+				this.notifyMinigameStarted("land");
+				this.countdown = 3;
+				this.status.set_text("3");
+				this.detail.set_text("PREPARADOS...");
+			}
 			return;
 		}
 		if(this.finished) {
@@ -5394,43 +6168,80 @@ LandRaceState.prototype = $extend(RaceBaseState.prototype,{
 			this.status.set_text(this.countdown > 0 ? Std.string(Math.ceil(this.countdown)) : "¡YA!");
 			return;
 		}
-		var accelerate;
+		var frame = Math.min(Math.max(elapsed,0),0.05);
 		var _this = flixel_FlxG.keys.pressed;
-		if(!_this.keyManager.checkStatusUnsafe(68,_this.status)) {
-			var _this = flixel_FlxG.keys.pressed;
-			accelerate = _this.keyManager.checkStatusUnsafe(39,_this.status);
-		} else {
-			accelerate = true;
-		}
-		var brake;
+		var run = _this.keyManager.checkStatusUnsafe(39,_this.status);
 		var _this = flixel_FlxG.keys.pressed;
-		if(!_this.keyManager.checkStatusUnsafe(65,_this.status)) {
-			var _this = flixel_FlxG.keys.pressed;
-			brake = _this.keyManager.checkStatusUnsafe(37,_this.status);
-		} else {
-			brake = true;
+		var retreat = _this.keyManager.checkStatusUnsafe(37,_this.status) && !run;
+		var _this = flixel_FlxG.keys.pressed;
+		var dash = _this.keyManager.checkStatusUnsafe(68,_this.status) && this.stamina > 0;
+		if(run) {
+			this.playerFacing = 1;
+		} else if(retreat) {
+			this.playerFacing = -1;
 		}
+		if(run) {
+			this.playerPositionX += 115 * frame;
+		}
+		if(retreat) {
+			this.playerPositionX -= 115 * frame;
+		}
+		this.playerPositionX = this.clamp(this.playerPositionX,38,432);
 		var playerSpeed;
-		if(accelerate && !brake && this.stamina > 0) {
-			playerSpeed = 208;
-			this.stamina = Math.max(0,this.stamina - 29 * elapsed);
+		if(dash) {
+			playerSpeed = 248;
+			this.stamina = Math.max(0,this.stamina - 42 * frame);
+		} else if(retreat) {
+			playerSpeed = 88;
+			this.stamina = Math.min(100,this.stamina + 21 * frame);
+		} else if(run) {
+			playerSpeed = 190;
+			this.stamina = Math.min(100,this.stamina + 12 * frame);
 		} else {
-			playerSpeed = brake ? 88 : 143;
-			this.stamina = Math.min(100,this.stamina + 21 * elapsed);
+			playerSpeed = 143;
+			this.stamina = Math.min(100,this.stamina + 21 * frame);
 		}
 		var rivalSpeed = 164 + Math.sin(this.playerDistance / 510) * 5;
-		this.playerDistance = Math.min(5000,this.playerDistance + playerSpeed * elapsed);
-		this.rivalDistance = Math.min(5000,this.rivalDistance + rivalSpeed * elapsed);
+		this.playerDistance = Math.min(this.finishDistance,this.playerDistance + playerSpeed * frame);
+		this.rivalDistance = Math.min(this.finishDistance,this.rivalDistance + rivalSpeed * frame);
 		this.scrollBackground(this.playerDistance,0.14);
-		var playerMode = accelerate && !brake && this.stamina > 0 ? "dash" : brake ? "walk" : "run";
-		var playerX = 112 + Math.sin(this.playerDistance / 20) * 2;
-		var rivalX = 310 + Math.sin(this.rivalDistance / 20 + 1) * 2;
-		this.syncRunnerModes(this.playerModes,playerMode,playerX,166);
-		this.syncRunnerModes(this.rivalModes,"run",rivalX,166);
+		var playerMode = dash ? "dash" : run && !retreat ? "run" : "walk";
+		if(this.playerActionMs <= 0) {
+			var _this = flixel_FlxG.keys.justPressed;
+			if(_this.keyManager.checkStatusUnsafe(38,_this.status)) {
+				this.beginPlayerAction("jump");
+			} else {
+				var _this = flixel_FlxG.keys.justPressed;
+				if(_this.keyManager.checkStatusUnsafe(40,_this.status)) {
+					this.beginPlayerAction("roll");
+				}
+			}
+		}
+		if(this.playerActionMs > 0) {
+			this.playerActionMs = Math.max(0,this.playerActionMs - frame * 1000);
+			if(this.playerActionMs > 0) {
+				playerMode = this.playerActionMode;
+			} else {
+				this.playerActionMode = "";
+				this.playerActionDurationMs = 0;
+			}
+		}
+		playerMode = this.resolvePlayerMode(playerMode);
+		var playerX = this.clamp(this.playerPositionX + Math.sin(this.playerDistance / 20) * 2,38,432);
+		var rivalX = this.clamp(72 + (this.rivalDistance - this.playerDistance) * 0.14 + Math.sin(this.rivalDistance / 20) * 2,48,432);
+		this.syncRunnerModes(this.playerModes,playerMode,playerX,this.runnerTopY(0),this.playerActionMode,this.playerFacing,1);
+		this.rivalAnimationPhase = (this.rivalAnimationPhase + frame) % 6.0;
+		var rivalMode = this.rivalAnimationPhase < 4.2 ? "run" : this.rivalAnimationPhase < 4.7 ? "idle" : this.rivalAnimationPhase < 5.5 ? "dash" : "jump";
+		this.syncRunnerModes(this.rivalModes,rivalMode,rivalX,this.runnerTopY(1),"",1,1);
+		this.updateBombs(playerX);
+		if(this.finished) {
+			return;
+		}
 		this.staminaFill.scale.set_x(Math.max(0.01,this.stamina / 100));
 		this.staminaFill.updateHitbox();
-		this.progressLabel.set_text(Math.round(this.playerDistance / 100) / 10 + " / 5 KM");
-		if(this.playerDistance >= 5000 || this.rivalDistance >= 5000) {
+		this.progressLabel.set_text(Math.round(this.playerDistance / 100) / 10 + " / " + Math.round(this.finishDistance / 1000) + " KM");
+		this.updateProgressBar(this.playerDistance,this.finishDistance);
+		if(this.playerDistance >= this.finishDistance || this.rivalDistance >= this.finishDistance) {
 			this.finished = true;
 			var won = this.playerDistance >= this.rivalDistance;
 			this.status.set_text(won ? "¡J1 GANA LA CARRERA!" : "¡GANA AXEM RED!");
@@ -5459,7 +6270,7 @@ ManifestResources.init = function(config) {
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$nokiafc22_$ttf);
 	openfl_text_Font.registerFont(_$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$monsterrat_$ttf);
 	var bundle;
-	var data = "{\"name\":null,\"assets\":\"aoy4:sizei39706y4:typey5:MUSICy2:idy28:flixel%2Fsounds%2Fflixel.mp3y9:pathGroupaR4y28:flixel%2Fsounds%2Fflixel.ogghy7:preloadtgoR0i8220R1R2R3y26:flixel%2Fsounds%2Fbeep.mp3R5aR8y26:flixel%2Fsounds%2Fbeep.ogghR7tgoR0i33629R1y5:SOUNDR3R6R5aR4R6hgoR0i6840R1R10R3R9R5aR8R9hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y26:assets%2Fmaps%2Fcastle.pngR0i17903R1R19R3R21R7tgoR17y26:assets%2Fmaps%2Fdesert.pngR0i101208R1R19R3R22R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR23hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR24hR7tgoR17y37:assets%2Fraces%2Faxem-orange-bike.pngR0i4810R1R19R3R25R7tgoR17y34:assets%2Fraces%2Faxem-red-bike.pngR0i4546R1R19R3R26R7tgoR17y36:assets%2Fraces%2Faxem-orange-run.pngR0i22082R1R19R3R27R7tgoR17y37:assets%2Fraces%2Faxem-orange-idle.pngR0i19762R1R19R3R28R7tgoR17y37:assets%2Fraces%2Faxem-orange-dash.pngR0i16318R1R19R3R29R7tgoR17y33:assets%2Fraces%2Faxem-red-run.pngR0i22197R1R19R3R30R7tgoR17y34:assets%2Fraces%2Faxem-red-idle.pngR0i33364R1R19R3R31R7tgoR17y34:assets%2Fraces%2Faxem-red-walk.pngR0i19075R1R19R3R32R7tgoR17y34:assets%2Fraces%2Faxem-red-dash.pngR0i16256R1R19R3R33R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
+	var data = "{\"name\":null,\"assets\":\"aoy4:sizei39706y4:typey5:MUSICy2:idy28:flixel%2Fsounds%2Fflixel.mp3y9:pathGroupaR4y28:flixel%2Fsounds%2Fflixel.ogghy7:preloadtgoR0i8220R1R2R3y26:flixel%2Fsounds%2Fbeep.mp3R5aR8y26:flixel%2Fsounds%2Fbeep.ogghR7tgoR0i33629R1y5:SOUNDR3R6R5aR4R6hgoR0i6840R1R10R3R9R5aR8R9hgoR0i15744R1y4:FONTy9:classNamey35:__ASSET__flixel_fonts_nokiafc22_ttfR3y30:flixel%2Ffonts%2Fnokiafc22.ttfR7tgoR0i29724R1R11R12y36:__ASSET__flixel_fonts_monsterrat_ttfR3y31:flixel%2Ffonts%2Fmonsterrat.ttfR7tgoy4:pathy33:flixel%2Fimages%2Fui%2Fbutton.pngR0i222R1y5:IMAGER3R18R7tgoR17y36:flixel%2Fimages%2Flogo%2Fdefault.pngR0i484R1R19R3R20R7tgoR17y57:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fship-access.pngR0i136363R1R19R3R21R7tgoR17y52:assets%2Fmaps%2Fminigames%2Fterrestrial%2Fsubway.pngR0i85630R1R19R3R22R7tgoR17y47:assets%2Fmaps%2Fminigames%2Fracing%2Fcastle.pngR0i17903R1R19R3R23R7tgoR17y46:assets%2Fmaps%2Fminigames%2Fracing%2Ftrain.pngR0i30548R1R19R3R24R7tgoR0i12237794R1R10R3y30:assets%2Faudio%2Faxem-race.wavR5aR25hR7tgoR0i6777332R1R10R3y30:assets%2Faudio%2Fland-race.wavR5aR26hR7tgoR17y25:assets%2Fraces%2Fbomb.pngR0i65737R1R19R3R27R7tgh\",\"rootPath\":null,\"version\":2,\"libraryArgs\":[],\"libraryType\":null}";
 	var manifest = lime_utils_AssetManifest.parse(data,ManifestResources.rootPath);
 	var library = lime_utils_AssetLibrary.fromManifest(manifest);
 	lime_utils_Assets.registerLibrary("default",library);
@@ -5790,6 +6601,130 @@ _$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$monsterrat_$ttf.prototype = $extend(openfl
 	__class__: _$_$ASSET_$_$OPENFL_$_$flixel_$fonts_$monsterrat_$ttf
 });
 Math.__name__ = "Math";
+var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,visible,viewId) {
+	if(viewId == null) {
+		viewId = "";
+	}
+	if(visible == null) {
+		visible = true;
+	}
+	if(scaleY == null) {
+		scaleY = 1;
+	}
+	if(scaleX == null) {
+		scaleX = 1;
+	}
+	if(frameHeight == null) {
+		frameHeight = 100;
+	}
+	if(frameWidth == null) {
+		frameWidth = 150;
+	}
+	this.visible = true;
+	this.flipX = false;
+	this.angle = 0;
+	this.source = assetPath;
+	this.x = x;
+	this.y = y;
+	this.frameWidth = frameWidth;
+	this.frameHeight = frameHeight;
+	this.scaleX = scaleX;
+	this.scaleY = scaleY;
+	this.visible = visible;
+	RaceGifSprite.ensureLayer();
+	if(RaceGifSprite.layer != null) {
+		this.element = window.document.createElement("img");
+		this.element.setAttribute("alt","");
+		this.element.setAttribute("draggable","false");
+		if(viewId != "") {
+			this.element.setAttribute("data-race-view",viewId);
+		}
+		this.element.src = this.source;
+		this.element.style.position = "absolute";
+		this.element.style.left = "0";
+		this.element.style.top = "0";
+		this.element.style.width = "0";
+		this.element.style.height = "0";
+		this.element.style.objectFit = "fill";
+		this.element.style.filter = "none";
+		this.element.style.imageRendering = "crisp-edges";
+		this.element.style.pointerEvents = "none";
+		this.element.style.userSelect = "none";
+		this.element.style.transformOrigin = "50% 50%";
+		this.element.style.willChange = "left, top, width, height, transform";
+		RaceGifSprite.layer.appendChild(this.element);
+	}
+	this.sync();
+};
+$hxClasses["RaceGifSprite"] = RaceGifSprite;
+RaceGifSprite.__name__ = "RaceGifSprite";
+RaceGifSprite.resetLayer = function() {
+	RaceGifSprite.layer = null;
+	RaceGifSprite.ensureLayer();
+	if(RaceGifSprite.layer != null) {
+		while(RaceGifSprite.layer.firstChild != null) RaceGifSprite.layer.removeChild(RaceGifSprite.layer.firstChild);
+	}
+};
+RaceGifSprite.ensureLayer = function() {
+	if(RaceGifSprite.layer != null) {
+		return;
+	}
+	var host = window.document.getElementById("openfl-content");
+	if(host == null) {
+		return;
+	}
+	RaceGifSprite.layer = window.document.getElementById("axem-gif-overlay");
+	if(RaceGifSprite.layer == null) {
+		RaceGifSprite.layer = window.document.createElement("div");
+		RaceGifSprite.layer.id = "axem-gif-overlay";
+		host.appendChild(RaceGifSprite.layer);
+	}
+	RaceGifSprite.layer.style.position = "absolute";
+	RaceGifSprite.layer.style.left = "0";
+	RaceGifSprite.layer.style.top = "0";
+	RaceGifSprite.layer.style.width = "100%";
+	RaceGifSprite.layer.style.height = "100%";
+	RaceGifSprite.layer.style.overflow = "hidden";
+	RaceGifSprite.layer.style.pointerEvents = "none";
+	RaceGifSprite.layer.style.zIndex = "2";
+};
+RaceGifSprite.prototype = {
+	setVisible: function(value) {
+		if(value && !this.visible) {
+			this.restart();
+		}
+		this.visible = value;
+		this.sync();
+	}
+	,restart: function() {
+		if(this.element != null) {
+			this.element.removeAttribute("src");
+			this.element.src = this.source;
+		}
+	}
+	,sync: function() {
+		if(this.element == null) {
+			return;
+		}
+		this.element.style.left = Std.string(this.x / 480 * 100) + "%";
+		this.element.style.top = Std.string(this.y / 270 * 100) + "%";
+		this.element.style.width = Std.string(this.frameWidth * this.scaleX / 480 * 100) + "%";
+		this.element.style.height = Std.string(this.frameHeight * this.scaleY / 270 * 100) + "%";
+		var transform = this.flipX ? "scaleX(-1)" : "";
+		if(this.angle != 0) {
+			transform += " rotate(" + Std.string(this.angle) + "deg)";
+		}
+		this.element.style.transform = transform == "" ? "none" : transform;
+		this.element.style.display = this.visible ? "block" : "none";
+	}
+	,destroy: function() {
+		if(this.element != null && this.element.parentNode != null) {
+			this.element.parentNode.removeChild(this.element);
+		}
+		this.element = null;
+	}
+	,__class__: RaceGifSprite
+};
 var Reflect = function() { };
 $hxClasses["Reflect"] = Reflect;
 Reflect.__name__ = "Reflect";
@@ -131126,16 +132061,26 @@ openfl_display_DisplayObject.__tempStack = new lime_utils_ObjectPool(function() 
 	stack.set_length(0);
 });
 flixel_FlxBasic.idEnumerator = 0;
-AxemRaceState.PLAYER_X = 126;
+RaceBaseState.START_LINE_X = 72;
+AxemRaceState.PLAYER_X = 72;
 AxemRaceState.TRACK_SCALE = 0.14;
 AxemRaceState.PLAYER_BASE_SPEED = 172;
-AxemRaceState.NITRO_SPEED = 135;
 AxemRaceState.LATERAL_SPEED = 280;
-AxemRaceState.LANE_SWITCH_MS = 145;
-AxemRaceState.DISTANCES = [7000,25000];
-AxemRaceState.LANE_Y = [173,233];
-LandRaceState.FINISH_DISTANCE = 5000;
+AxemRaceState.LANE_SWITCH_MS = 380;
+AxemRaceState.BIKE_FRAME_WIDTH = 150;
+AxemRaceState.BIKE_FRAME_HEIGHT = 100;
+AxemRaceState.BIKE_SCALE = 0.60;
+AxemRaceState.FAR_LANE_SCALE = 0.46;
+AxemRaceState.MAX_LIVES = 3;
+AxemRaceState.DISTANCES = [20000,50000];
+LandRaceState.DISTANCES = [20000,50000];
 LandRaceState.MAX_STAMINA = 100;
+LandRaceState.MAX_LIVES = 3;
+LandRaceState.BOMB_SPACING = 5000;
+LandRaceState.PLAYER_START_X = 72;
+LandRaceState.FAR_RUNNER_SCALE = 0.34;
+LandRaceState.NEAR_RUNNER_SCALE = 0.40;
+LandRaceState.TRACK_SCALE = 0.14;
 openfl_text_Font.__fontByName = new haxe_ds_StringMap();
 openfl_text_Font.__registeredFonts = [];
 Xml.Element = 0;
