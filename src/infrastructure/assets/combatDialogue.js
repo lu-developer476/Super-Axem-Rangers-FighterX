@@ -479,6 +479,322 @@ const MATCHUPS = Object.freeze({
   ),
 });
 
+
+// Los cruces invertidos tienen guiones propios: Orange/Pink no reutiliza
+// el texto de Pink/Orange, porque cada personaje ocupa un rol distinto.
+const REVERSED_MATCHUPS = Object.freeze({
+  'pink|orange': freezeMatchup([
+    freezeExchange(
+      ['first', 'No confundas mi buen humor con que vaya a seguirte el ritmo.'],
+      ['second', 'No lo confundo. Estoy tratando de descubrir cuál de tus planes cambia primero.'],
+      ['first', 'El que te haga mirar para otro lado.'],
+      ['second', 'Entonces voy a mantener los ojos en vos.'],
+    ),
+    freezeExchange(
+      ['first', 'Tenés una respuesta para todo, ¿o solo para cuando te provoco?'],
+      ['second', 'Depende. ¿Vas a hacer una pregunta o a distraerme otra vez?'],
+      ['first', 'Puedo hacer las dos cosas.'],
+      ['second', 'Ya me había dado cuenta.'],
+    ),
+    freezeExchange(
+      ['first', 'Si vas a improvisar, al menos intentá que parezca una decisión.'],
+      ['second', 'Y si vas a anticiparte, no anuncies que lo estás haciendo.'],
+      ['first', 'Qué exigente.'],
+      ['second', 'Qué predecible.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu cambio de ritmo me obligó a corregir. El mío te dejó sin margen.'],
+      ['loser', 'Lo vi cuando ya era tarde. No voy a darte esa ventaja otra vez.'],
+      ['winner', 'La próxima voy a buscar una distinta.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'Ni mi provocación ni tu improvisación alcanzaron.'],
+      ['second', 'Entonces la próxima tendremos que dejar de avisarnos lo que pensamos hacer.'],
+    ),
+  ]),
+  'red|orange': freezeMatchup([
+    freezeExchange(
+      ['first', 'No necesito que me expliques cómo dirigir un combate.'],
+      ['second', 'Y yo no necesito que conviertas cada orden en una discusión.'],
+      ['first', 'Cuando la orden tiene sentido, la sigo.'],
+      ['second', 'Entonces demostralo cuando empiece.'],
+    ),
+    freezeExchange(
+      ['first', 'Tu confianza no reemplaza una formación.'],
+      ['second', 'Y una formación no sirve si nadie puede adaptarse cuando cambia el terreno.'],
+      ['first', 'La adaptación empieza por escuchar.'],
+      ['second', 'Y el liderazgo, por saber cuándo dejar de hablar.'],
+    ),
+    freezeExchange(
+      ['first', 'Esta vez no vas a salirte del plan a mitad de camino.'],
+      ['second', 'No prometo eso. Prometo que voy a terminar lo que empiece.'],
+      ['first', 'No es lo mismo.'],
+      ['second', 'En el combate vamos a descubrirlo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu iniciativa abrió un hueco. No supiste cerrarlo antes de que lo aprovechara.'],
+      ['loser', 'Me concentré en seguir atacando y dejé de mirar el conjunto.'],
+      ['winner', 'La próxima no voy a darte tiempo para corregirlo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No conseguiste que siguiera tu plan.'],
+      ['second', 'Y vos no conseguiste que el tuyo sobreviviera al primer cambio.'],
+    ),
+  ]),
+  'violet|orange': freezeMatchup([
+    freezeExchange(
+      ['first', 'Tu intuición no siempre distingue una oportunidad de una trampa.'],
+      ['second', 'Y tu análisis no siempre distingue una trampa de una oportunidad.'],
+      ['first', 'Por eso conviene observar antes de actuar.'],
+      ['second', 'Por eso conviene actuar antes de que la oportunidad desaparezca.'],
+    ),
+    freezeExchange(
+      ['first', 'Moviste el peso hacia adelante antes de decidir el siguiente paso.'],
+      ['second', '¿Y vos ya decidiste qué hacer con ese dato?'],
+      ['first', 'Estoy esperando que lo repitas.'],
+      ['second', 'Entonces vas a tener que esperar bastante.'],
+    ),
+    freezeExchange(
+      ['first', 'No voy a corregir tus errores durante el combate.'],
+      ['second', 'Nunca te pedí que lo hicieras.'],
+      ['first', 'Bien. Quiero ver qué hacés cuando no haya una segunda opinión.'],
+      ['second', 'Lo mismo que hago siempre: encontrar una salida.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu improvisación cambió el escenario, pero no alcanzó para cambiar el resultado.'],
+      ['loser', 'Tu paciencia fue más útil que mi siguiente idea. Lo admito.'],
+      ['winner', 'No voy a contar con que vuelvas a cometer el mismo error.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'Ninguno logró convencer al otro de cambiar su método.'],
+      ['second', 'No hacía falta. Solo necesitábamos comprobar cuál funcionaba hoy.'],
+    ),
+  ]),
+  'white|orange': freezeMatchup([
+    freezeExchange(
+      ['first', 'Sonreís justo antes de cambiar de dirección.'],
+      ['second', 'Y vos mirás mis pies justo antes de dejar de mirar mi cara.'],
+      ['first', 'Es una costumbre útil.'],
+      ['second', 'La mía también.'],
+    ),
+    freezeExchange(
+      ['first', 'No voy a perseguir cada movimiento que hagas.'],
+      ['second', 'No hace falta. Con que sigas el que importa, alcanza.'],
+      ['first', 'Todavía no sé cuál va a ser.'],
+      ['second', 'Por eso estoy esperando que empieces.'],
+    ),
+    freezeExchange(
+      ['first', '¿Tenés pensado tomarte algo en serio alguna vez?'],
+      ['second', 'Sí. Cuando alguien me dé un motivo.'],
+      ['first', 'Espero que no estés esperando que te lo dé yo.'],
+      ['second', 'Ya lo hiciste al ponerte enfrente.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu último amague fue convincente. El apoyo del pie te delató.'],
+      ['loser', 'Me concentré en ocultar el movimiento y olvidé preparar la salida.'],
+      ['winner', 'La próxima voy a mirar exactamente lo mismo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No logré que mostraras una reacción de más.'],
+      ['second', 'Y yo no conseguí que dejaras de cambiar de idea.'],
+    ),
+  ]),
+  'red|pink': freezeMatchup([
+    freezeExchange(
+      ['first', 'No voy a permitir que conviertas esta pelea en uno de tus juegos.'],
+      ['second', 'Entonces dejá de responder cada vez que te pincho.'],
+      ['first', 'No confundas paciencia con falta de autoridad.'],
+      ['second', 'Y vos no confundas autoridad con tener la última palabra.'],
+    ),
+    freezeExchange(
+      ['first', 'Tu talento no te exime de pensar en el equipo.'],
+      ['second', 'El equipo también necesita que alguien cuestione un plan cuando deja de funcionar.'],
+      ['first', 'Cuestionarlo no significa abandonarlo.'],
+      ['second', 'Y seguirlo no significa tener razón.'],
+    ),
+    freezeExchange(
+      ['first', 'Voy a darte una sola oportunidad para concentrarte.'],
+      ['second', 'Qué generoso. Yo pensaba darte tres motivos para perder la paciencia.'],
+      ['first', 'No necesito paciencia para detenerte.'],
+      ['second', 'Entonces no la gastes hablando.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu provocación consiguió distraerme una vez. No volvió a funcionar.'],
+      ['loser', 'Y tu disciplina aguantó más de lo que esperaba. Bien.'],
+      ['winner', 'No confundas un momento de distracción con una debilidad.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No conseguiste que perdiera el control.'],
+      ['second', 'Y vos no conseguiste que dejara de cuestionarte.'],
+    ),
+  ]),
+  'violet|pink': freezeMatchup([
+    freezeExchange(
+      ['first', '¿Vas a seguir midiendo cada reacción o vas a admitir que te estoy distrayendo?'],
+      ['second', 'Puedo hacer las dos cosas sin perder de vista tus movimientos.'],
+      ['first', 'Qué aburrido sería que nada te sorprendiera.'],
+      ['second', 'No dije que no me sorprendieras. Dije que no voy a demostrarlo.'],
+    ),
+    freezeExchange(
+      ['first', 'Siempre encontrás una manera de convertir una observación en un desafío.'],
+      ['second', 'Y vos siempre encontrás una manera de fingir que no te interesa.'],
+      ['first', 'Me interesa comprobar si tu confianza resiste un cambio de ritmo.'],
+      ['second', 'Probalo.'],
+    ),
+    freezeExchange(
+      ['first', 'No voy a perseguir tus señuelos.'],
+      ['second', 'No son señuelos si consigo que mires justo donde quiero.'],
+      ['first', 'Entonces voy a dejar de mirar ahí.'],
+      ['second', 'Eso quería ver.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu cambio de ritmo funcionó hasta que dejaste de observar mi posición.'],
+      ['loser', 'Y tu paciencia funcionó hasta que te obligué a tomar una decisión.'],
+      ['winner', 'La tomé. Ese fue el resultado.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No conseguiste que siguiera tus provocaciones.'],
+      ['second', 'Y vos no conseguiste que dejara de buscar otra forma.'],
+    ),
+  ]),
+  'white|pink': freezeMatchup([
+    freezeExchange(
+      ['first', 'Tenés preparado un comentario para cada movimiento, ¿no?'],
+      ['second', 'Solo para los que merecen uno.'],
+      ['first', 'Entonces voy a intentar no darte motivos.'],
+      ['second', 'Eso sería nuevo.'],
+    ),
+    freezeExchange(
+      ['first', 'Tu sonrisa cambia cuando encontrás una abertura.'],
+      ['second', 'Y tu mirada cambia cuando te das cuenta de que la encontré.'],
+      ['first', 'No voy a regalarte una segunda señal.'],
+      ['second', 'No necesito una segunda.'],
+    ),
+    freezeExchange(
+      ['first', '¿Siempre necesitás tener entretenido al rival?'],
+      ['second', 'No. A veces alcanza con que se entretenga solo.'],
+      ['first', 'No voy a caer en eso.'],
+      ['second', 'Ya estás discutiéndolo conmigo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu provocación me hizo mirar hacia vos. No consiguió que olvidara el resto.'],
+      ['loser', 'Y tu silencio me dejó sin saber cuándo ibas a cambiar de ritmo.'],
+      ['winner', 'No necesitaba anunciarlo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No pude hacerte reaccionar antes de tiempo.'],
+      ['second', 'Y yo no pude evitar que encontraras algo detrás de cada broma.'],
+    ),
+  ]),
+  'violet|red': freezeMatchup([
+    freezeExchange(
+      ['first', 'Dar una orden no resuelve el problema que la provocó.'],
+      ['second', 'Y analizarlo indefinidamente tampoco. Alguien tiene que actuar.'],
+      ['first', 'Actuar sin revisar el riesgo puede empeorarlo.'],
+      ['second', 'Revisarlo sin decidir también tiene un costo.'],
+    ),
+    freezeExchange(
+      ['first', 'Tu postura ya muestra qué dirección querés imponer.'],
+      ['second', 'Y tu distancia muestra cuánto tiempo pensás darme para hacerlo.'],
+      ['first', 'No voy a cederte el ritmo.'],
+      ['second', 'No vine a pedirlo.'],
+    ),
+    freezeExchange(
+      ['first', 'No siempre gana quien mantiene la presión.'],
+      ['second', 'Tampoco quien espera que el otro cometa un error.'],
+      ['first', 'Entonces vamos a comprobar qué método se adapta primero.'],
+      ['second', 'Eso sí es una decisión concreta.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu presión fue directa. Cambié el ángulo antes de que pudieras reajustarla.'],
+      ['loser', 'Me concentré en avanzar y no vi que habías dejado de retroceder.'],
+      ['winner', 'La próxima vas a tener que leer el cambio, no solo la presión.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No alcanzó con imponer el ritmo.'],
+      ['second', 'Ni con esperar el momento exacto. Hoy no hubo una respuesta definitiva.'],
+    ),
+  ]),
+  'white|red': freezeMatchup([
+    freezeExchange(
+      ['first', 'Tu primera decisión ya está tomada. ¿Qué vas a hacer si deja de funcionar?'],
+      ['second', 'Voy a corregirla. No necesito que me lo recuerdes.'],
+      ['first', 'Entonces no confundas corregir con insistir.'],
+      ['second', 'Y vos no confundas observar con tener la iniciativa.'],
+    ),
+    freezeExchange(
+      ['first', 'No voy a interrumpir tu formación. Voy a encontrar el espacio que deja.'],
+      ['second', 'Ese espacio no va a seguir ahí cuando llegues.'],
+      ['first', 'Eso depende de cuánto tardes en reconocerlo.'],
+      ['second', 'No voy a tardar.'],
+    ),
+    freezeExchange(
+      ['first', 'No necesito que levantes la voz para saber que estás decidido.'],
+      ['second', 'Y yo no necesito que hables poco para saber que estás calculando.'],
+      ['first', 'Entonces podemos empezar sin más explicaciones.'],
+      ['second', 'Por fin una propuesta útil.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu avance fue firme. Dejaste de cubrir el espacio cuando intentaste acelerarlo.'],
+      ['loser', 'Vi la abertura demasiado tarde para cambiar la formación.'],
+      ['winner', 'La próxima voy a buscar el momento en que vuelvas a hacerlo.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No encontré una orden que pudiera anticipar tu respuesta.'],
+      ['second', 'Y yo no encontré una forma de aprovechar tu cautela sin arriesgar demasiado.'],
+    ),
+  ]),
+  'white|violet': freezeMatchup([
+    freezeExchange(
+      ['first', 'Tu cálculo es preciso, pero seguís dejando un margen sin resolver.'],
+      ['second', 'Lo dejo porque ninguna medición elimina todas las variables.'],
+      ['first', 'Entonces estamos de acuerdo en que hay que decidir con información incompleta.'],
+      ['second', 'Sí. La diferencia es cuándo considero que ya tengo suficiente.'],
+    ),
+    freezeExchange(
+      ['first', 'No voy a moverme solo para obligarte a reaccionar.'],
+      ['second', 'Bien. Así puedo observar qué hacés cuando nadie te marca el ritmo.'],
+      ['first', 'Y yo puedo ver cuánto tardás en elegir.'],
+      ['second', 'No confundas una pausa con una duda.'],
+    ),
+    freezeExchange(
+      ['first', 'Los dos vimos el mismo espacio.'],
+      ['second', 'Pero vos estás esperando que se abra más.'],
+      ['first', 'Y vos estás calculando si vale la pena entrar ahora.'],
+      ['second', 'Parece que esta vez tenemos la misma pregunta.'],
+    ),
+  ], [
+    freezeExchange(
+      ['winner', 'Tu lectura fue exacta. Cambié la respuesta antes de que pudieras ejecutarla.'],
+      ['loser', 'No calculé que fueras a abandonar esa posición tan rápido.'],
+      ['winner', 'No podía permitirme que la dieras por segura.'],
+    ),
+  ], [
+    freezeExchange(
+      ['first', 'No encontré una variable que no hubieras considerado.'],
+      ['second', 'Y yo no encontré una respuesta que justificara arriesgar primero.'],
+    ),
+  ]),
+});
+
 const STAGE_DIALOGUE = Object.freeze({
   'combat-bridge': Object.freeze([
     freezeExchange(
@@ -632,14 +948,10 @@ function getMatchup(leftSelection, rightSelection) {
   if (!MATCHUP_CHARACTER_IDS.has(leftId) || !MATCHUP_CHARACTER_IDS.has(rightId)) {
     throw new RangeError('No hay diálogos escritos para esta combinación de Axem.');
   }
-  const [firstId, secondId] = canonicalPair(leftId, rightId);
-  const key = firstId + '|' + secondId;
-  const data = MATCHUPS[key];
+  const key = leftId + '|' + rightId;
+  const data = MATCHUPS[key] ?? REVERSED_MATCHUPS[key];
   if (!data) throw new Error('Falta el guion específico para el enfrentamiento ' + key + '.');
-  return {
-    data,
-    firstSide: leftId === firstId ? 'left' : 'right',
-  };
+  return { data, firstSide: 'left' };
 }
 
 const MATCHUP_CHARACTER_IDS = new Set(['orange', 'pink', 'red', 'violet', 'white']);
@@ -689,7 +1001,7 @@ export function getResultDialogue(leftSelection, rightSelection, winnerIndex, ra
 }
 
 export function getAuthoredMatchupCount() {
-  return Object.keys(MATCHUPS).length;
+  return Object.keys(MATCHUPS).length + Object.keys(REVERSED_MATCHUPS).length;
 }
 
 export function getAuthoredStageDialogueCount() {
