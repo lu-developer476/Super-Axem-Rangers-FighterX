@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
-import { ARENA } from '../../domain/arena/arena.js';
-import { contentWidth, getModalFrame, insetSize } from '../views/uiLayout.js';
+import { contentWidth, insetSize } from '../views/uiLayout.js';
 import { DEFAULT_STAGE_ID, getStage } from '../../infrastructure/assets/stageAssetManifest.js';
 import { StageView } from '../views/StageView.js';
 import { spriteKeyFor } from '../../infrastructure/assets/assetManifest.js';
@@ -35,20 +34,22 @@ export class CinematicScene extends Phaser.Scene {
   }
 
   /** Cada personaje usa una sola pose animada durante la presentación. */
-  #createCharacterSprite(x, character, facing) {
+  #createCharacterSprite(x, character, facing, groundY) {
     const key = spriteKeyFor(character.id, character.gender);
     const artwork = this.textures.get(key).getSourceImage();
     const scale = 100 / artwork.height;
     const flipX = shouldFlip(facing, spriteFacingFor(character.id, character.gender));
-    const sprite = this.add.image(x, ARENA.groundY, key)
+    const sprite = this.add.image(x, groundY, key)
       .setOrigin(0.5, 1)
       .setScale(scale)
       .setFlipX(flipX)
+      .setScrollFactor(0)
       .setDepth(100);
     const pose = new GifOverlay(this, { width: 150, height: 100, depth: 101 });
     pose.setSource(cinematicPoseGifFor(character.id));
     if (cinematicPoseGifFor(character.id)) sprite.setVisible(false);
-    pose.sync({ x, y: ARENA.groundY, scale: 1, alpha: 1, flipX, depth: 101, visible: true });
+    pose.dom.setScrollFactor(0);
+    pose.sync({ x, y: groundY, scale: 1, alpha: 1, flipX, depth: 101, visible: true });
     return { sprite, pose };
   }
 
@@ -76,97 +77,132 @@ export class CinematicScene extends Phaser.Scene {
     this.leftCharacter = left;
     this.rightCharacter = right;
     this.dialogueLines = getPreFightDialogue(left, right, this.stage.id);
-    const leftVisual = this.#createCharacterSprite(106, left, 1);
-    const rightVisual = this.#createCharacterSprite(374, right, -1);
+    // Los luchadores quedan anclados al suelo real del mapa y a los extremos
+    // visibles del lienzo. El diálogo se superpone en el centro, no ocupa toda
+    // la pantalla ni desplaza a los personajes.
+    const cinematicGroundY = this.stageView.arena.groundY;
+    const edgeInset = 64;
+    const leftVisual = this.#createCharacterSprite(
+      edgeInset, left, 1, cinematicGroundY,
+    );
+    const rightVisual = this.#createCharacterSprite(
+      GAME_WIDTH - edgeInset, right, -1, cinematicGroundY,
+    );
     this.leftSprite = leftVisual.sprite;
     this.rightSprite = rightVisual.sprite;
     this.leftPose = leftVisual.pose;
     this.rightPose = rightVisual.pose;
 
-    const bobbingTargets = [this.leftSprite, this.rightSprite, this.leftPose.dom, this.rightPose.dom];
-    this.tweens.add({
-      targets: bobbingTargets,
-      y: ARENA.groundY - 4,
-      duration: 780,
-      ease: 'Sine.easeInOut',
-      yoyo: true,
-      repeat: -1,
+    const dialoguePanel = Object.freeze({
+      x: GAME_WIDTH / 2,
+      y: GAME_HEIGHT - 53,
+      width: 292,
+      height: 92,
     });
+    const panelLeft = dialoguePanel.x - dialoguePanel.width / 2;
+    const panelRight = dialoguePanel.x + dialoguePanel.width / 2;
+    const panelTop = dialoguePanel.y - dialoguePanel.height / 2;
+    const panelBottom = dialoguePanel.y + dialoguePanel.height / 2;
+    const dialogueContentWidth = contentWidth(dialoguePanel.width, 16);
+    const dialogueTextLeft = panelLeft + 8;
 
-    // El diálogo cinematográfico usa el mismo marco que todos los modales.
-    const modalFrame = getModalFrame(GAME_WIDTH, GAME_HEIGHT);
-    const dialoguePanelWidth = modalFrame.width;
-    const dialoguePanelHeight = modalFrame.height;
-    const dialogueContentWidth = contentWidth(dialoguePanelWidth);
-    const dialogueTextLeft = modalFrame.x - dialogueContentWidth / 2;
     this.add.rectangle(
-      modalFrame.x, modalFrame.y, dialoguePanelWidth, dialoguePanelHeight, 0x100d1e, 0.88,
+      dialoguePanel.x,
+      dialoguePanel.y,
+      dialoguePanel.width,
+      dialoguePanel.height,
+      0x100d1e,
+      0.94,
     )
-      .setStrokeStyle(1, 0x9277a8, 0.96)
+      .setStrokeStyle(1, 0x9277a8, 0.98)
       .setScrollFactor(0)
       .setDepth(1000);
     this.add.rectangle(
-      modalFrame.x, modalFrame.y, insetSize(dialoguePanelWidth), insetSize(dialoguePanelHeight), 0x000000, 0,
+      dialoguePanel.x,
+      dialoguePanel.y,
+      insetSize(dialoguePanel.width),
+      insetSize(dialoguePanel.height),
+      0x000000,
+      0,
     )
-      .setStrokeStyle(1, 0x4b385c, 0.72)
+      .setStrokeStyle(1, 0x4b385c, 0.76)
       .setScrollFactor(0)
       .setDepth(1001);
-    this.add.rectangle(GAME_WIDTH / 2, modalFrame.top + 118, dialoguePanelWidth - 24, 2, 0xe2b978, 0.92)
+    this.add.rectangle(
+      dialoguePanel.x,
+      panelTop + 11,
+      dialoguePanel.width - 20,
+      2,
+      0xe2b978,
+      0.92,
+    )
       .setScrollFactor(0)
       .setDepth(1002);
 
-    this.stageTitle = this.add.text(GAME_WIDTH / 2, 52, this.stage.name.toUpperCase(), {
+    this.stageTitle = this.add.text(GAME_WIDTH / 2, 25, this.stage.name.toUpperCase(), {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '15px',
+      fontSize: '12px',
       color: '#fff0c9',
       stroke: '#171126',
       strokeThickness: 3,
       align: 'center',
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+      wordWrap: { width: GAME_WIDTH - 48, useAdvancedWrap: true },
+      maxLines: 2,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(1003);
 
-    this.location = this.add.text(GAME_WIDTH / 2, 74, this.stage.location.toUpperCase(), {
+    if (this.stage.location) {
+      this.location = this.add.text(GAME_WIDTH / 2, 43, this.stage.location.toUpperCase(), {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '8px',
+        color: '#e1d8ea',
+        letterSpacing: 1,
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(1003);
+    }
+
+    if (this.stage.tagline) {
+      this.tagline = this.add.text(GAME_WIDTH / 2, 57, this.stage.tagline, {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '8px',
+        color: '#e1d8ea',
+        align: 'center',
+        wordWrap: { width: GAME_WIDTH - 48, useAdvancedWrap: true },
+        maxLines: 2,
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(1003);
+    }
+
+    this.speaker = this.add.text(dialogueTextLeft, panelTop + 17, '', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '9px',
-      color: '#e1d8ea',
-      letterSpacing: 1,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
+      fontSize: '10px',
+      color: '#d9a9ff',
+    }).setScrollFactor(0).setDepth(1003);
 
-    this.tagline = this.add.text(GAME_WIDTH / 2, 92, this.stage.tagline, {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '9px',
-      color: '#e1d8ea',
-      align: 'center',
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
-
-    this.speaker = this.add.text(dialogueTextLeft, 128, '', {
+    this.dialogue = this.add.text(dialogueTextLeft, panelTop + 32, '', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '11px',
-      color: '#d9a9ff',
-    }).setScrollFactor(0).setDepth(1002);
-
-    this.dialogue = this.add.text(dialogueTextLeft, 146, '', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '12px',
       color: '#f1ecdf',
-      lineSpacing: 3,
+      lineSpacing: 2,
       wordWrap: { width: dialogueContentWidth, useAdvancedWrap: true },
       maxLines: 3,
-    }).setScrollFactor(0).setDepth(1002);
+    }).setScrollFactor(0).setDepth(1003);
 
-    this.progress = this.add.text(GAME_WIDTH - dialogueTextLeft, 128, '', {
+    this.progress = this.add.text(panelRight - 8, panelTop + 17, '', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '9px',
+      fontSize: '8px',
       color: '#c1b4d4',
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1002);
+    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1003);
 
-    this.prompt = this.add.text(GAME_WIDTH / 2, 216, 'ENTER / ESPACIO: CONTINUAR    ·    ESC: OMITIR', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '9px',
-      color: '#fff0c9',
-      stroke: '#0d0b16',
-      strokeThickness: 2,
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1002);
-
+    this.prompt = this.add.text(
+      dialoguePanel.x,
+      panelBottom - 10,
+      'ENTER / ESPACIO: CONTINUAR    ·    ESC: OMITIR',
+      {
+        fontFamily: 'Arial, sans-serif',
+        fontSize: '8px',
+        color: '#fff0c9',
+        stroke: '#0d0b16',
+        strokeThickness: 2,
+      },
+    ).setOrigin(0.5).setScrollFactor(0).setDepth(1003);
     this.keys = this.input.keyboard.addKeys({
       enter: Phaser.Input.Keyboard.KeyCodes.ENTER,
       space: Phaser.Input.Keyboard.KeyCodes.SPACE,
