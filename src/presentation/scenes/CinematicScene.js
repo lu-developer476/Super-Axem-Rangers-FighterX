@@ -72,7 +72,7 @@ export class CinematicScene extends Phaser.Scene {
     // visibles del lienzo. El diálogo se superpone en el centro, no ocupa toda
     // la pantalla ni desplaza a los personajes.
     const cinematicGroundY = this.stageView.arena.groundY;
-    const edgeInset = 64;
+    const edgeInset = 76;
     const leftVisual = this.#createCharacterSprite(
       edgeInset, left, 1, cinematicGroundY,
     );
