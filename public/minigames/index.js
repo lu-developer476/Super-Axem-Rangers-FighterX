@@ -6751,9 +6751,9 @@ var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,
 		if(hasGroundShadow) {
 			this.shadowElement = window.document.createElement("div");
 			this.shadowElement.style.position = "absolute";
-			this.shadowElement.style.background = "rgba(0, 0, 0, 0.62)";
+			this.shadowElement.style.background = "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.34) 54%, rgba(0, 0, 0, 0) 100%)";
 			this.shadowElement.style.borderRadius = "50%";
-			this.shadowElement.style.filter = "blur(1.4px)";
+			this.shadowElement.style.filter = "blur(1.8px)";
 			this.shadowElement.style.pointerEvents = "none";
 			this.shadowElement.style.userSelect = "none";
 			this.shadowElement.style.willChange = "left, top, width, height";
@@ -6772,7 +6772,7 @@ var RaceGifSprite = function(assetPath,x,y,frameWidth,frameHeight,scaleX,scaleY,
 		this.element.style.width = "0";
 		this.element.style.height = "0";
 		this.element.style.objectFit = "fill";
-		this.element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.88)) saturate(1.08) contrast(1.04)";
+		this.element.style.filter = "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.58)) saturate(1.12) contrast(1.06)";
 		this.element.style.imageRendering = "crisp-edges";
 		this.element.style.pointerEvents = "none";
 		this.element.style.userSelect = "none";
@@ -6843,14 +6843,17 @@ RaceGifSprite.prototype = {
 		this.element.style.transform = transform == "" ? "none" : transform;
 		this.element.style.display = this.visible ? "block" : "none";
 		if(this.shadowElement != null) {
-			var shadowWidth = this.frameWidth * this.scaleX * 0.64;
-			var shadowHeight = Math.max(2,5 * this.scaleY);
-			var shadowLeft = this.x + this.frameWidth * this.scaleX * 0.18;
+			var lift = Math.max(0,-this.shadowOffsetY);
+			var shadowScale = Math.max(0.48,1 - lift / 52);
+			var shadowWidth = this.frameWidth * this.scaleX * 0.68 * shadowScale;
+			var shadowHeight = Math.max(2,6 * this.scaleY * shadowScale);
+			var shadowLeft = this.x + (this.frameWidth * this.scaleX - shadowWidth) * 0.5;
 			var shadowTop = this.y + this.frameHeight * this.scaleY - this.shadowOffsetY * this.scaleY - shadowHeight * 0.5;
 			this.shadowElement.style.left = Std.string(shadowLeft / 480 * 100) + "%";
 			this.shadowElement.style.top = Std.string(shadowTop / 270 * 100) + "%";
 			this.shadowElement.style.width = Std.string(shadowWidth / 480 * 100) + "%";
 			this.shadowElement.style.height = Std.string(shadowHeight / 270 * 100) + "%";
+			this.shadowElement.style.opacity = Std.string(Math.max(0.24,1 - lift / 42));
 			this.shadowElement.style.display = this.visible ? "block" : "none";
 		}
 	}
