@@ -76,8 +76,8 @@ async function prepareCspCompatibleHtml() {
     '  <link rel="preconnect" href="https://fonts.googleapis.com">',
     '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap" rel="stylesheet">',
-    '  <link rel="icon" type="image/gif" href="/favicon.gif?v=20261218">',
-    '  <link rel="shortcut icon" type="image/gif" href="/favicon.gif?v=20261218">',
+    '  <link rel="icon" type="image/gif" sizes="any" href="/favicon.gif?v=20261218">',
+    '  <link rel="shortcut icon" type="image/gif" sizes="any" href="/favicon.gif?v=20261218">',
     '</head>',
   ].join(String.fromCharCode(10)));
   // Sustituye completamente el CSS generado por Lime. Su plantilla global

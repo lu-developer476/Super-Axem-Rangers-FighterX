@@ -5,12 +5,8 @@
   <title>::APP_TITLE_HTML::</title>
   <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" type="image/gif" href="/favicon.gif?v=20261218" />
-    <link rel="shortcut icon" type="image/gif" href="/favicon.gif?v=20261218" />
-
-  ::if favicons::::foreach (favicons)::
-  <link rel="::__current__.rel::" type="::__current__.type::" href="::__current__.href::">
-  ::end::::end::
+  <link rel="icon" type="image/gif" sizes="any" href="/favicon.gif?v=20261218" />
+  <link rel="shortcut icon" type="image/gif" sizes="any" href="/favicon.gif?v=20261218" />
 
   ::if linkedLibraries::::foreach (linkedLibraries)::
   <script type="text/javascript" src="::__current__::"></script>

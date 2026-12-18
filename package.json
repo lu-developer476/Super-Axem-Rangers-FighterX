@@ -10,11 +10,12 @@
   "scripts": {
     "build:haxe": "node scripts/build-haxeflixel.mjs",
     "dev": "vite",
-    "build": "vite build && node scripts/publish-haxeflixel.mjs",
+    "build": "vite build && node scripts/publish-haxeflixel.mjs && node scripts/validate-favicon.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "capture": "node scripts/capture.mjs",
     "validate:assets": "node scripts/validate-assets.mjs",
+    "validate:favicon": "node scripts/validate-favicon.mjs",
     "prepare:combat-animations": "node scripts/prepare-combat-animation-frames.mjs",
     "predev": "npm run prepare:combat-animations",
     "prebuild": "npm run prepare:combat-animations",
