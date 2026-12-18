@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FighterAnimator } from './FighterAnimator.js';
 import { fighterGifFor, resultGifFor } from '../../infrastructure/assets/combatGifManifest.js';
 
-function createAnimator() {
+function createAnimator(rangerId = 'orange') {
   const sprite = {
     stop: vi.fn(),
     setOrigin: vi.fn(),
@@ -11,7 +11,7 @@ function createAnimator() {
   };
   const animations = { exists: vi.fn(() => true) };
   return {
-    animator: new FighterAnimator(sprite, 'orange', 'male', null, animations),
+    animator: new FighterAnimator(sprite, rangerId, rangerId === 'violet' ? 'female' : 'male', null, animations),
     sprite,
     animations,
   };
@@ -50,6 +50,22 @@ describe('FighterAnimator con GIF originales', () => {
     expect(sprite.setVisible).toHaveBeenCalledWith(true);
     expect(sprite.setTexture).toHaveBeenLastCalledWith('ranger-male-orange');
     expect(sprite.stop).toHaveBeenCalled();
+  });
+
+  it('usa idle para los Rangers terrestres y levitate para Pink y Violet cuando están quietas', () => {
+    for (const rangerId of ['orange', 'red', 'white']) {
+      const { animator } = createAnimator(rangerId);
+      animator.update(fighter('idle', { id: rangerId }));
+      expect(animator.currentAction).toBe('idle');
+      expect(animator.currentGif).toBe(fighterGifFor(rangerId, 'idle', false));
+    }
+
+    for (const rangerId of ['pink', 'violet']) {
+      const { animator } = createAnimator(rangerId);
+      animator.update(fighter('idle', { id: rangerId }));
+      expect(animator.currentAction).toBe('levitate');
+      expect(animator.currentGif).toBe(fighterGifFor(rangerId, 'levitate', false));
+    }
   });
 
   it('usa el GIF específico de derrota', () => {
