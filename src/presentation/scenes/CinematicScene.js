@@ -197,6 +197,8 @@ export class CinematicScene extends Phaser.Scene {
   }
 
   update(time) {
+    this.leftCharacterView.update();
+    this.rightCharacterView.update();
     this.stageView.update(time, 0);
     this.prompt.setAlpha(0.65 + (Math.sin(time / 230) + 1) * 0.17);
 
