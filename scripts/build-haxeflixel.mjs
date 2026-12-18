@@ -7,33 +7,36 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECT = path.join(ROOT, 'haxeflixel');
 const OUTPUT = path.join(PROJECT, 'export', 'html5', 'bin');
 const PUBLIC_OUTPUT = path.join(ROOT, 'public', 'minigames');
+const SOURCE_ROOT = path.join(ROOT, 'art', 'source');
 
 // Lime cambia estos sellos en cada compilación aunque el contenido sea idéntico.
 // Se fijan para evitar commits automáticos causados únicamente por ruido de build.
 const STABLE_LIME_BUILD_VERSION = '554';
 const STABLE_ASSET_CACHE_VERSION = 386018;
 
+// Las fuentes siempre salen de art/source y conservan la subcarpeta propietaria.
+// El nombre de destino solo adapta la URL que consume el runtime HTML5.
 const RACE_GIF_ASSETS = [
-  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
-  { source: 'art/source/minigames/effects/bike/unpiloted-bike.gif', destination: 'unpiloted-bike.gif' },
-  { source: 'art/source/minigames/effects/bike/unpiloted-bike_x4.gif', destination: 'unpiloted-bike_x4.gif' },
-  { source: 'art/source/minigames/effects/bike/bike-shoot.gif', destination: 'bike-shoot.gif' },
-  { source: 'art/source/minigames/effects/bike/bike-special-shoot.gif', destination: 'bike-special-shoot.gif' },
-  { source: 'art/source/combat/pickups/bomb.png', destination: 'bomb.png' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-bike.gif', destination: 'axem-red-bike.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-bike-up.gif', destination: 'axem-red-bike-up.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-bike-down.gif', destination: 'axem-red-bike-down.gif' },
-  { source: 'art/source/sprites/references/axem-red/super-red/super-red-bike.gif', destination: 'super-red-bike.gif' },
-  { source: 'art/source/sprites/results/male/axem-white/axem-white-bike.gif', destination: 'axem-white-bike.gif' },
-  { source: 'art/source/sprites/results/male/axem-white/axem-white-bike-down.gif', destination: 'axem-white-bike-down.gif' },
-  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-idle.gif', destination: 'axem-orange-idle.gif' },
-  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-run.gif', destination: 'axem-orange-run.gif' },
-  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-dash.gif', destination: 'axem-orange-dash.gif' },
-  { source: 'art/source/sprites/results/male/axem-orange/axem-orange-jump.gif', destination: 'axem-orange-jump.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-idle.gif', destination: 'axem-red-idle.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-run.gif', destination: 'axem-red-run.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-dash.gif', destination: 'axem-red-dash.gif' },
-  { source: 'art/source/sprites/references/axem-red/axem-red-aura-channelling-jump.gif', destination: 'axem-red-jump.gif' },
+  { source: 'sprites/results/male/axem-orange/axem-orange-bike.gif', destination: 'axem-orange-bike.gif' },
+  { source: 'minigames/effects/bike/unpiloted-bike.gif', destination: 'unpiloted-bike.gif' },
+  { source: 'minigames/effects/bike/unpiloted-bike_x4.gif', destination: 'unpiloted-bike_x4.gif' },
+  { source: 'minigames/effects/bike/bike-shoot.gif', destination: 'bike-shoot.gif' },
+  { source: 'minigames/effects/bike/bike-special-shoot.gif', destination: 'bike-special-shoot.gif' },
+  { source: 'combat/pickups/bomb.png', destination: 'bomb.png' },
+  { source: 'sprites/references/axem-red/axem-red-bike.gif', destination: 'axem-red-bike.gif' },
+  { source: 'sprites/references/axem-red/axem-red-bike-up.gif', destination: 'axem-red-bike-up.gif' },
+  { source: 'sprites/references/axem-red/axem-red-bike-down.gif', destination: 'axem-red-bike-down.gif' },
+  { source: 'sprites/references/axem-red/super-red/super-red-bike.gif', destination: 'super-red-bike.gif' },
+  { source: 'sprites/results/male/axem-white/axem-white-bike.gif', destination: 'axem-white-bike.gif' },
+  { source: 'sprites/results/male/axem-white/axem-white-bike-down.gif', destination: 'axem-white-bike-down.gif' },
+  { source: 'sprites/results/male/axem-orange/axem-orange-idle.gif', destination: 'axem-orange-idle.gif' },
+  { source: 'sprites/results/male/axem-orange/axem-orange-run.gif', destination: 'axem-orange-run.gif' },
+  { source: 'sprites/results/male/axem-orange/axem-orange-dash.gif', destination: 'axem-orange-dash.gif' },
+  { source: 'sprites/results/male/axem-orange/axem-orange-jump.gif', destination: 'axem-orange-jump.gif' },
+  { source: 'sprites/references/axem-red/axem-red-aura-channelling-idle.gif', destination: 'axem-red-idle.gif' },
+  { source: 'sprites/references/axem-red/axem-red-aura-channelling-run.gif', destination: 'axem-red-run.gif' },
+  { source: 'sprites/references/axem-red/axem-red-aura-channelling-dash.gif', destination: 'axem-red-dash.gif' },
+  { source: 'sprites/references/axem-red/axem-red-aura-channelling-jump.gif', destination: 'axem-red-jump.gif' },
 ];
 
 const BOOTSTRAP = [
@@ -186,7 +189,20 @@ async function prepareCspCompatibleHtml() {
   await fs.writeFile(path.join(OUTPUT, 'minigame-bootstrap.js'), BOOTSTRAP);
 }
 
+
+async function verifyRaceAssetSources() {
+  for (const asset of RACE_GIF_ASSETS) {
+    const sourcePath = path.join(SOURCE_ROOT, asset.source);
+    try {
+      await fs.access(sourcePath);
+    } catch {
+      throw new Error('No existe el recurso fuente en art/source/' + asset.source);
+    }
+  }
+}
+
 async function main() {
+  await verifyRaceAssetSources();
   const result = spawnSync('haxelib', ['run', 'lime', 'build', 'html5', '-release'], {
     cwd: PROJECT,
     stdio: 'inherit',
@@ -225,12 +241,12 @@ async function main() {
   await fs.rm(PUBLIC_OUTPUT, { recursive: true, force: true });
   await fs.mkdir(PUBLIC_OUTPUT, { recursive: true });
   await fs.cp(OUTPUT, PUBLIC_OUTPUT, { recursive: true });
-  await fs.copyFile(path.join(ROOT, 'art', 'source', 'favicon.gif'), path.join(PUBLIC_OUTPUT, 'favicon.gif'));
+  await fs.copyFile(path.join(SOURCE_ROOT, 'favicon.gif'), path.join(PUBLIC_OUTPUT, 'favicon.gif'));
   const raceAssetsOutput = path.join(PUBLIC_OUTPUT, 'assets', 'races');
   await fs.mkdir(raceAssetsOutput, { recursive: true });
   for (const asset of RACE_GIF_ASSETS) {
     await fs.copyFile(
-      path.join(ROOT, asset.source),
+      path.join(SOURCE_ROOT, asset.source),
       path.join(raceAssetsOutput, asset.destination),
     );
   }

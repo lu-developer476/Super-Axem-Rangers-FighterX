@@ -122,6 +122,11 @@ async function validateReferenceSheets() {
 
 async function validateMinigameRaceAssets() {
   const category = standards.categories.minigameRaceAssets;
+  const canonicalOrangeBike = 'art/source/sprites/results/male/axem-orange/axem-orange-bike.gif';
+  assert(category.files.includes(canonicalOrangeBike),
+    'La moto de Axem Orange debe conservar su origen en sprites/results/male/axem-orange/.');
+  assert(!category.files.includes('art/source/minigames/effects/bike/axem-orange-bike.gif'),
+    'El GIF de Axem Orange no pertenece a minigames/effects/bike/.');
   for (const relativePath of category.files ?? []) {
     const filename = absolute(relativePath);
     assert(await exists(filename), 'No existe el GIF de carrera fuente: ' + relativePath);

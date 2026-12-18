@@ -24,7 +24,7 @@ art/source/
 │   └── pickups/
 ├── minigames/
 │   ├── audio/music/                 # Música de Carrera Axem y Carrera Terrestre
-│   ├── effects/bike/                # Moto Orange, efectos y recursos de la carrera de motos
+│   ├── effects/bike/                # Efectos genéricos: disparos y motos sin piloto
 │   └── environments/maps/
 │       ├── racing/
 │       └── terrestrial/
@@ -34,7 +34,7 @@ art/source/
 ## Criterio de clasificación
 
 - `combat/` contiene recursos usados por Phaser durante las peleas: efectos de impacto y aura, mapas de combate y entrenamiento, audio de combate y objetos recolectables.
-- `minigames/` contiene recursos exclusivos de HaxeFlixel: mapas de las dos carreras, efectos gráficos de motos y música de cada carrera.
+- `minigames/` contiene recursos exclusivos de HaxeFlixel: mapas de las dos carreras, efectos gráficos genéricos de motos y música de cada carrera. Las animaciones de personajes y sus vehículos permanecen dentro de la carpeta de cada personaje en `sprites/`.
 - `shared/` contiene recursos transversales, como la música del menú.
 - `sprites/`, `favicon.gif`, `favicon.png` y `title.png` mantienen sus rutas originales.
 
@@ -48,4 +48,4 @@ El archivo `subway.png` se conserva una sola vez en `minigames/environments/maps
 
 El catálogo de Phaser reúne las pistas desde `combat/audio/music/` (menú y combate) y `minigames/audio/music/` (carreras). Los MP3 de aura se almacenan en `combat/audio/effects/` y no se mezclan con el catálogo musical.
 
-Las rutas de carga de los manifiestos, las pruebas y el proyecto HaxeFlixel deben apuntar a esta clasificación; no se deben volver a copiar archivos compartidos entre modalidades.
+Las rutas de carga de los manifiestos, las pruebas y el proyecto HaxeFlixel deben apuntar a esta clasificación. Los builds pueden copiar recursos a sus carpetas de salida para servirlos en el navegador, pero la única fuente editable/versionada es `art/source/`; no se mueven ni duplican los originales.
