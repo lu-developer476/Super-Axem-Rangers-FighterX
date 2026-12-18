@@ -73,13 +73,10 @@ describe('Diálogos de enfrentamientos Axem', () => {
     expect(bridge.slice(0, 3).map((line) => line.text)).not.toEqual(lava.slice(0, 3).map((line) => line.text));
   });
 
-  it('usa un diálogo de escenario neutral y explícito para mapas nuevos no catalogados', () => {
-    const lines = getPreFightDialogue({ id: 'orange' }, { id: 'white' }, 'tileset-future-map', () => 0);
-    expect(lines.slice(0, 3).map((line) => line.text)).toEqual([
-      'No conozco este terreno y no voy a fingir lo contrario.',
-      'Bien. Miralo con atención antes de decidir cómo moverte.',
-      'Eso pensaba hacer.',
-    ]);
+  it('rechaza escenarios nuevos hasta que tengan una conversación propia', () => {
+    expect(() => getPreFightDialogue(
+      { id: 'orange' }, { id: 'white' }, 'tileset-future-map', () => 0,
+    )).toThrow('Falta una conversación escrita para el escenario "tileset-future-map".');
   });
 
   it('adapta los diálogos de espejo para distinguir al mismo personaje en cada lado', () => {

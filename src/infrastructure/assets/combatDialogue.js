@@ -602,19 +602,6 @@ const STAGE_DIALOGUE = Object.freeze({
   ]),
 });
 
-const UNKNOWN_STAGE_DIALOGUE = Object.freeze([
-  freezeExchange(
-    ['first', 'No conozco este terreno y no voy a fingir lo contrario.'],
-    ['second', 'Bien. Miralo con atención antes de decidir cómo moverte.'],
-    ['first', 'Eso pensaba hacer.'],
-  ),
-  freezeExchange(
-    ['first', 'Este lugar cambia el ritmo. Todavía no sé cómo.'],
-    ['second', 'Lo vamos a averiguar sin regalar el primer golpe.'],
-    ['first', 'Ahora sí estamos hablando.'],
-  ),
-]);
-
 function canonicalPair(leftId, rightId) {
   return [leftId, rightId].sort((a, b) => a.localeCompare(b));
 }
@@ -680,7 +667,10 @@ export function getDialogueSpeakerPresentation(selection, side, opponentSelectio
 export function getPreFightDialogue(leftSelection, rightSelection, stageId, random = Math.random) {
   const { data, firstSide } = getMatchup(leftSelection, rightSelection);
   const introduction = chooseVariant(data.introductions, random);
-  const stageVariants = STAGE_DIALOGUE[stageId] ?? UNKNOWN_STAGE_DIALOGUE;
+  const stageVariants = STAGE_DIALOGUE[stageId];
+  if (!stageVariants) {
+    throw new RangeError('Falta una conversación escrita para el escenario "' + stageId + '".');
+  }
   const stageConversation = chooseVariant(stageVariants, random);
   return Object.freeze([
     ...resolveSpeakers(stageConversation, firstSide),
