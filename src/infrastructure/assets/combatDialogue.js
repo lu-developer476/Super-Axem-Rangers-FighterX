@@ -918,10 +918,6 @@ const STAGE_DIALOGUE = Object.freeze({
   ]),
 });
 
-function canonicalPair(leftId, rightId) {
-  return [leftId, rightId].sort((a, b) => a.localeCompare(b));
-}
-
 function chooseVariant(variants, random) {
   const value = Number(random());
   const safeValue = Number.isFinite(value) ? Math.max(0, Math.min(0.999999, value)) : 0;
