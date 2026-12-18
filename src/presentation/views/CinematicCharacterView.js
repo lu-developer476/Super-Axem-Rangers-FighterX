@@ -20,6 +20,7 @@ export class CinematicCharacterView {
     this.context = null;
     this.canvasTexture = null;
     this.image = null;
+    this.alpha = 1;
 
     const spriteKey = spriteKeyFor(character.id, character.gender);
     const artwork = scene.textures.get(spriteKey).getSourceImage();
@@ -49,7 +50,7 @@ export class CinematicCharacterView {
         if (this.destroyed) return;
         this.ready = true;
         this.fallback.setVisible(false);
-        this.animated.setVisible(true);
+        this.animated.setAlpha(this.alpha).setVisible(true);
         this.update();
       };
       this.image.onerror = () => {
@@ -72,6 +73,7 @@ export class CinematicCharacterView {
   }
 
   setAlpha(alpha) {
+    this.alpha = alpha;
     this.fallback.setAlpha(alpha);
     this.animated?.setAlpha(alpha);
   }
