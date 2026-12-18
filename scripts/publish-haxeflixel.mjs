@@ -76,7 +76,7 @@ async function prepareBrowserFavicon() {
       faviconFrameHeight !== 64 ||
       faviconFrames !== sourceFrames ||
       faviconStat.size === 0) {
-    throw new Error('El favicon GIF optimizado no conserva el formato, tamaño o cantidad de cuadros esperados.');
+    throw new Error('El favicon GIF optimizado no conserva los valores esperados: ' + JSON.stringify({ source: { format: sourceMetadata.format, width: sourceMetadata.width, height: sourceMetadata.height, pageHeight: sourceMetadata.pageHeight, pages: sourceMetadata.pages, frames: sourceFrames }, output: { format: faviconMetadata.format, width: faviconMetadata.width, height: faviconMetadata.height, pageHeight: faviconMetadata.pageHeight, pages: faviconMetadata.pages, frames: faviconFrames, bytes: faviconStat.size } }));
   }
 
   console.log('Favicon GIF publicado y validado: 64x64, ' + faviconFrames + ' cuadros, ' + faviconStat.size + ' bytes.');
