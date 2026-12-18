@@ -7,12 +7,16 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HAXE_VERSION = '4.3.7';
+const NEKO_VERSION = '2.4.0';
 const HAXE_ARCHIVE_URL = 'https://github.com/HaxeFoundation/haxe/releases/download/4.3.7/haxe-4.3.7-linux64.tar.gz';
-// SHA-256 for the official 4.3.7 Linux x64 archive.
+const NEKO_ARCHIVE_URL = 'https://github.com/HaxeFoundation/neko/releases/download/v2-4-0/neko-2.4.0-linux64.tar.gz';
+// SHA-256 for the official Haxe 4.3.7 Linux x64 archive.
 const HAXE_ARCHIVE_SHA256 = 'a156b3d039daa572f1f9329870ee753e3c39b7514fe8c818069323579659acca';
 const WORK_ROOT = path.join(os.tmpdir(), 'axem-haxe-' + HAXE_VERSION);
-const ARCHIVE_PATH = path.join(os.tmpdir(), 'axem-haxe-' + HAXE_VERSION + '.tar.gz');
-const HAXE_ROOT = path.join(WORK_ROOT, 'runtime');
+const HAXE_ARCHIVE_PATH = path.join(WORK_ROOT, 'haxe-' + HAXE_VERSION + '.tar.gz');
+const NEKO_ARCHIVE_PATH = path.join(WORK_ROOT, 'neko-' + NEKO_VERSION + '.tar.gz');
+const HAXE_ROOT = path.join(WORK_ROOT, 'haxe-runtime');
+const NEKO_ROOT = path.join(WORK_ROOT, 'neko-runtime');
 const HAXELIB_HOME = path.join(WORK_ROOT, 'haxelib');
 
 function run(command, args, env, label) {
@@ -50,40 +54,57 @@ async function installHaxe() {
 
   await fs.rm(WORK_ROOT, { recursive: true, force: true });
   await fs.mkdir(HAXE_ROOT, { recursive: true });
+  await fs.mkdir(NEKO_ROOT, { recursive: true });
 
   console.log('Descargando Haxe ' + HAXE_VERSION + ' para el build de Vercel...');
-  const response = await fetch(HAXE_ARCHIVE_URL, { redirect: 'follow' });
-  if (!response.ok) {
-    throw new Error('No se pudo descargar Haxe: HTTP ' + response.status + '.');
+  const haxeResponse = await fetch(HAXE_ARCHIVE_URL, { redirect: 'follow' });
+  if (!haxeResponse.ok) {
+    throw new Error('No se pudo descargar Haxe: HTTP ' + haxeResponse.status + '.');
   }
 
-  const archive = Buffer.from(await response.arrayBuffer());
-  const digest = createHash('sha256').update(archive).digest('hex');
+  const haxeArchive = Buffer.from(await haxeResponse.arrayBuffer());
+  const digest = createHash('sha256').update(haxeArchive).digest('hex');
   if (digest !== HAXE_ARCHIVE_SHA256) {
     throw new Error('El SHA-256 del paquete Haxe no coincide; se cancela el build por seguridad.');
   }
-  if (archive[0] !== 0x1f || archive[1] !== 0x8b) {
+  if (haxeArchive[0] !== 0x1f || haxeArchive[1] !== 0x8b) {
     throw new Error('La descarga de Haxe no es un archivo gzip válido.');
   }
-  await fs.writeFile(ARCHIVE_PATH, archive);
+  await fs.writeFile(HAXE_ARCHIVE_PATH, haxeArchive);
+  run('tar', ['-xzf', HAXE_ARCHIVE_PATH, '-C', HAXE_ROOT], process.env, 'Extraer Haxe');
 
-  run('tar', ['-xzf', ARCHIVE_PATH, '-C', HAXE_ROOT], process.env, 'Extraer Haxe');
+  console.log('Descargando Neko ' + NEKO_VERSION + ', runtime requerido por Haxelib...');
+  const nekoResponse = await fetch(NEKO_ARCHIVE_URL, { redirect: 'follow' });
+  if (!nekoResponse.ok) {
+    throw new Error('No se pudo descargar Neko: HTTP ' + nekoResponse.status + '.');
+  }
+  const nekoArchive = Buffer.from(await nekoResponse.arrayBuffer());
+  if (nekoArchive[0] !== 0x1f || nekoArchive[1] !== 0x8b) {
+    throw new Error('La descarga de Neko no es un archivo gzip válido.');
+  }
+  await fs.writeFile(NEKO_ARCHIVE_PATH, nekoArchive);
+  run('tar', ['-xzf', NEKO_ARCHIVE_PATH, '-C', NEKO_ROOT], process.env, 'Extraer Neko');
 
   const haxeBinary = await findEntry(HAXE_ROOT, 'haxe');
   const haxelibBinary = await findEntry(HAXE_ROOT, 'haxelib');
   const stdDirectory = await findEntry(HAXE_ROOT, 'std', 6, true);
-  const nekoBinary = await findEntry(HAXE_ROOT, 'neko');
+  const nekoBinary = await findEntry(NEKO_ROOT, 'neko');
+  const nekoLibrary = await findEntry(NEKO_ROOT, 'libneko.so.2');
 
   if (!haxeBinary || !haxelibBinary || !stdDirectory) {
     throw new Error('El paquete Haxe no contiene haxe, haxelib y std en las rutas esperadas.');
   }
+  if (!nekoBinary || !nekoLibrary) {
+    throw new Error('El paquete Neko no contiene el runtime y libneko.so.2.');
+  }
 
   const haxeHome = path.dirname(haxeBinary);
-  const nekoHome = nekoBinary ? path.dirname(nekoBinary) : haxeHome;
+  const nekoHome = path.dirname(nekoBinary);
+  const nekoLibraryHome = path.dirname(nekoLibrary);
   const libraryPaths = [
-    haxeHome,
-    path.join(haxeHome, 'lib'),
     nekoHome,
+    nekoLibraryHome,
+    path.join(nekoHome, 'lib'),
     process.env.LD_LIBRARY_PATH || '',
   ].filter(Boolean);
 
@@ -92,11 +113,12 @@ async function installHaxe() {
     HAXEPATH: haxeHome,
     HAXE_STD_PATH: stdDirectory,
     NEKOPATH: nekoHome,
-    LD_LIBRARY_PATH: libraryPaths.join(path.delimiter),
+    LD_LIBRARY_PATH: [...new Set(libraryPaths)].join(path.delimiter),
     PATH: [haxeHome, nekoHome, process.env.PATH || ''].filter(Boolean).join(path.delimiter),
   };
 
   run(haxeBinary, ['-version'], env, 'Verificar Haxe');
+  run(nekoBinary, ['-version'], env, 'Verificar Neko');
   await fs.mkdir(HAXELIB_HOME, { recursive: true });
   run(haxelibBinary, ['setup', HAXELIB_HOME], env, 'Configurar Haxelib');
   run(haxelibBinary, ['install', 'lime', '--quiet'], env, 'Instalar Lime');
