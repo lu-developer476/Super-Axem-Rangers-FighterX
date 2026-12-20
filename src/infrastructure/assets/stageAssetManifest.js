@@ -25,6 +25,9 @@ const TILESET_METADATA_MODULES = import.meta.glob(
 
 const IMAGE_PRIORITY = Object.freeze({ png: 0, webp: 1, jpg: 2, jpeg: 3 });
 
+// Escenarios cuyo fondo no contiene una superficie de apoyo: combate aéreo.
+const AIRBORNE_MAP_STEMS = new Set(['sunrise']);
+
 // Posición vertical, expresada sobre la altura nativa de cada mapa, donde
 // comienza el plano transitable. StageView la proyecta a píxeles de mundo.
 const MAP_GROUND_LINE_RATIOS = Object.freeze({
@@ -192,6 +195,7 @@ function createStage(asset, kind) {
     name,
     kind,
     assetFilename: asset.filename,
+    hasGround: !isMap || !AIRBORNE_MAP_STEMS.has(asset.stem),
     tagline: isMap ? null : 'Entorno generado desde un tileset del proyecto',
     location: isMap ? null : 'TILESET DEL PROYECTO',
     description: isMap
