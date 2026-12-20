@@ -6,12 +6,14 @@ import {
 } from './combatGifManifest.js';
 
 describe('GIF auténticos de combate y cinemáticas', () => {
-  it('usa idle en reposo y levitate para Pink y Violet durante las cinemáticas', () => {
-    for (const rangerId of ['orange', 'white', 'red']) {
+  it('usa poses apoyadas para el reposo y reserva los GIF flotantes para la levitación real', () => {
+    for (const rangerId of ['orange', 'white', 'red', 'pink', 'violet']) {
       expect(cinematicPoseGifFor(rangerId)).toBe(fighterGifFor(rangerId, 'idle'));
     }
-    expect(cinematicPoseGifFor('pink')).toBe(fighterGifFor('pink', 'levitate'));
-    expect(cinematicPoseGifFor('violet')).toBe(fighterGifFor('violet', 'levitate'));
+    expect(fighterGifFor('pink', 'idle')).toContain('axem-pink-battle-pose.gif');
+    expect(fighterGifFor('violet', 'idle')).toContain('axem-violet-battle-pose.gif');
+    expect(fighterGifFor('pink', 'run')).toContain('axem-pink-battle-pose.gif');
+    expect(fighterGifFor('violet', 'run')).toContain('axem-violet-battle-pose.gif');
     expect(fighterGifFor('pink', 'levitate')).toContain('axem-pink-idle.gif');
     expect(fighterGifFor('violet', 'levitate')).toContain('axem-violet-idle.gif');
   });

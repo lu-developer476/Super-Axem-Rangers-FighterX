@@ -52,17 +52,21 @@ describe('FighterAnimator con GIF originales', () => {
     expect(sprite.stop).toHaveBeenCalled();
   });
 
-  it('usa idle para los Rangers terrestres y levitate para Pink y Violet cuando están quietas', () => {
-    for (const rangerId of ['orange', 'red', 'white']) {
+  it('mantiene a todos los Rangers sobre el suelo y solo activa levitate con altura positiva', () => {
+    for (const rangerId of ['orange', 'red', 'white', 'pink', 'violet']) {
       const { animator } = createAnimator(rangerId);
-      animator.update(fighter('idle', { id: rangerId }));
+      animator.update(fighter('idle', { id: rangerId, position: { z: 0 } }));
       expect(animator.currentAction).toBe('idle');
       expect(animator.currentGif).toBe(fighterGifFor(rangerId, 'idle', false));
+
+      animator.update(fighter('walk', { id: rangerId, position: { z: 0 } }));
+      expect(animator.currentAction).toBe('run');
+      expect(animator.currentGif).toBe(fighterGifFor(rangerId, 'run', false));
     }
 
     for (const rangerId of ['pink', 'violet']) {
       const { animator } = createAnimator(rangerId);
-      animator.update(fighter('idle', { id: rangerId }));
+      animator.update(fighter('idle', { id: rangerId, position: { z: 36 } }));
       expect(animator.currentAction).toBe('levitate');
       expect(animator.currentGif).toBe(fighterGifFor(rangerId, 'levitate', false));
     }

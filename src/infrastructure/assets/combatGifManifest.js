@@ -89,8 +89,8 @@ export const RED_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/s
 export const WHITE_HEALTH_AURA_GIF = new URL('../../../art/source/combat/effects/sparks/turquoise-effect.gif', import.meta.url).href;
 
 const BASE_ANIMATIONS = Object.freeze({
-  violet: Object.freeze({ idle: violetIdle, levitate: violetIdle, run: violetIdle, dash: violetDash, block: violetBlock, 'attack-01': violetAttack, 'attack-02': violetAttack, 'attack-03': violetAttack, charge: violetCharge, 'special-attack': violetSpecial, teleport: violetTeleport, hit: violetHit, hurt: violetHit }),
-  pink: Object.freeze({ idle: pinkIdle, levitate: pinkIdle, run: pinkIdle, dash: pinkDash, block: pinkBlock, 'attack-01': pinkAttack, 'attack-02': pinkAttack, 'attack-03': pinkAttack, charge: pinkCharge, 'special-attack': pinkSpecial, teleport: pinkTeleport, hit: pinkHit, hurt: pinkHit }),
+  violet: Object.freeze({ idle: violetBattlePose, levitate: violetIdle, run: violetBattlePose, dash: violetDash, block: violetBlock, 'attack-01': violetAttack, 'attack-02': violetAttack, 'attack-03': violetAttack, charge: violetCharge, 'special-attack': violetSpecial, teleport: violetTeleport, hit: violetHit, hurt: violetHit }),
+  pink: Object.freeze({ idle: pinkBattlePose, levitate: pinkIdle, run: pinkBattlePose, dash: pinkDash, block: pinkBlock, 'attack-01': pinkAttack, 'attack-02': pinkAttack, 'attack-03': pinkAttack, charge: pinkCharge, 'special-attack': pinkSpecial, teleport: pinkTeleport, hit: pinkHit, hurt: pinkHit }),
   orange: Object.freeze({
     idle: orangeIdle,
     run: orangeRun,
@@ -177,9 +177,8 @@ const ACTION_FALLBACKS = Object.freeze({
   ko: 'hurt',
 });
 
-/** Pink y Violet permanecen flotando incluso cuando están en reposo. */
-export const defaultIdleActionFor = (rangerId) =>
-  rangerId === 'pink' || rangerId === 'violet' ? 'levitate' : 'idle';
+/** El reposo es terrestre para todos; la levitación solo se activa con altura real. */
+export const defaultIdleActionFor = () => 'idle';
 
 export const fighterGifFor = (rangerId, action, transformed = false) => {
   const superAnimations = transformed ? SUPER_ANIMATIONS[rangerId] : null;
@@ -193,7 +192,7 @@ export const fighterGifFor = (rangerId, action, transformed = false) => {
   return superAnimations?.idle ?? baseAnimations?.idle ?? null;
 };
 
-// La cinemática usa el mismo bucle de reposo que el combate, no battle-pose.gif.
+// La cinemática reutiliza la pose terrestre de reposo del combate.
 export const cinematicPoseGifFor = (rangerId) =>
   fighterGifFor(rangerId, defaultIdleActionFor(rangerId));
 export const resultGifFor = (rangerId, result) => RESULT_POSES[rangerId]?.[result] ?? null;
