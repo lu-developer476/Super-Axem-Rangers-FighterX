@@ -93,7 +93,6 @@ export class FightScene extends Phaser.Scene {
     this.fx = new FxDirector(this);
     this.paused = false;
     this.pauseKey = this.input.keyboard.addKey('P');
-    this.transformKey = this.input.keyboard.addKey('T');
     this.menuKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.resultKeys = this.input.keyboard.addKeys({
       enter: Phaser.Input.Keyboard.KeyCodes.ENTER,
@@ -114,7 +113,7 @@ export class FightScene extends Phaser.Scene {
         'MOVIMIENTO · FLECHAS ↑ ← ↓ →',
         'VUELO · Q SUBIR · E BAJAR · C LEVITAR',
         'ATAQUE BÁSICO · A (COMBO 01 → 02 → 03)',
-        'ATAQUE ESPECIAL · S',
+        'ATAQUE ESPECIAL · S (35 KI)',
         'BLOQUEO · B · RODAR · R',
         'DASH · D · CARGAR KI · V',
         'TELETRANSPORTE · F · TRANSFORMACIÓN · T (250)',
@@ -186,7 +185,6 @@ export class FightScene extends Phaser.Scene {
       this.#openPause();
       return;
     }
-    if (Phaser.Input.Keyboard.JustDown(this.transformKey)) this.match.fighters[0].activateTransformation();
     if (this.match.isOver) {
       this.views.forEach((view) => view.sync(delta));
       if (

@@ -28,6 +28,8 @@ export const TIMINGS = Object.freeze({
   victoryAnimationMs: 850,
 });
 
+export const KI = Object.freeze({ max: 100, chargePerSecond: 30, specialAttackCost: 35 });
+
 export const DASH = Object.freeze({ durationMs: 180, cooldownMs: 900, speedMultiplier: 3.1 });
 export const DODGE = Object.freeze({
   durationMs: 320,

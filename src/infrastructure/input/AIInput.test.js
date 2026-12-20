@@ -17,6 +17,16 @@ function makeFighter(x, y = 220, z = 0, facing = null) {
     isInvulnerable: false,
     canAct: true,
     canTeleport: true,
+    canDash: true,
+    canDodge: true,
+    dashCooldownMs: 0,
+    specialAttackCooldownMs: 0,
+    isLevitating: false,
+    ki: 0,
+    maxKi: 100,
+    transformationCharge: 0,
+    maxTransformationCharge: 250,
+    transformed: false,
     health: 100,
     maxHealth: 100,
     maxAltitude: 110,
@@ -126,6 +136,61 @@ describe('AIInput: táctica y progresión', () => {
     expect(input.readIntent().teleport).toBe(true);
   });
 
+  it('carga Ki en ráfagas cuando la distancia permite hacerlo con seguridad', () => {
+    const fighter = makeFighter(100, 220, 0);
+    const opponent = makeFighter(350, 220, 0);
+    const input = new AIInput(fighter, opponent, { now: () => 1000, difficulty: 1 });
+    expect(input.readIntent().chargeKi).toBe(true);
+    expect(input.readIntent().chargeKi).toBe(true);
+  });
+
+  it('usa el ataque especial cuando tiene alcance, Ki y el enfriamiento está listo', () => {
+    const fighter = makeFighter(200, 220, 32, 1);
+    fighter.ki = 70;
+    const opponent = makeFighter(245, 220, 32);
+    const input = new AIInput(fighter, opponent, { now: () => 1000, difficulty: 3 });
+    const intent = input.readIntent();
+    expect(intent.specialAttack).toBe(true);
+    expect(intent.attack).toBe(false);
+  });
+
+  it('ordena la transformación al completar la barra', () => {
+    const fighter = makeFighter(200, 220, 32, 1);
+    fighter.transformationCharge = 250;
+    const opponent = makeFighter(400, 220, 32);
+    const input = new AIInput(fighter, opponent, { now: () => 1000 });
+    expect(input.readIntent().transform).toBe(true);
+  });
+
+  it('activa la esquiva real ante un ataque que amenaza su hitbox', () => {
+    const fighter = makeFighter(260, 220, 0);
+    fighter.canTeleport = false;
+    const opponent = makeFighter(220, 220, 0);
+    opponent.facing = 1;
+    opponent.state = FighterState.ATTACK;
+    opponent.stateTimeMs = 40;
+    const input = new AIInput(fighter, opponent, { now: () => 100, difficulty: 5 });
+    expect(input.readIntent().dodge).toBe(true);
+  });
+
+  it('bloquea un golpe frontal con los perfiles defensivos iniciales', () => {
+    const fighter = makeFighter(260, 220, 0);
+    fighter.facing = -1;
+    const opponent = makeFighter(220, 220, 0);
+    opponent.facing = 1;
+    opponent.state = FighterState.ATTACK;
+    opponent.stateTimeMs = 40;
+    const input = new AIInput(fighter, opponent, { now: () => 100, difficulty: 1 });
+    expect(input.readIntent().block).toBe(true);
+  });
+
+  it('usa dash para acortar una distancia intermedia sin gastar el teletransporte', () => {
+    const fighter = makeFighter(100, 220, 0);
+    const opponent = makeFighter(300, 220, 0);
+    const input = new AIInput(fighter, opponent, { now: () => 1000, difficulty: 1 });
+    expect(input.readIntent().dash).toBe(true);
+  });
+
   it('mantiene una progresión moderada de frecuencia entre niveles', () => {
     const makeInput = (difficulty) => {
       let now = 0;
@@ -210,7 +275,7 @@ describe('AIInput: táctica y progresión', () => {
     expect(input.readIntent()).toEqual({
       x: 0, y: 0, z: 0,
       attack: false, specialAttack: false, block: false, dodge: false,
-      teleport: false, dash: false,
+      teleport: false, dash: false, levitate: false, chargeKi: false, transform: false,
     });
   });
 });

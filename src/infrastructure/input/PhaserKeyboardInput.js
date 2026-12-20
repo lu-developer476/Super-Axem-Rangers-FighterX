@@ -26,12 +26,13 @@ export class PhaserKeyboardInput {
       specialAttack: keyNames.specialAttack,
       levitate: keyNames.levitate,
       chargeKi: keyNames.chargeKi,
+      transform: keyNames.transform,
     });
   }
 
   /** @returns {import('../../application/ports/InputPort.js').PlayerIntent} */
   readIntent() {
-    const { left, right, up, down, attack, teleport, dash, block, dodge, specialAttack, ascend, descend, levitate, chargeKi } = this.keys;
+    const { left, right, up, down, attack, teleport, dash, block, dodge, specialAttack, ascend, descend, levitate, chargeKi, transform } = this.keys;
     return {
       x: Number(right.isDown) - Number(left.isDown),
       y: Number(down.isDown) - Number(up.isDown),
@@ -44,6 +45,7 @@ export class PhaserKeyboardInput {
       dash: Phaser.Input.Keyboard.JustDown(dash),
       levitate: Phaser.Input.Keyboard.JustDown(levitate),
       chargeKi: chargeKi.isDown,
+      transform: Phaser.Input.Keyboard.JustDown(transform),
     };
   }
 }

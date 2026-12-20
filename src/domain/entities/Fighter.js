@@ -1,5 +1,5 @@
 import { FLIGHT } from '../arena/arena.js';
-import { DASH, DODGE, FighterState, TIMINGS, attackTotalMs, specialAttackTotalMs } from './FighterState.js';
+import { DASH, DODGE, FighterState, KI, TIMINGS, attackTotalMs, specialAttackTotalMs } from './FighterState.js';
 import { PICKUP_TYPES, POWER_UPS } from './PowerUpPickup.js';
 
 /** Caja del cuerpo. La posición del luchador son sus pies, centrados. */
@@ -14,7 +14,7 @@ const BLOCK_KNOCKBACK_MULTIPLIER = 0.18;
 
 /**
  * @typedef {{ x: number, y?: number, z?: number, attack?: boolean, specialAttack?: boolean,
- *   block?: boolean, dodge?: boolean, teleport?: boolean, dash?: boolean, levitate?: boolean, chargeKi?: boolean }} Intent
+ *   block?: boolean, dodge?: boolean, teleport?: boolean, dash?: boolean, levitate?: boolean, chargeKi?: boolean, transform?: boolean }} Intent
  */
 
 /**
@@ -76,12 +76,15 @@ export class Fighter {
     this.lastDamageTaken = 0;
     this.transformationCharge = 0;
     this.transformed = false;
+    this.ki = 0;
     this.events.length = 0;
   }
 
   // ── Consultas ────────────────────────────────────────────────────────────
 
   get maxTransformationCharge() { return 250; }
+
+  get maxKi() { return KI.max; }
 
   chargeTransformation(points = 1) {
     if (!this.isAlive || this.transformed) return this.transformationCharge;
@@ -201,11 +204,12 @@ export class Fighter {
   }
 
   startSpecialAttack() {
-    if (!this.canAct || this.specialAttackCooldownMs > 0) return false;
+    if (!this.canAct || this.specialAttackCooldownMs > 0 || this.ki < KI.specialAttackCost) return false;
+    this.ki = Math.max(0, this.ki - KI.specialAttackCost);
     this.hasHitThisAttack = false;
     this.specialAttackCooldownMs = TIMINGS.specialAttack.cooldownMs;
     this.#setState(FighterState.SPECIAL_ATTACK);
-    this.#emit('special-attack');
+    this.#emit('special-attack', { kiCost: KI.specialAttackCost, kiRemaining: this.ki });
     return true;
   }
 
@@ -356,6 +360,8 @@ export class Fighter {
         if (!intent.chargeKi) {
           this.#setState(FighterState.IDLE);
           this.#updateFree(intent, seconds);
+        } else {
+          this.ki = Math.min(KI.max, this.ki + (KI.chargePerSecond * deltaMs) / 1000);
         }
         break;
       case FighterState.LAND:

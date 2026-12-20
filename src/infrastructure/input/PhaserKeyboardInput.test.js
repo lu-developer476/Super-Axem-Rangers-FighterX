@@ -6,7 +6,7 @@ const createScene = () => ({ input: { keyboard: { addKeys: (definitions) => Obje
 
 describe('Controles de teclado', () => {
   it('define un único esquema de teclado humano y no registra controles de J2', () => {
-    expect(KEYMAPS.PLAYER_1).toMatchObject({ left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN', ascend: 'Q', descend: 'E', attack: 'A', teleport: 'F', dash: 'D', block: 'B', dodge: 'R', specialAttack: 'S', levitate: 'C', chargeKi: 'V' });
+    expect(KEYMAPS.PLAYER_1).toMatchObject({ left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN', ascend: 'Q', descend: 'E', attack: 'A', teleport: 'F', dash: 'D', block: 'B', dodge: 'R', specialAttack: 'S', levitate: 'C', chargeKi: 'V', transform: 'T' });
     expect(KEYMAPS.PLAYER_2).toBeUndefined();
   });
   it('mantiene independientes el movimiento terrestre y el vuelo', () => {
@@ -26,8 +26,8 @@ describe('Controles de teclado', () => {
     const input = new PhaserKeyboardInput(createScene(), KEYMAPS.PLAYER_1);
     input.keys.attack._justDown = true; input.keys.teleport._justDown = true; input.keys.dash._justDown = true;
     input.keys.block.isDown = true; input.keys.dodge._justDown = true; input.keys.specialAttack._justDown = true;
-    input.keys.levitate._justDown = true; input.keys.chargeKi.isDown = true;
-    expect(input.readIntent()).toMatchObject({ attack: true, teleport: true, dash: true, block: true, dodge: true, specialAttack: true, levitate: true, chargeKi: true });
+    input.keys.levitate._justDown = true; input.keys.chargeKi.isDown = true; input.keys.transform._justDown = true;
+    expect(input.readIntent()).toMatchObject({ attack: true, teleport: true, dash: true, block: true, dodge: true, specialAttack: true, levitate: true, chargeKi: true, transform: true });
   });
   it('no repite teclas', () => { const keys = Object.values(KEYMAPS.PLAYER_1); expect(new Set(keys).size).toBe(keys.length); });
 });

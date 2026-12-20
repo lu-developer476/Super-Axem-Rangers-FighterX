@@ -15,5 +15,6 @@ export const KEYMAPS = Object.freeze({
     levitate: 'C',
     chargeKi: 'V',
     teleport: 'F',
+    transform: 'T',
   }),
 });

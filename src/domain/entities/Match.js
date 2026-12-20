@@ -68,6 +68,7 @@ export class Match {
     const previousX = this.fighters.map((fighter) => fighter.position.x);
 
     this.fighters.forEach((fighter, i) => {
+      if (active[i]?.transform) fighter.activateTransformation();
       if (active[i]?.teleport && fighter.canTeleport) this.#beginTeleport(fighter, this.#opponentOf(fighter));
     });
     this.fighters.forEach((fighter, i) => fighter.update(active[i] ?? NEUTRAL, dt));

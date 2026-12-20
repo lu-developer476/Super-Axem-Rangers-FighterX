@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createFighter } from '../rangers/createFighter.js';
 import { ARENA, FLIGHT } from '../arena/arena.js';
 import { BODY } from './Fighter.js';
-import { FighterState, TIMINGS } from './FighterState.js';
+import { FighterState, KI, TIMINGS } from './FighterState.js';
 
 const make = (id = 'orange', x = 100) => createFighter(id, { x, y: ARENA.groundY }, 1, 'male');
 const idle = { x: 0, y: 0, z: 0, attack: false, teleport: false };
@@ -281,9 +281,17 @@ describe('Fighter: defensa, esquiva y ataque especial', () => {
     expect(fighter.state).toBe(FighterState.IDLE);
   });
 
-  it('el ataque especial tiene anticipación, hitbox y daño superior con enfriamiento', () => {
+  it('el ataque especial consume Ki, tiene anticipación, hitbox, daño superior y enfriamiento', () => {
     const fighter = make('orange', 300);
+    expect(fighter.startSpecialAttack()).toBe(false);
+    expect(fighter.ki).toBe(0);
+    const charging = { ...idle, chargeKi: true };
+    fighter.update(charging, 16);
+    run(fighter, charging, 4000);
+    fighter.update(idle, 16);
+    expect(fighter.ki).toBe(KI.max);
     expect(fighter.startSpecialAttack()).toBe(true);
+    expect(fighter.ki).toBe(KI.max - KI.specialAttackCost);
     expect(fighter.state).toBe(FighterState.SPECIAL_ATTACK);
     expect(fighter.attackHitbox).toBeNull();
     expect(fighter.rollAttackDamage(0.999, true)).toBe(7);
@@ -346,12 +354,16 @@ describe('Fighter: combos, carga de Ki y levitación', () => {
     expect(fighter.state).toBe(FighterState.IDLE);
   });
 
-  it('mantiene la carga de Ki mientras V está presionada y la cancela al soltarla', () => {
+  it('acumula Ki mientras V está presionada y conserva la energía al soltarla', () => {
     const fighter = make();
-    fighter.update({ ...idle, chargeKi: true }, 16);
+    const charging = { ...idle, chargeKi: true };
+    fighter.update(charging, 16);
     expect(fighter.state).toBe(FighterState.CHARGE_KI);
+    fighter.update(charging, 1000);
+    expect(fighter.ki).toBeCloseTo(KI.chargePerSecond);
     fighter.update(idle, 16);
     expect(fighter.state).toBe(FighterState.IDLE);
+    expect(fighter.ki).toBeCloseTo(KI.chargePerSecond);
   });
 
   it('activa y desactiva la levitación tanto desde el suelo como desde el aire', () => {

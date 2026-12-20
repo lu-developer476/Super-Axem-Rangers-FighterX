@@ -102,6 +102,15 @@ describe('Match: KO', () => {
       .toBe(fighters[0].combatantId);
   });
 
+  it('aplica la transformación desde la intención del luchador y emite el evento', () => {
+    const match = make();
+    const [fighter] = match.fighters;
+    for (let i = 0; i < 125; i += 1) fighter.chargeTransformation(2);
+    const events = match.step([{ ...idle, transform: true }, idle], 16);
+    expect(fighter.transformed).toBe(true);
+    expect(events.some((event) => event.type === 'transformation' && event.id === fighter.combatantId)).toBe(true);
+  });
+
   it('termina la partida con ganador y congela las entradas', () => {
     const match = make({ rng: () => 0.999 });
     const [a, b] = match.fighters;

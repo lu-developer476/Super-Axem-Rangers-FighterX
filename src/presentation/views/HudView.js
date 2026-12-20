@@ -1,9 +1,11 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig.js';
+import { KI } from '../../domain/entities/FighterState.js';
 import { PICKUP_TYPES } from '../../domain/entities/PowerUpPickup.js';
 import { contentWidth, getModalFrame, insetSize } from './uiLayout.js';
 import { getDialogueSpeakerPresentation } from '../../infrastructure/assets/combatDialogue.js';
 
 const BAR = { width: 176, height: 10, y: 16, margin: 12 };
+const KI_BAR = { width: 152, height: 4, y: 42, margin: 24 };
 const TRANSFORM_BAR = { width: 176, height: 7, y: 250, margin: 12 };
 const COLORS = {
   ink: 0x0d0b16,
@@ -15,6 +17,8 @@ const COLORS = {
   shine: 0xffffff,
   gold: 0xffc83d,
   goldGlow: 0xffedaa,
+  kiBack: 0x102a43,
+  ki: 0x42c6ff,
 };
 const FONT = { fontFamily: 'Arial, sans-serif', color: '#f4efd8' };
 const STATUS_LABELS = {
@@ -39,10 +43,20 @@ export class HudView {
     this.totalRounds = 0;
     this.roundWins = [0, 0];
 
+    this.kiLabels = fighters.map((fighter, index) =>
+      text(
+        index === 0 ? KI_BAR.margin : GAME_WIDTH - KI_BAR.margin,
+        28,
+        'KI 0/' + KI.max,
+        { fontSize: '7px', color: '#73d5ff', align: index === 0 ? 'left' : 'right' },
+        index === 0 ? 0 : 1,
+      ),
+    );
+
     this.statusLabels = fighters.map((fighter, index) =>
       text(
         index === 0 ? BAR.margin : GAME_WIDTH - BAR.margin,
-        44,
+        50,
         '',
         { fontSize: '10px', color: index === 0 ? '#d9a9ff' : '#ffc17e', align: index === 0 ? 'left' : 'right' },
         index === 0 ? 0 : 1,
@@ -149,6 +163,7 @@ export class HudView {
       this.trail[i] =
         this.trail[i] > fighter.health ? Math.max(fighter.health, this.trail[i] - trailLoss) : fighter.health;
       this.#drawBar(i, fighter);
+      this.#drawKiBar(i, fighter);
       this.#drawTransformationBar(i, fighter);
       const active = Object.entries(fighter.powerUps)
         .filter(([, remainingMs]) => remainingMs > 0)
@@ -224,6 +239,23 @@ export class HudView {
     this.resultSpeaker.setText(speaker.name).setColor(speaker.color);
     this.resultDialogue.setText(line.text);
     this.resultPrompt.setText('ENTER / ESPACIO: SIGUIENTE LÍNEA');
+  }
+
+  #drawKiBar(index, fighter) {
+    const g = this.graphics;
+    const { width, height, y, margin } = KI_BAR;
+    const x = index === 0 ? margin : GAME_WIDTH - margin - width;
+    const maxKi = fighter.maxKi ?? KI.max;
+    const ki = Math.max(0, Math.min(maxKi, fighter.ki ?? 0));
+    const filled = Math.round(width * (maxKi > 0 ? ki / maxKi : 0));
+    const place = (w) => (index === 0 ? x : x + width - w);
+    g.fillStyle(COLORS.ink, 0.95).fillRect(x - 1, y - 1, width + 2, height + 2);
+    g.fillStyle(COLORS.kiBack, 1).fillRect(x, y, width, height);
+    if (filled > 0) {
+      g.fillStyle(COLORS.ki, 1).fillRect(place(filled), y, filled, height);
+      g.fillStyle(0xffffff, 0.45).fillRect(place(filled), y, filled, 1);
+    }
+    this.kiLabels[index].setText('KI ' + Math.floor(ki) + '/' + maxKi);
   }
 
   #drawTransformationBar(index, fighter) {
