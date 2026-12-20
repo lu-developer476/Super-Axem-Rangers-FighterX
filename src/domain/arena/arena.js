@@ -33,10 +33,10 @@ export function getArenaForGroundDepthMode(groundDepthMode = 'free') {
 /** Crea el plano de combate desde la línea de apoyo real del mapa renderizado. */
 export function getArenaForGroundLine(groundLineY = ARENA.groundY) {
   const groundY = Math.round(Math.max(96, Math.min(246, Number(groundLineY) || ARENA.groundY)));
-  const depthRange = ARENA.maxY - ARENA.minY;
   return Object.freeze({
     ...ARENA,
-    minY: groundY - depthRange,
+    // Los dos luchadores comparten una única línea de apoyo en todos los mapas.
+    minY: groundY,
     groundY,
     maxY: groundY,
   });
