@@ -12,7 +12,6 @@ import { GifOverlay } from './GifOverlay.js';
 import { shouldFlip } from './orientation.js';
 import { fighterVisualAnchors } from './fighterGrounding.js';
 
-const FLOAT_HEIGHT = 0;
 const FIGHTER_DEPTH = 100;
 
 /** Vista animada de un luchador: sprites, GIFs de estado y auras de combate. */
@@ -46,7 +45,6 @@ export class FighterView {
     const { fighter, sprite } = this;
     const pose = this.animator.update(fighter, deltaMs);
     const facing = fighter.facing;
-    const lift = 0;
 
     const laneRange = this.arena.maxY - this.arena.minY;
     const laneProgress = laneRange > 0
