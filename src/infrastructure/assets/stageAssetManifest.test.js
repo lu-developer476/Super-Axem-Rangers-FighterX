@@ -87,6 +87,13 @@ describe('Descubrimiento automático de escenarios por modalidad', () => {
     }
   });
 
+  it('marca sunrise como escenario aéreo y conserva suelo en los demás escenarios', () => {
+    expect(getStage('sunrise').hasGround).toBe(false);
+    for (const stage of STAGES.filter(({ id }) => id !== 'sunrise')) {
+      expect(stage.hasGround).toBe(true);
+    }
+  });
+
   it('asocia cada mapa con su imagen y cada tileset con su fondo procedural', () => {
     for (const asset of STAGE_MAP_ASSETS) {
       const stage = getStage(asset.id);
