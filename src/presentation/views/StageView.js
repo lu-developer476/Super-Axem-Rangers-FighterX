@@ -11,7 +11,8 @@ export class StageView {
     this.scene = scene;
     this.stage = getStage(stageId);
     this.stageId = this.stage?.id ?? DEFAULT_STAGE_ID;
-    this.arena = ARENA;
+    this.hasGround = this.stage?.hasGround !== false;
+    this.arena = Object.freeze({ ...ARENA, hasGround: this.hasGround });
     this.background = null;
     this.solidBackground = typeof backgroundColor === 'string' && /^#[\da-f]{6}$/i.test(backgroundColor)
       ? backgroundColor
@@ -22,7 +23,7 @@ export class StageView {
       scene.add.rectangle(0, 0, ARENA.width, GAME_HEIGHT, 0x0d0b16, 1)
         .setOrigin(0, 0)
         .setDepth(-100);
-      this.arena = getArenaForGroundLine(ARENA.groundY);
+      this.arena = Object.freeze({ ...getArenaForGroundLine(ARENA.groundY), hasGround: this.hasGround });
       return;
     }
 
@@ -34,7 +35,7 @@ export class StageView {
     const y = Math.floor((GAME_HEIGHT - displayHeight) / 2);
     const groundRatio = this.stage?.groundLineRatio ?? (ARENA.groundY / GAME_HEIGHT);
     const groundLineY = y + source.height * scale * groundRatio;
-    this.arena = getArenaForGroundLine(groundLineY);
+    this.arena = Object.freeze({ ...getArenaForGroundLine(groundLineY), hasGround: this.hasGround });
 
     this.background = scene.add.image(x, y, textureKey)
       .setOrigin(0, 0)
