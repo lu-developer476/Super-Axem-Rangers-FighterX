@@ -10,6 +10,7 @@ import {
 import { FighterAnimator } from '../animation/FighterAnimator.js';
 import { GifOverlay } from './GifOverlay.js';
 import { shouldFlip } from './orientation.js';
+import { fighterVisualAnchors } from './fighterGrounding.js';
 
 const FLOAT_HEIGHT = 0;
 const FIGHTER_DEPTH = 100;
@@ -23,7 +24,9 @@ export class FighterView {
     this.data = characterAnimationData[fighter.id] ?? characterAnimationData.orange;
     this.defeated = false;
 
-    this.shadow = scene.add.ellipse(0, this.arena.groundY, 44, 8, 0x000000, 0.4).setDepth(FIGHTER_DEPTH - 1);
+    this.shadow = scene.add.ellipse(0, this.arena.groundY, 44, 8, 0x000000, 0.4)
+      .setDepth(FIGHTER_DEPTH - 1)
+      .setVisible(this.arena.hasGround !== false);
     // El luchador se renderiza exclusivamente con su GIF original en GifOverlay.
     this.sprite = scene.add.sprite(0, 0).setOrigin(0.5, 1).setVisible(false);
     this.animator = new FighterAnimator(this.sprite, fighter.id, fighter.gender, null, scene.anims, scene);
@@ -61,8 +64,8 @@ export class FighterView {
     sprite.setFlipX(flipX);
     sprite.setAngle(pose.angle * facing);
     sprite.setAlpha(pose.alpha);
-    const x = Math.round(fighter.position.x + pose.x * facing);
-    const y = Math.round(fighter.position.y - FLOAT_HEIGHT - fighter.position.z - lift + pose.y);
+    const anchors = fighterVisualAnchors(fighter, pose, this.arena.hasGround !== false);
+    const { x, y } = anchors.character;
     sprite.setPosition(x, y);
     if (pose.flash) sprite.setTintFill(0xffffff);
     else sprite.clearTint();
@@ -128,7 +131,8 @@ export class FighterView {
     const altitudeRatio = fighter.maxAltitude > 0 ? fighter.position.z / fighter.maxAltitude : 0;
     const shadowScale = 1;
     const flightScale = 1 - altitudeRatio * 0.3;
-    this.shadow.setPosition(Math.round(fighter.position.x), Math.round(fighter.position.y));
+    this.shadow.setPosition(anchors.shadow.x, anchors.shadow.y);
+    this.shadow.setVisible(anchors.shadow.visible);
     this.shadow.setScale(shadowScale * flightScale, shadowScale * flightScale);
     this.shadow.setDepth(laneDepth - 1);
     this.shadow.setAlpha(pose.alpha * (0.4 - altitudeRatio * 0.2));
