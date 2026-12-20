@@ -8,6 +8,7 @@ import { playStageMusic } from '../../infrastructure/audio/GameMusic.js';
 import { getDialogueSpeakerPresentation, getPreFightDialogue } from '../../infrastructure/assets/combatDialogue.js';
 import { configureGameViewport } from '../views/viewport.js';
 import { CinematicCharacterView } from '../views/CinematicCharacterView.js';
+import { facingFromPositions } from '../views/orientation.js';
 
 /** Introducción breve del escenario: diálogo entre los dos rangers antes del combate. */
 export class CinematicScene extends Phaser.Scene {
@@ -66,11 +67,15 @@ export class CinematicScene extends Phaser.Scene {
     // la pantalla ni desplaza a los personajes.
     const cinematicGroundY = this.stageView.arena.groundY;
     const edgeInset = 76;
+    const leftX = edgeInset;
+    const rightX = GAME_WIDTH - edgeInset;
+    const leftFacing = facingFromPositions(leftX, rightX, 1);
+    const rightFacing = facingFromPositions(rightX, leftX, -1);
     const leftVisual = this.#createCharacterSprite(
-      edgeInset, left, 1, cinematicGroundY,
+      leftX, left, leftFacing, cinematicGroundY,
     );
     const rightVisual = this.#createCharacterSprite(
-      GAME_WIDTH - edgeInset, right, -1, cinematicGroundY,
+      rightX, right, rightFacing, cinematicGroundY,
     );
     this.leftCharacterView = leftVisual;
     this.rightCharacterView = rightVisual;

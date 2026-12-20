@@ -102,6 +102,23 @@ describe('Match: KO', () => {
       .toBe(fighters[0].combatantId);
   });
 
+  it('orienta cada luchador hacia el rival según su posición y respeta el sentido de marcha', () => {
+    const match = make({ ax: 300, bx: 420 });
+    const [left, right] = match.fighters;
+
+    left.position.x = 440;
+    right.position.x = 280;
+    match.step([idle, idle], 16);
+    expect(left.facing).toBe(-1);
+    expect(right.facing).toBe(1);
+
+    match.step([{ ...idle, x: 1 }, idle], 16);
+    expect(left.facing).toBe(1);
+
+    match.step([idle, idle], 16);
+    expect(left.facing).toBe(-1);
+  });
+
   it('aplica la transformación desde la intención del luchador y emite el evento', () => {
     const match = make();
     const [fighter] = match.fighters;

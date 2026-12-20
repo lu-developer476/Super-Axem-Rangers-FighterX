@@ -122,6 +122,20 @@ describe('Diálogos de enfrentamientos Axem', () => {
     }
   });
 
+  it('usa hechos concretos de los Axem y del entorno, no frases intercambiables', () => {
+    const redPink = getPreFightDialogue({ id: 'red' }, { id: 'pink' }, 'combat-lava-crater', () => 0);
+    const script = redPink.map((line) => line.text).join(' ');
+    expect(script).toContain('sexta Star Piece');
+    expect(script).toContain('cura');
+    expect(script).toContain('lava');
+
+    const whiteViolet = getPreFightDialogue({ id: 'white' }, { id: 'violet' }, 'caves', () => 0);
+    const aerialSword = whiteViolet.map((line) => line.text).join(' ');
+    expect(aerialSword).toContain('espada');
+    expect(aerialSword).toContain('levitación');
+    expect(aerialSword).toContain('hielo');
+  });
+
   it('rechaza combinaciones de personajes sin guion, en vez de mostrar frases genéricas', () => {
     expect(() => getPreFightDialogue({ id: 'green' }, { id: 'orange' }, 'bridge', () => 0))
       .toThrow(/No hay diálogos escritos/);

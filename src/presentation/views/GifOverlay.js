@@ -23,6 +23,19 @@ export class GifOverlay {
       userSelect: 'none',
     });
 
+    // Phaser controla la transformación del nodo raíz (posición y escala).
+    // El espejo debe aplicarse en un hijo para no sobrescribir ese transform.
+    const content = document.createElement('div');
+    Object.assign(content.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      overflow: 'hidden',
+      transformOrigin: 'center center',
+      backgroundRepeat: 'no-repeat',
+    });
+
     const image = document.createElement('img');
     image.alt = '';
     image.draggable = false;
@@ -43,9 +56,11 @@ export class GifOverlay {
       maxWidth: 'none',
       maxHeight: 'none',
     });
-    container.appendChild(image);
+    content.appendChild(image);
+    container.appendChild(content);
 
     this.container = container;
+    this.content = content;
     this.image = image;
     this.source = null;
     this.width = width;
@@ -75,11 +90,13 @@ export class GifOverlay {
     this.sequence = null;
     this.frameIndex = -1;
     this.currentSheetUrl = null;
-    this.container.style.backgroundImage = 'none';
-    this.container.style.backgroundSize = '';
-    this.container.style.backgroundPosition = '';
+    this.content.style.backgroundImage = 'none';
+    this.content.style.backgroundSize = '';
+    this.content.style.backgroundPosition = '';
     this.container.style.width = this.width + 'px';
     this.container.style.height = this.height + 'px';
+    this.content.style.width = '100%';
+    this.content.style.height = '100%';
     this.image.style.display = 'block';
 
     if (!nextSource) {
@@ -108,9 +125,11 @@ export class GifOverlay {
     this.image.style.display = 'none';
     this.container.style.width = sequence.frameWidth + 'px';
     this.container.style.height = sequence.frameHeight + 'px';
-    this.container.style.backgroundImage = 'none';
-    this.container.style.backgroundSize = '';
-    this.container.style.backgroundPosition = '';
+    this.content.style.width = sequence.frameWidth + 'px';
+    this.content.style.height = sequence.frameHeight + 'px';
+    this.content.style.backgroundImage = 'none';
+    this.content.style.backgroundSize = '';
+    this.content.style.backgroundPosition = '';
     this.setFrame(0);
     this.#loadSource(sequence.sheets[0].url);
   }
@@ -126,14 +145,14 @@ export class GifOverlay {
 
     if (this.currentSheetUrl !== page.url) {
       this.currentSheetUrl = page.url;
-      this.container.style.backgroundImage = 'url("' + page.url + '")';
-      this.container.style.backgroundSize = page.sheetWidth + 'px ' + page.sheetHeight + 'px';
+      this.content.style.backgroundImage = 'url("' + page.url + '")';
+      this.content.style.backgroundSize = page.sheetWidth + 'px ' + page.sheetHeight + 'px';
     }
 
     const localFrame = frame - page.startFrame;
     const column = localFrame % page.columns;
     const row = Math.floor(localFrame / page.columns);
-    this.container.style.backgroundPosition =
+    this.content.style.backgroundPosition =
       '-' + (column * this.sequence.frameWidth) + 'px -' + (row * this.sequence.frameHeight) + 'px';
     this.frameIndex = frame;
   }
@@ -152,7 +171,7 @@ export class GifOverlay {
     this.dom.setAlpha(alpha);
     if (depth !== undefined) this.dom.setDepth(depth);
     this.visibleRequested = Boolean(visible && this.source);
-    this.container.style.transform = flipX ? 'scaleX(-1)' : 'none';
+    this.content.style.transform = flipX ? 'scaleX(-1)' : 'none';
     this.dom.setVisible(Boolean(this.visibleRequested && this.ready));
   }
 

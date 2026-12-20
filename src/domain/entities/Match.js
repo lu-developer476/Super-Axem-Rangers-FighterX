@@ -68,8 +68,27 @@ export class Match {
     const previousX = this.fighters.map((fighter) => fighter.position.x);
 
     this.fighters.forEach((fighter, i) => {
-      if (active[i]?.transform) fighter.activateTransformation();
-      if (active[i]?.teleport && fighter.canTeleport) this.#beginTeleport(fighter, this.#opponentOf(fighter));
+      const intent = active[i] ?? NEUTRAL;
+      const horizontalInput = Math.sign(Number(intent.x) || 0);
+      const lockedFacingStates = [
+        FighterState.ATTACK,
+        FighterState.SPECIAL_ATTACK,
+        FighterState.TELEPORT,
+        FighterState.DASH,
+        FighterState.DODGE,
+        FighterState.KO,
+      ];
+      if (fighter.canAct && horizontalInput !== 0) {
+        // La orientación sigue el sentido de marcha, sin importar la esquina inicial.
+        fighter.facing = horizontalInput;
+      } else if (!lockedFacingStates.includes(fighter.state)) {
+        // Al detenerse, girá hacia el rival aunque ambos hayan cambiado de lado.
+        const opponentX = this.#opponentOf(fighter).position.x;
+        const towardOpponent = Math.sign(opponentX - fighter.position.x);
+        if (towardOpponent !== 0) fighter.facing = towardOpponent;
+      }
+      if (intent.transform) fighter.activateTransformation();
+      if (intent.teleport && fighter.canTeleport) this.#beginTeleport(fighter, this.#opponentOf(fighter));
     });
     this.fighters.forEach((fighter, i) => fighter.update(active[i] ?? NEUTRAL, dt));
 

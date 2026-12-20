@@ -5,3 +5,9 @@
  */
 export const shouldFlip = (facing, spriteFacing) =>
   Math.sign(facing) !== Math.sign(spriteFacing);
+
+/** Dirección horizontal hacia un objetivo, con fallback si comparten X. */
+export const facingFromPositions = (x, targetX, fallback = 1) => {
+  const direction = Math.sign(Number(targetX) - Number(x));
+  return direction || (Math.sign(fallback) || 1);
+};
