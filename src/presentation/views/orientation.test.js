@@ -4,26 +4,24 @@ import { spriteFacingFor } from '../../infrastructure/assets/characterAnimationD
 import { FighterAnimator } from '../animation/FighterAnimator.js';
 import { facingFromPositions, shouldFlip } from './orientation.js';
 
-describe('orientación nativa de los Axem Rangers', () => {
-  it.each([
-    [RANGER_IDS.VIOLET, -1],
-    [RANGER_IDS.ORANGE, 1],
-    [RANGER_IDS.PINK, -1],
-    [RANGER_IDS.WHITE, 1],
-    [RANGER_IDS.RED, -1],
-  ])('declara la orientación correcta de %s', (rangerId, nativeFacing) => {
-    expect(spriteFacingFor(rangerId, 'male')).toBe(nativeFacing);
+describe('orientación unificada de todos los Axem Rangers', () => {
+  const allRangers = [
+    RANGER_IDS.VIOLET,
+    RANGER_IDS.ORANGE,
+    RANGER_IDS.PINK,
+    RANGER_IDS.WHITE,
+    RANGER_IDS.RED,
+  ];
+
+  it.each(allRangers)('%s usa la orientación canónica derecha en todas sus variantes', (rangerId) => {
+    expect(spriteFacingFor(rangerId, 'male')).toBe(1);
+    expect(spriteFacingFor(rangerId, 'female')).toBe(1);
   });
 
-  it.each([
-    [RANGER_IDS.VIOLET, -1],
-    [RANGER_IDS.ORANGE, 1],
-    [RANGER_IDS.PINK, -1],
-    [RANGER_IDS.WHITE, 1],
-    [RANGER_IDS.RED, -1],
-  ])('%s mira a izquierda y derecha según su facing de juego', (rangerId, nativeFacing) => {
-    expect(shouldFlip(nativeFacing, nativeFacing)).toBe(false);
-    expect(shouldFlip(-nativeFacing, nativeFacing)).toBe(true);
+  it.each(allRangers)('%s mira a izquierda y derecha según el facing real del combate', (rangerId) => {
+    const nativeFacing = spriteFacingFor(rangerId, 'male');
+    expect(shouldFlip(1, nativeFacing)).toBe(false);
+    expect(shouldFlip(-1, nativeFacing)).toBe(true);
   });
 
   it('resuelve la orientación desde las posiciones relativas, no desde el número de jugador', () => {

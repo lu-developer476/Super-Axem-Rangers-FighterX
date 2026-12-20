@@ -1,8 +1,8 @@
 import { RANGER_IDS } from '../../domain/rangers/rangerCatalog.js';
 
-// Un único estándar de tamaño para los cinco Rangers. La orientación nativa
-// depende del GIF fuente: Violet, Pink y Red miran a la izquierda; Orange y
-// White miran a la derecha. FighterView aplica el espejo según el facing real.
+// Todos los retratos y GIF de combate se normalizan a una orientación canónica
+// hacia la derecha. El facing del luchador (posición/movimiento) decide el espejo
+// en FighterView y CinematicCharacterView; ningún personaje tiene una excepción.
 const DISPLAY_HEIGHT = 104;
 const RENDER_SCALE = 0.92;
 const characterData = (facing = 1) => Object.freeze({
@@ -12,11 +12,11 @@ const characterData = (facing = 1) => Object.freeze({
 });
 
 const RANGER_DATA = Object.freeze({
-  [RANGER_IDS.VIOLET]: characterData(-1),
+  [RANGER_IDS.VIOLET]: characterData(1),
   [RANGER_IDS.ORANGE]: characterData(1),
-  [RANGER_IDS.PINK]: characterData(-1),
+  [RANGER_IDS.PINK]: characterData(1),
   [RANGER_IDS.WHITE]: characterData(1),
-  [RANGER_IDS.RED]: characterData(-1),
+  [RANGER_IDS.RED]: characterData(1),
 });
 
 export const characterAnimationData = RANGER_DATA;
