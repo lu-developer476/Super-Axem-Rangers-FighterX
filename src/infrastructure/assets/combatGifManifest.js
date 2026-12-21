@@ -12,7 +12,7 @@ import violetDefeated from '../../../art/source/sprites/results/female/violet/ax
 import pinkIdle from '../../../art/source/sprites/references/axem-pink/axem-pink-idle.gif?url';
 import pinkDash from '../../../art/source/sprites/references/axem-pink/axem-pink-dash.gif?url';
 import pinkBlock from '../../../art/source/sprites/references/axem-pink/axem-pink-block.gif?url';
-import pinkAttack from '../../../art/source/sprites/references/axem-pink/axem-pink-attack-01.gif?url';
+import pinkAttack from '../../../art/source/sprites/references/axem-pink/axem-pink-axe-attack.gif?url';
 import pinkSpecial from '../../../art/source/sprites/references/axem-pink/axem-pink-canon-attack.gif?url';
 import pinkCharge from '../../../art/source/sprites/references/axem-pink/axem-pink-charge.gif?url';
 import pinkHit from '../../../art/source/sprites/references/axem-pink/axem-pink-hurt.gif?url';
